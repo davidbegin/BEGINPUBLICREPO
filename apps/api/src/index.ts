@@ -3,6 +3,7 @@ import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { createAuth } from './auth';
 import { handleCreatePost } from './handlers/create-post';
+import { handleListFeedPosts } from './handlers/list-feed-posts';
 import { handleListMyPosts } from './handlers/list-my-posts';
 
 export const healthcheckResponseSchema = z.object({
@@ -56,6 +57,7 @@ const app = new Hono<{ Bindings: Env }>()
 
     return authResponse;
   })
+  .get('/api/posts/feed', handleListFeedPosts)
   .get('/api/posts/me', handleListMyPosts)
   .post('/api/posts', handleCreatePost);
 
