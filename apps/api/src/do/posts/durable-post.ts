@@ -35,10 +35,6 @@ export class DurablePost extends DurableObject {
     return post;
   }
 
-  getPost() {
-    return this.post;
-  }
-
   async createPost(postId: string, userId: string, text: string): Promise<Readonly<Post>> {
     if (this.post) {
       throw new Error('this cannot happen');
