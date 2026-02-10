@@ -2,16 +2,8 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { createAuth } from './auth';
-
-type Bindings = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- wrangler types will replace this
-  DB: any;
-  ALLOWED_ORIGINS?: string;
-  BETTER_AUTH_SECRET: string;
-  API_URL?: string;
-  TWITTER_CLIENT_ID: string;
-  TWITTER_CLIENT_SECRET: string;
-};
+import { handleCreatePost } from './handlers/create-post';
+import { handleListMyPosts } from './handlers/list-my-posts';
 
 export const healthcheckResponseSchema = z.object({
   ok: z.literal(true),
@@ -31,7 +23,7 @@ function parseOrigins(raw: string | undefined): string[] {
     .filter(Boolean);
 }
 
-const app = new Hono<{ Bindings: Bindings }>()
+const app = new Hono<{ Bindings: Env }>()
   .use('*', async (c, next) => {
     const origins = parseOrigins(c.env.ALLOWED_ORIGINS);
     const handler = cors({
@@ -63,7 +55,9 @@ const app = new Hono<{ Bindings: Bindings }>()
     }
 
     return authResponse;
-  });
+  })
+  .get('/api/posts/me', handleListMyPosts)
+  .post('/api/posts', handleCreatePost);
 
 export default app;
 export type AppType = typeof app;

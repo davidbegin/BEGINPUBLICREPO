@@ -6,9 +6,9 @@ export const Route = createFileRoute('/about')({
 
 function About() {
   return (
-    <div className="p-2">
-      <h1 className="text-2xl font-bold">About</h1>
-      <p className="mt-4">This is the about page.</p>
-    </div>
+    <main className="page-main">
+      <h1 className="page-title">About</h1>
+      <p className="page-text">This is the about page.</p>
+    </main>
   );
 }

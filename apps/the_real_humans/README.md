@@ -16,6 +16,15 @@ Start the dev server, and the app will be available at [http://localhost:3000](h
 pnpm run dev
 ```
 
+## Environment
+
+Frontend API calls must use `ZE_PUBLIC_PUBLIC_API_URL` (not `PUBLIC_API_URL`).
+Set it in `apps/the_real_humans/.env`, for example:
+
+```bash
+ZE_PUBLIC_PUBLIC_API_URL=http://localhost:8787
+```
+
 Build the app for production:
 
 ```bash

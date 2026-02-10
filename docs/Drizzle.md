@@ -37,7 +37,6 @@ fallthrough = true
 
 Make your first Durable Objects SQLite query:
 
-/// <reference types="@cloudflare/workers-types" />
 import { drizzle, DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { DurableObject } from 'cloudflare:workers'
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator';

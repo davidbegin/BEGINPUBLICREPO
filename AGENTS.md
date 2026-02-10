@@ -10,6 +10,7 @@
 * keep running this until there is no lint, test, or build failures.
 * do not delete test to fix them, delete tests ONLY when a feature has been removed.
 * when running tests make sure that you put a timeout so the tests dont run forever.
+* never use type assertions (`as ...`) to silence type errors. fix the underlying types/interfaces so TypeScript remains trustworthy.
 
 ### Initialize Project
 * create .npmrc with the following:
@@ -254,6 +255,7 @@ const showRouterDevtools =
 
 ### APIs
 * Never use barrel files.
+<Rule>Never use `@cloudflare/workers-types`. Use `wrangler types` / `cf-typegen` to generate worker-configuration.d.ts for bindings and runtime types.</Rule>
 * when creating any changes that require new actions to be performed before going into production
   1. inform the user
   2. put those changes in GO_LIVE.md

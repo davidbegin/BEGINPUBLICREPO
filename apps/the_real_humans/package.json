@@ -24,7 +24,6 @@
     "@module-federation/rsbuild-plugin": "^2.0.0",
     "@rsbuild/core": "^1.7.1",
     "@rsbuild/plugin-react": "^1.4.2",
-    "@tailwindcss/postcss": "^4.1.18",
     "@tanstack/router-devtools": "^1.159.5",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
@@ -32,7 +31,6 @@
     "oxlint": "^1.45.0",
     "prettier": "^3.8.1",
     "repo-tsconfig": "workspace:*",
-    "tailwindcss": "^4.1.18",
     "typescript": "^5.9.3",
     "zephyr-rsbuild-plugin": "^0.1.10"
   }

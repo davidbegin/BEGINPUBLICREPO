@@ -5,5 +5,12 @@ export const Route = createFileRoute('/')({
 });
 
 function Index() {
-  return null;
+  return (
+    <main className="page-main">
+      <h1 className="page-title">Welcome to The Real Humans</h1>
+      <p className="page-text page-text--muted">
+        A community of real humans. Sign in with Twitter to get started.
+      </p>
+    </main>
+  );
 }

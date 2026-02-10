@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { client } from '../client';
 import { authClient } from '../auth-client';
 import { useEffect, useState } from 'react';
@@ -24,7 +25,15 @@ const Header = () => {
   return (
     <header className="site-header">
       <div className="header-left">
-        <span>The Real Humans</span>
+        <Link to="/" className="header-brand">
+          The Real Humans
+        </Link>
+        <nav className="header-nav" aria-label="Main navigation">
+          <Link to="/">Home</Link>
+          <Link to="/about">About</Link>
+          <Link to="/profile">Profile</Link>
+          <Link to="/posts/new">New Post</Link>
+        </nav>
         <span className="header-health">
           {healthy === null ? '(checking API...)' : healthy ? '(API healthy)' : '(API unreachable)'}
         </span>

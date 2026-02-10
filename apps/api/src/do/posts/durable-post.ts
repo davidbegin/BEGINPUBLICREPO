@@ -8,6 +8,7 @@ type Comment = {
 };
 
 type Post = {
+  postId: string;
   content: string;
   comments: Comment[];
   likes: number;
@@ -25,14 +26,20 @@ export class DurablePost extends DurableObject {
     });
   }
 
-  static async createPost(env: Env, userId: string, content: string) {
-    const id = crypto.randomUUID();
-    const post = env.DURABLE_POST.getByName(id);
-    await post.createPost(id, userId, content);
+  static async createPost(
+    env: Env,
+    userId: string,
+    content: string
+  ): Promise<Readonly<Post>> {
+    const postId = crypto.randomUUID();
+    const stub = env.DURABLE_POST.getByName(postId);
 
     // TODO : Create the durable workflow
+    return stub.createPost(postId, userId, content);
+  }
 
-    return post;
+  async getPost(): Promise<Readonly<Post> | undefined> {
+    return this.post;
   }
 
   async createPost(postId: string, userId: string, text: string): Promise<Readonly<Post>> {
@@ -40,7 +47,7 @@ export class DurablePost extends DurableObject {
       throw new Error('this cannot happen');
     }
 
-    const post = {
+    const post: Post = {
       postId,
       userId,
       content: text,
@@ -50,7 +57,7 @@ export class DurablePost extends DurableObject {
     };
 
     this.post = post;
-    this.ctx.storage.put(post);
+    this.ctx.storage.put('post', post);
     return post;
   }
 }

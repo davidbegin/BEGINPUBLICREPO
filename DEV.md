@@ -5,6 +5,9 @@ ALLOWED_ORIGINS=http://localhost:8787,<your zephyr non changing url>
 API_URL=http://localhost:8787
 TWEET_...=ASK PRIME FOR THE KEYS
 
+apps/the_real_humans/.env
+ZE_PUBLIC_PUBLIC_API_URL=http://localhost:8787
+
 ## Funny ideas for later
 * X liked posts -> deletes post (self destruction)
 * allotted likes per day
