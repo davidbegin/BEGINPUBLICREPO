@@ -1,0 +1,30 @@
+{
+  "name": "api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "wrangler deploy --dry-run",
+    "dev": "wrangler dev",
+    "format": "prettier --write \"{src,test}/**/*.{ts,tsx,js,jsx,json}\"",
+    "lint": "oxlint src",
+    "test": "tsx --test test/**/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "deploy": "wrangler deploy --minify",
+    "cf-typegen": "wrangler types --env-interface CloudflareBindings"
+  },
+  "dependencies": {
+    "api-contract": "workspace:*",
+    "hono": "^4.11.9"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260204.0",
+    "@types/node": "^24.6.1",
+    "oxlint": "^1.45.0",
+    "prettier": "^3.8.1",
+    "repo-tsconfig": "workspace:*",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.4.0"
+  }
+}

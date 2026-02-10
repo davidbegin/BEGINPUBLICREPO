@@ -4,8 +4,8 @@
   "private": true,
   "description": "The Real Humans Application - Monorepo",
   "scripts": {
-    "dev": "pnpm --filter \"./apps/the_real_humans\" dev",
-    "build": "pnpm --filter \"./apps/the_real_humans\" build",
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",

@@ -1,3 +1,6 @@
+# Type script styles
+* Never use barrel files.  Everything should simply required, no batch requiring.
+
 ## ALL CHANGES
 * every time you make a change, YOU MUST typecheck, lint, test, and build.
 * if typechecking fails, fix it before proceeding
@@ -6,6 +9,7 @@
 * if the build doesnt work, fix it before proceeding.
 * keep running this until there is no lint, test, or build failures.
 * do not delete test to fix them, delete tests ONLY when a feature has been removed.
+* when running tests make sure that you put a timeout so the tests dont run forever.
 
 ### Initialize Project
 * create .npmrc with the following:
@@ -251,6 +255,7 @@ const showRouterDevtools =
 * Zephyr testing does not imply localhost. Control devtools with build mode (`import.meta.env.DEV`) and optional flag (`PUBLIC_ENABLE_ROUTER_DEVTOOLS`)
 
 ### APIs
+* Never use barrel files.
 * when creating any changes that require new actions to be performed before going into production
   1. inform the user
   2. put those changes in GO_LIVE.md
