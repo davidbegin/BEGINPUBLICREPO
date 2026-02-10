@@ -1,9 +1,12 @@
-import { healthcheckResponseSchema } from 'api-contract';
 import { Hono } from 'hono';
+import { z } from 'zod';
+import { zValidator } from '@hono/zod-validator';
 
-const app = new Hono();
+export const healthcheckResponseSchema = z.object({
+  ok: z.literal(true),
+});
 
-app.get('/healthcheck', (c) => {
+const app = new Hono().get('/healthcheck', (c) => {
   const payload = healthcheckResponseSchema.parse({
     ok: true,
   });
