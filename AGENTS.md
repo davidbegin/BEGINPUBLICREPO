@@ -1,53 +1,61 @@
 # Type script styles
-* Never use barrel files.  Everything should simply required, no batch requiring.
+
+- Never use barrel files. Everything should simply required, no batch requiring.
 
 ## ALL CHANGES
-* every time you make a change, YOU MUST run typecheck, then lint, then format.
-* if typechecking fails, fix it before proceeding
-* if any lint appears, fix it before proceeding.
-* if formatting makes code invalid or inconsistent, fix it before proceeding.
-* keep running this until there is no typecheck, lint, or formatting failure.
-* never use type assertions (`as ...`) to silence type errors. fix the underlying types/interfaces so TypeScript remains trustworthy.
+
+- every time you make a change, YOU MUST run typecheck, then lint, then format.
+- if typechecking fails, fix it before proceeding
+- if any lint appears, fix it before proceeding.
+- if formatting makes code invalid or inconsistent, fix it before proceeding.
+- keep running this until there is no typecheck, lint, or formatting failure.
+- never use type assertions (`as ...`) to silence type errors. fix the underlying types/interfaces so TypeScript remains trustworthy.
 
 ### Initialize Project
-* create .npmrc with the following:
+
+- create .npmrc with the following:
+
 ```
 stream=true
 reporter=append-only
 ```
 
-* create a folder called apps and a folder called packages
-  * apps are for things we are going to deploy with zephyr (both hosts and mfes)
-  * packages are for shared logic and or configuration (such as tsconfig).  they are plain old javascript modules
-* shared tsconfig for all packages and apps
-  * The packages/repo-tsconfig package provides shared TypeScript configurations for the entire monorepo.  All apps and packages must extend from it via pnpm workspace dependency.
-  * packages/repo-tsconfig/base.json - base compilerOptions shared by all projects. set strictest settings
-  * packages/repo-tsconfig/react.json - extends base.json, adds "jsx": "react-jsx".  Used by all React apps (hosts and MFEs)
-  * for consuming
-    * Add "repo-tsconfig": "workspace:*" to the consumer's devDependencies
-    * In the consumer's tsconfig.json:
+- create a folder called apps and a folder called packages
+  - apps are for things we are going to deploy with zephyr (both hosts and mfes)
+  - packages are for shared logic and or configuration (such as tsconfig). they are plain old javascript modules
+- shared tsconfig for all packages and apps
+  - The packages/repo-tsconfig package provides shared TypeScript configurations for the entire monorepo. All apps and packages must extend from it via pnpm workspace dependency.
+  - packages/repo-tsconfig/base.json - base compilerOptions shared by all projects. set strictest settings
+  - packages/repo-tsconfig/react.json - extends base.json, adds "jsx": "react-jsx". Used by all React apps (hosts and MFEs)
+  - for consuming
+    - Add "repo-tsconfig": "workspace:\*" to the consumer's devDependencies
+    - In the consumer's tsconfig.json:
+
 ```
 {
   extends: repo-tsconfig/react.json,
   include: [src]
 }
 ```
+
     * Test-specific tsconfigs should extend their app's tsconfig.json (e.g. "extends": "../tsconfig.json") so they inherit repo-tsconfig transitively
 
-<Rule>All tsconfig.json files in apps and packages MUST extend from repo-tsconfig.  Never duplicate compilerOptions that belong in the shared config.</Rule>
+<Rule>All tsconfig.json files in apps and packages MUST extend from repo-tsconfig. Never duplicate compilerOptions that belong in the shared config.</Rule>
 
 ### Initializing Host
+
 hosts are in the apps folder
 
-* pnpm create rsbuild@latest apps/<hostName> --template react-ts --tools rstest,tailwindcss --packageName <hostName>
-* make sure you follow the TanStack section thoroughly for Hosts
-* pnpx with-zephyr (in the host directory)
-* add oxlint to the host, and use pnpm workspaces for versioning
-* install TanStack Router directly in RSBuild apps (do NOT scaffold with create-tsrouter-app)
-  * pnpm add @tanstack/react-router zod
-  * pnpm add react@^19 react-dom@^19
-  * pnpm add -D @types/react@^19 @types/react-dom@^19
-* make sure that host has a bootstrap pattern approach
+- pnpm create rsbuild@latest apps/<hostName> --template react-ts --tools rstest,tailwindcss --packageName <hostName>
+- make sure you follow the TanStack section thoroughly for Hosts
+- pnpx with-zephyr (in the host directory)
+- add oxlint to the host, and use pnpm workspaces for versioning
+- install TanStack Router directly in RSBuild apps (do NOT scaffold with create-tsrouter-app)
+  - pnpm add @tanstack/react-router zod
+  - pnpm add react@^19 react-dom@^19
+  - pnpm add -D @types/react@^19 @types/react-dom@^19
+- make sure that host has a bootstrap pattern approach
+
 ```typescript
 // <name>/src/entry.ts
 import('./bootstrap');
@@ -63,6 +71,7 @@ we need a defaultRemotes specified as an empty object to begin with since there 
 MFEs upon host creation
 
 Here is a simple example:
+
 ```typescript
 import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
 import { defineConfig } from '@rsbuild/core';
@@ -70,7 +79,7 @@ import { pluginReact } from '@rsbuild/plugin-react';
 import { withZephyr } from 'zephyr-rsbuild-plugin';
 
 const defaultRemotes = {
-    // ... MFEs <name>: true,
+  // ... MFEs <name>: true,
 } as const;
 
 export default defineConfig({
@@ -105,6 +114,7 @@ export default defineConfig({
 ```
 
 ## Initializing
+
 <Rule>Everything is done with pnpm and pnpx</Rule>
 <Rule>MFEs and Hosts name's must be valid javascript identifiers</Rule>
 <Rule>Use PNPM workspaces</Rule>
@@ -113,29 +123,34 @@ export default defineConfig({
 <Rule>`pnpm dev` must run ALL apps simultaneously in watch mode, building continuously with Zephyr Cloud URLs. Never use localhost dev servers - all development happens through Zephyr Cloud edge deployment.</Rule>
 
 ### Top Level Commands
+
 build, lint, test, dev, and format commands that will build the host and all MFEs.
-* **dev**: `pnpm dev` runs ALL apps in parallel with `pnpm -r --parallel dev`
-  * MFEs and Hosts: `rsbuild build --watch` with Zephyr Cloud deployment
-  * API: `wrangler dev` for Cloudflare Workers
-  * No localhost servers - all access via Zephyr Cloud URLs
-  * Apps automatically rebuild and redeploy on file changes
-* **build**: `pnpm -r build` - production builds for all apps
-* **lint**: `pnpm -r lint` - lint all apps
-* **test**: `pnpm -r test` - test all apps
-* **format**: `pnpm -r format` - format all apps
+
+- **dev**: `pnpm dev` runs ALL apps in parallel with `pnpm -r --parallel dev`
+  - MFEs and Hosts: `rsbuild build --watch` with Zephyr Cloud deployment
+  - API: `wrangler dev` for Cloudflare Workers
+  - No localhost servers - all access via Zephyr Cloud URLs
+  - Apps automatically rebuild and redeploy on file changes
+- **build**: `pnpm -r build` - production builds for all apps
+- **lint**: `pnpm -r lint` - lint all apps
+- **test**: `pnpm -r test` - test all apps
+- **format**: `pnpm -r format` - format all apps
 
 This should be done when creating the host
 
 ### MFEs
+
 <Rule>Make sure you follow the TanStack section for MFEs</Rule>
-<Rule>The main app component should be named after the MFE or Host.  Example: theFeed MFE exports theFeed/TheFeed and the file name is TheFeed.tsx and component name is TheFeed</Rule>
+<Rule>The main app component should be named after the MFE or Host. Example: theFeed MFE exports theFeed/TheFeed and the file name is TheFeed.tsx and component name is TheFeed</Rule>
 <Rule>the main app component MUST use `export default` (not named export). React.lazy() requires a default export — a named export will cause React error #306 at runtime.</Rule>
 <Rule>Do not expose `./App` from MFEs. Expose the component with the MFE name (example: `./TheFeed`).</Rule>
 <Rule>MFEs using Tailwind must import a CSS file containing `@import 'tailwindcss';` from the exposed module/component so styles load across federation boundaries.</Rule>
 <Rule>All MFEs must install and run oxlint (via each MFE's `lint` script).</Rule>
 
 #### Updates to Host:
+
 ##### <host>/package.json
+
 ```json
   "zephyr:dependencies": {
     ... other deps ...
@@ -144,6 +159,7 @@ This should be done when creating the host
 ```
 
 ##### <host>/rsbuild.config.ts
+
 ```typescript
 const defaultRemotes = {
     // ... other remotes ...
@@ -152,27 +168,32 @@ const defaultRemotes = {
 ```
 
 ##### <host>/src/App.tsx
+
 const NewMFEName = lazy(() => import("new_mfe/NewMFEName"));
 
 #### MFE Init
+
 MFE entries should follow the same bootstrap pattern for their entry file:
+
 ```typescript
-import("./index")
-export {}
+import('./index');
+export {};
 ```
 
 <new_mfe>/src/index.ts
-* should assume full app rendering (getting root element)
+
+- should assume full app rendering (getting root element)
 
 <new_mfe>/src/NewMFEName.tsx
-the MFE's main component entry point.  This should be the thing that is lazy imported in the host application
+the MFE's main component entry point. This should be the thing that is lazy imported in the host application
 
 #### Example MFE RSBuild
+
 ```typescript
-import { pluginModuleFederation } from "@module-federation/rsbuild-plugin";
-import { defineConfig } from "@rsbuild/core";
-import { pluginReact } from "@rsbuild/plugin-react";
-import { withZephyr } from "zephyr-rsbuild-plugin";
+import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
+import { defineConfig } from '@rsbuild/core';
+import { pluginReact } from '@rsbuild/plugin-react';
+import { withZephyr } from 'zephyr-rsbuild-plugin';
 
 // Docs: https://rsbuild.rs/config/
 export default defineConfig({
@@ -182,7 +203,7 @@ export default defineConfig({
   source: {
     entry: {
       index: {
-        import: "./src/entry.ts",
+        import: './src/entry.ts',
         html: true,
       },
     },
@@ -190,24 +211,24 @@ export default defineConfig({
   tools: {
     rspack: {
       output: {
-        publicPath: "auto",
-        uniqueName: "masher",
+        publicPath: 'auto',
+        uniqueName: 'masher',
       },
     },
   },
   plugins: [
     pluginReact(),
     pluginModuleFederation({
-      name: "masher",
+      name: 'masher',
       exposes: {
-        "./Masher": "./src/Masher",
+        './Masher': './src/Masher',
       },
-      filename: "remoteEntry.js",
+      filename: 'remoteEntry.js',
       shared: {
         react: {
           singleton: true,
         },
-        "react-dom": {
+        'react-dom': {
           singleton: true,
         },
       },
@@ -218,20 +239,23 @@ export default defineConfig({
 ```
 
 ### TanStack Router - Host Creation
-* Host routing should be file-based for host-owned pages/layouts.
-* Keep host-owned route files in the host route tree; this is preferred for local host routes.
-* At federation boundaries, host route files should explicitly mount MFEs via lazy imports (example: `lazy(() => import("the_feed/TheFeed"))`).
-* Host owns browser history and top-level route boundaries; MFEs must not control global navigation state.
-* Use route-level loaders for host data/auth checks and route-level pending/error/notFound boundaries.
+
+- Host routing should be file-based for host-owned pages/layouts.
+- Keep host-owned route files in the host route tree; this is preferred for local host routes.
+- At federation boundaries, host route files should explicitly mount MFEs via lazy imports (example: `lazy(() => import("the_feed/TheFeed"))`).
+- Host owns browser history and top-level route boundaries; MFEs must not control global navigation state.
+- Use route-level loaders for host data/auth checks and route-level pending/error/notFound boundaries.
 
 ### TanStack Router - MFE Creation
-* MFEs are still created with RSBuild; TanStack Router is installed manually when needed.
-* If an MFE is consumed by a host, expose named components/modules and let the host own URL structure.
-* If an MFE also runs standalone, it may use its own TanStack file-based route tree for standalone mode.
-* Keep host-consumed MFE entry contracts stable and explicit (named exposure + matching component filename).
-* MFE route components that are host-imported must use `export default`.
+
+- MFEs are still created with RSBuild; TanStack Router is installed manually when needed.
+- If an MFE is consumed by a host, expose named components/modules and let the host own URL structure.
+- If an MFE also runs standalone, it may use its own TanStack file-based route tree for standalone mode.
+- Keep host-consumed MFE entry contracts stable and explicit (named exposure + matching component filename).
+- MFE route components that are host-imported must use `export default`.
 
 ### TanStack Router - Shared Rules (Host + MFE)
+
 <Rule>Do not use `create-tsrouter-app` in this repo. RSBuild is the only project creation command.</Rule>
 <Rule>Use typed navigation APIs (`Link`, `useNavigate`) and typed params/search contracts. Do not build URLs with string concatenation.</Rule>
 <Rule>Validate route search params in routes (`validateSearch`) and keep page-critical fetching in route loaders.</Rule>
@@ -239,23 +263,67 @@ export default defineConfig({
 <Rule>Use `import.meta.env.ZE_PUBLIC_PUBLIC_API_URL` on the frontend; never hardcode localhost or origin allowlists in route code.</Rule>
 
 ### Debugging (TanStack Router + Zephyr)
-* install Router Devtools in hosts and standalone MFEs: `pnpm add -D @tanstack/router-devtools`
-* when using TanStack Query, install Query Devtools: `pnpm add -D @tanstack/react-query-devtools`
-* Host should always include Router Devtools wiring because host owns top-level navigation
-* standalone MFEs should include Router Devtools wiring; component-only remotes may skip it
-* render devtools only when enabled:
+
+- install Router Devtools in hosts and standalone MFEs: `pnpm add -D @tanstack/router-devtools`
+- when using TanStack Query, install Query Devtools: `pnpm add -D @tanstack/react-query-devtools`
+- Host should always include Router Devtools wiring because host owns top-level navigation
+- standalone MFEs should include Router Devtools wiring; component-only remotes may skip it
+- render devtools only when enabled:
+
 ```typescript
 const showRouterDevtools =
   import.meta.env.DEV || import.meta.env.PUBLIC_ENABLE_ROUTER_DEVTOOLS === 'true';
 ```
-* Zephyr testing does not imply localhost. Control devtools with build mode (`import.meta.env.DEV`) and optional flag (`PUBLIC_ENABLE_ROUTER_DEVTOOLS`)
+
+- Zephyr testing does not imply localhost. Control devtools with build mode (`import.meta.env.DEV`) and optional flag (`PUBLIC_ENABLE_ROUTER_DEVTOOLS`)
+
+### Durable Objects
+
+- `Env` is the global interface alias of `Cloudflare.Env` (generated by `wrangler types`). Use `Env` everywhere in app code, never `Cloudflare.Env` directly.
+- all DOs in this project use SQLite storage (`new_sqlite_classes` in wrangler.jsonc)
+- SQLite-backed DOs have three storage APIs — all ultimately backed by SQLite:
+  - **SQL API** (`ctx.storage.sql.exec`) — raw SQL, sync, for relational data via drizzle
+  - **Async KV API** (`ctx.storage.get/put/delete`) — async, serializes to a hidden `_cf_KV` SQLite table
+  - **Sync KV API** (`ctx.storage.kv.get/put/delete`) — sync variant of same hidden table
+- both KV APIs share the same `SqliteKv` instance and `_cf_KV` table in the workerd runtime (confirmed via workerd source: `src/workerd/util/sqlite-kv.c++`)
+- prefer **sync KV** (`ctx.storage.kv`) over async KV (`ctx.storage.get/put`) — simpler, no `await`, same SQLite backing. Use for simple key-value state (e.g. caching a user object).
+- drizzle-orm `durable-sqlite` wraps the sync SQL API; its methods return promises but execute synchronously under the hood
+
+#### DurableUser
+
+- one instance per user, keyed by `user.id` via `getByName(userId)`
+- stores user profile in sync KV (`ctx.storage.kv`)
+- stores post references (`post` table: `post_id` PK + `timestamp`)
+- stores follower relationships (`follower` table: `follower_id` PK + `timestamp`) — who follows this user
+- stores following relationships (`following` table: `following_id` PK + `timestamp`) — who this user follows
+- methods: `createUser`, `createPost`, `listPosts`, `removePost`, `getStoredUser`, `addFollower`, `removeFollower`, `getFollowers`, `addFollowing`, `removeFollowing`, `getFollowing`
+
+#### DurablePost
+
+- one instance per post, keyed by `postId` via `getByName(postId)`
+- stores the full post (content, likes, comments, userId, timestamp) in sync KV (`ctx.storage.kv`)
+- kicks off `CREATE_POST_WORKFLOW` after creating a post
+- methods: `createPost`, `getPost`, `deletePost`
+
+#### Workflows
+
+- `step.do` and `step.undo` results are **cached** by the Cloudflare Workflows runtime — once a step completes, re-invocations replay the cached result; the `run`/`undo` callbacks do not re-execute
+- DO mutations should still be idempotent (`onConflictDoNothing`) as a defense-in-depth measure
+- `CreatePostWorkflow` fans out a new post to followers' feeds
+- fan-out queries the author's DurableUser for followers (not D1 `user` table)
+- each follower write is its own durable workflow step (no batching) — maximizes per-user delivery guarantees
+- `FollowUserWorkflow` synchronizes follow state across two DurableUser instances (bidirectional: follower on B + following on A)
+- both workflows use `cf-workflow-rollback` for saga-style compensation on failure
 
 ### APIs
-* Never use barrel files.
-<Rule>Never use `@cloudflare/workers-types`. Use `wrangler types` / `cf-typegen` to generate worker-configuration.d.ts for bindings and runtime types.</Rule>
-* when creating any changes that require new actions to be performed before going into production
+
+- Never use barrel files.
+  <Rule>Never use `@cloudflare/workers-types`. Use `wrangler types` / `cf-typegen` to generate worker-configuration.d.ts for bindings and runtime types.</Rule>
+- `wrangler types` reads `.dev.vars` to generate string env vars into `Cloudflare.Env`. Without `.dev.vars`, only bindings (D1, DOs, Workflows) appear in the generated types. Always create `.dev.vars` with at least dummy values so `wrangler types` produces a complete `Cloudflare.Env`.
+- when creating any changes that require new actions to be performed before going into production
   1. inform the user
   2. put those changes in GO_LIVE.md
+
 * use pnpm create hono@latest api to create an API (if non exists)
 * should be created in apps
 * always use wrangler.jsonc and exists at the root of the app
@@ -269,9 +337,33 @@ const showRouterDevtools =
 * API app must install and run oxlint (via the API app's `lint` script)
 
 ### API Contracts (Hono)
+
 <Rule>API route inputs must be runtime-validated (for example with zod validators), and responses must be explicitly typed and returned from Hono handlers so frontend clients stay contract-safe.</Rule>
 
 ### Auth
+
+- When you setup auth, please remind me to set the url to /api/auth/callback/<service>
+- use better-auth with drizzle-orm adapter and Cloudflare D1 as the database (provider: "sqlite")
+- install better-auth, drizzle-orm as dependencies; drizzle-kit as devDependency
+- create D1 database with `wrangler d1 create <name>` and add the binding to wrangler.jsonc
+- when creating the database, use the host name as the database.
+- drizzle instance must be created per-request from `c.env.DB` binding, never at module scope
+- use a factory function that takes the D1 binding and returns a betterAuth instance with drizzleAdapter
+- generate the drizzle schema with `pnpm dlx @better-auth/cli@latest generate`
+- run migrations with `pnpm dlx drizzle-kit generate` then `wrangler d1 migrations apply <db-name>`
+- mount auth on `/api/auth/*` in Hono, forwarding `c.req.raw` to the auth handler
+- drizzle.config.ts must specify dialect "sqlite" and point to the schema file
+- all auth tables (user, session, account, verification) come from better-auth's CLI — never define them manually
+- use better auth's cookies because they safe and secure
+- use API_URL ENV var to create the url or fallback to localhost:8787
+- use ALLOWED_ORIGINS ENV var (comma-separated) for both Hono CORS `origin` and better-auth `trustedOrigins`; when unset in local dev, fallback to http://localhost:3000
+- never hardcode origin allowlists in code; use `ALLOWED_ORIGINS` only (comma-separated). Add exact dev/staging/prod frontend origins there
+- normalize origins before comparison (use URL `.origin`) so trailing slashes in ALLOWED_ORIGINS do not break matching
+- for cross-origin cookie auth, set Better Auth cookie attributes dynamically: use `SameSite=None` with `Secure=true` when API_URL is HTTPS (or loopback localhost), otherwise use `SameSite=Lax`
+- frontend auth client must use `import.meta.env.ZE_PUBLIC_PUBLIC_API_URL` and `fetchOptions.credentials = "include"`
+- social sign-in callbackURL must be runtime origin-based (`window.location.origin`), not hardcoded localhost
+- if there is an origin issue and a software engineer asks about it, make sure you first ask did he update his ALLOWED_ORIGINS with his UNCHANGING zephyr url (in dev.vars in apps/api)
+
 * When you setup auth, please remind me to set the url to /api/auth/callback/<service>
 * use better-auth with drizzle-orm adapter and Cloudflare D1 as the database (provider: "sqlite")
 * install better-auth, drizzle-orm as dependencies; drizzle-kit as devDependency
@@ -290,9 +382,8 @@ const showRouterDevtools =
 * never hardcode origin allowlists in code; use `ALLOWED_ORIGINS` only (comma-separated). Add exact dev/staging/prod frontend origins there
 * normalize origins before comparison (use URL `.origin`) so trailing slashes in ALLOWED_ORIGINS do not break matching
 * for cross-origin cookie auth, set Better Auth cookie attributes dynamically: use `SameSite=None` with `Secure=true` when API_URL is HTTPS (or loopback localhost), otherwise use `SameSite=Lax`
-* frontend auth client must use `import.meta.env.ZE_PUBLIC_PUBLIC_API_URL` and `fetchOptions.credentials = "include"`
+* frontend auth client must use `import.meta.env.PUBLIC_API_URL` and `fetchOptions.credentials = "include"`
 * social sign-in callbackURL must be runtime origin-based (`window.location.origin`), not hardcoded localhost
 * if there is an origin issue and a software engineer asks about it, make sure you first ask did he update his ALLOWED_ORIGINS with his UNCHANGING zephyr url (in dev.vars in apps/api)
 
-<Rule>better-auth's `handler(c.req.raw)` returns a raw Response that bypasses Hono's middleware pipeline.  The auth route handler MUST copy CORS headers from `c.res` onto the better-auth response before returning it, otherwise the browser will block cross-origin requests.</Rule>
-
+<Rule>better-auth's `handler(c.req.raw)` returns a raw Response that bypasses Hono's middleware pipeline. The auth route handler MUST copy CORS headers from `c.res` onto the better-auth response before returning it, otherwise the browser will block cross-origin requests.</Rule>
