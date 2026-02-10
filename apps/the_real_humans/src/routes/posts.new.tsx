@@ -26,9 +26,7 @@ function NewPost() {
     return (
       <main className="page-main">
         <h1 className="page-title">Create Post</h1>
-        <p className="page-text page-text--muted">
-          Sign in to create a post.
-        </p>
+        <p className="page-text page-text--muted">Sign in to create a post.</p>
         <Link to="/" className="profile-link">
           ← Back to home
         </Link>

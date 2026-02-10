@@ -43,7 +43,7 @@ export async function handleListMyPosts(c: Context<{ Bindings: Env }>) {
     userPostRefs.map(async (postRef) => {
       const stub = c.env.DURABLE_POST.getByName(postRef.postId);
       return stub.getPost();
-    })
+    }),
   );
 
   const posts: PostPayload[] = [];
