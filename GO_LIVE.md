@@ -8,3 +8,7 @@
 - Set `API_URL` to the production API URL in Cloudflare Worker environment variables.
 - Set `ALLOWED_ORIGINS` to include your production frontend URL(s) in Cloudflare Worker environment variables.
 - Apply D1 migrations to the remote database: `wrangler d1 migrations apply the-real-humans --remote`
+
+## Durable Objects
+
+- Deploy the API worker so Wrangler applies the Durable Object migration for `DurableUser` (`migrations.tag = v1`).

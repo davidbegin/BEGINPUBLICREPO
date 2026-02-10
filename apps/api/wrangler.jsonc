@@ -1,9 +1,30 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "api",
-  "main": "src/index.ts",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-02-10",
   "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DURABLE_USER",
+        "class_name": "DurableUser",
+      },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["DurableUser"],
+    },
+  ],
+  "rules": [
+    {
+      "type": "Text",
+      "globs": ["src/do/user/*.sql"],
+      "fallthrough": true,
+    },
+  ],
   "d1_databases": [
     {
       "binding": "DB",

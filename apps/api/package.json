@@ -21,7 +21,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260204.0",
+    "@cloudflare/workers-types": "^4.20260210.0",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^24.6.1",
     "better-sqlite3": "^12.6.2",
