@@ -27,15 +27,17 @@ export class CreatePostWorkflow extends WorkflowEntrypoint<Env, CreatePostParams
         },
       });
 
-      // Step 2: Add post ref to the author's DurableUser (with rollback)
-      await step.doWithRollback('add post to author feed', {
+      // Step 2: Add post ref to the author's post table + feed (with rollback)
+      await step.doWithRollback('add post to author posts and feed', {
         run: async () => {
           const authorStub = this.env.DURABLE_USER.getByName(userId);
           await authorStub.createPost({ postId });
+          await authorStub.addToFeed({ postId });
         },
         undo: async () => {
           const authorStub = this.env.DURABLE_USER.getByName(userId);
           await authorStub.removePost(postId);
+          await authorStub.removeFromFeed(postId);
         },
       });
 
@@ -50,17 +52,17 @@ export class CreatePostWorkflow extends WorkflowEntrypoint<Env, CreatePostParams
         },
       );
 
-      // Step 4: Fan-out post reference — each follower is its own durable step
+      // Step 4: Fan-out post to each follower's feed — each its own durable step
       for (const followerId of followerIds) {
         await step.doWithRollback(`fan-out to ${followerId}`, {
           run: async () => {
             const userStub = this.env.DURABLE_USER.getByName(followerId);
-            await userStub.createPost({ postId });
+            await userStub.addToFeed({ postId });
             return followerId;
           },
           undo: async (_err, targetUserId) => {
             const userStub = this.env.DURABLE_USER.getByName(targetUserId);
-            await userStub.removePost(postId);
+            await userStub.removeFromFeed(postId);
           },
         });
       }

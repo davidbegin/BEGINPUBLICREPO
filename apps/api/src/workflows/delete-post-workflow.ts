@@ -42,29 +42,31 @@ export class DeletePostWorkflow extends WorkflowEntrypoint<Env, DeletePostParams
 
       // Step 2: Fan-out removal from each follower's feed — each its own durable step
       for (const followerId of snapshot.followerIds) {
-        await step.doWithRollback(`remove post from ${followerId}`, {
+        await step.doWithRollback(`remove post from ${followerId} feed`, {
           run: async () => {
             const userStub = this.env.DURABLE_USER.getByName(followerId);
-            await userStub.removePost(postId);
+            await userStub.removeFromFeed(postId);
             return followerId;
           },
           undo: async (_err, targetUserId) => {
             const userStub = this.env.DURABLE_USER.getByName(targetUserId);
-            await userStub.createPost({ postId });
+            await userStub.addToFeed({ postId });
           },
         });
       }
 
-      // Step 3: Remove post ref from author's feed
-      await step.doWithRollback('remove post from author feed', {
+      // Step 3: Remove post ref from author's posts + feed
+      await step.doWithRollback('remove post from author posts and feed', {
         run: async () => {
           const authorStub = this.env.DURABLE_USER.getByName(userId);
           await authorStub.removePost(postId);
+          await authorStub.removeFromFeed(postId);
           return postId;
         },
         undo: async () => {
           const authorStub = this.env.DURABLE_USER.getByName(userId);
           await authorStub.createPost({ postId });
+          await authorStub.addToFeed({ postId });
         },
       });
 
