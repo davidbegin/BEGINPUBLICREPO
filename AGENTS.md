@@ -303,7 +303,7 @@ const showRouterDevtools =
 - one instance per post, keyed by `postId` via `getByName(postId)`
 - stores the full post (content, likes, comments, userId, timestamp) in sync KV (`ctx.storage.kv`)
 - kicks off `CREATE_POST_WORKFLOW` after creating a post
-- methods: `createPost`, `getPost`, `deletePost`
+- methods: `createPost`, `getPost`, `deletePost`, `restorePost`
 
 #### Workflows
 
@@ -313,7 +313,12 @@ const showRouterDevtools =
 - fan-out queries the author's DurableUser for followers (not D1 `user` table)
 - each follower write is its own durable workflow step (no batching) — maximizes per-user delivery guarantees
 - `FollowUserWorkflow` synchronizes follow state across two DurableUser instances (bidirectional: follower on B + following on A)
-- both workflows use `cf-workflow-rollback` for saga-style compensation on failure
+- `DeletePostWorkflow` removes a post and fans out deletion to all followers' feeds (inverse of CreatePostWorkflow)
+  - snapshots the post + fetches followers for rollback data
+  - fan-out: removes post ref from each follower's feed (each its own durable step)
+  - removes post ref from author's feed, then deletes from DurablePost
+  - rollback uses `restorePost` (not `createPost`) to avoid re-triggering CreatePostWorkflow
+- all workflows use `cf-workflow-rollback` for saga-style compensation on failure
 
 ### APIs
 

@@ -72,6 +72,12 @@ export class DurablePost extends DurableObject<Env> {
     return { post, workflowInstanceId: instance.id };
   }
 
+  /** Restores a post from a snapshot without triggering CreatePostWorkflow. Used by DeletePostWorkflow rollback. */
+  async restorePost(post: Post): Promise<void> {
+    this.ctx.storage.kv.put('post', post);
+    this.post = post;
+  }
+
   /** Deletes the post from storage. Used by workflow rollback. */
   async deletePost(): Promise<void> {
     this.ctx.storage.kv.delete('post');
