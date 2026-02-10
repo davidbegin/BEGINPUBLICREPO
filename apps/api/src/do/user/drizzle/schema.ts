@@ -22,8 +22,18 @@ export const followingTable = sqliteTable('following', {
     .default(sql`(unixepoch())`),
 });
 
+/** Feed: post references this user should see (own posts + posts from followed users). */
+export const feedTable = sqliteTable('feed', {
+  postId: text('post_id').primaryKey(),
+  timestamp: integer('timestamp', { mode: 'timestamp' })
+    .notNull()
+    .default(sql`(unixepoch())`),
+});
+
 export type SelectPost = typeof postTable.$inferSelect;
 export type InsertPost = typeof postTable.$inferInsert;
+export type SelectFeed = typeof feedTable.$inferSelect;
+export type InsertFeed = typeof feedTable.$inferInsert;
 export type SelectFollower = typeof followerTable.$inferSelect;
 export type InsertFollower = typeof followerTable.$inferInsert;
 export type SelectFollowing = typeof followingTable.$inferSelect;

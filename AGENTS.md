@@ -293,10 +293,11 @@ const showRouterDevtools =
 
 - one instance per user, keyed by `user.id` via `getByName(userId)`
 - stores user profile in sync KV (`ctx.storage.kv`)
-- stores post references (`post` table: `post_id` PK + `timestamp`)
+- stores authored post references (`post` table: `post_id` PK + `timestamp`) — posts this user created
+- stores feed references (`feed` table: `post_id` PK + `timestamp`) — posts this user should see (own + followed users')
 - stores follower relationships (`follower` table: `follower_id` PK + `timestamp`) — who follows this user
 - stores following relationships (`following` table: `following_id` PK + `timestamp`) — who this user follows
-- methods: `createUser`, `createPost`, `listPosts`, `removePost`, `getStoredUser`, `addFollower`, `removeFollower`, `getFollowers`, `addFollowing`, `removeFollowing`, `getFollowing`
+- methods: `createUser`, `createPost`, `listPosts`, `removePost`, `addToFeed`, `removeFromFeed`, `listFeed`, `getStoredUser`, `addFollower`, `removeFollower`, `getFollowers`, `addFollowing`, `removeFollowing`, `getFollowing`
 
 #### DurablePost
 
@@ -310,13 +311,15 @@ const showRouterDevtools =
 - `step.do` and `step.undo` results are **cached** by the Cloudflare Workflows runtime — once a step completes, re-invocations replay the cached result; the `run`/`undo` callbacks do not re-execute
 - DO mutations should still be idempotent (`onConflictDoNothing`) as a defense-in-depth measure
 - `CreatePostWorkflow` fans out a new post to followers' feeds
-- fan-out queries the author's DurableUser for followers (not D1 `user` table)
-- each follower write is its own durable workflow step (no batching) — maximizes per-user delivery guarantees
+  - adds post ref to author's `post` table (authored) AND `feed` table (so author sees own post)
+  - fan-out queries the author's DurableUser for followers (not D1 `user` table)
+  - each follower write adds to the follower's `feed` table (not their `post` table)
+  - each follower write is its own durable workflow step (no batching) — maximizes per-user delivery guarantees
 - `FollowUserWorkflow` synchronizes follow state across two DurableUser instances (bidirectional: follower on B + following on A)
 - `DeletePostWorkflow` removes a post and fans out deletion to all followers' feeds (inverse of CreatePostWorkflow)
   - snapshots the post + fetches followers for rollback data
-  - fan-out: removes post ref from each follower's feed (each its own durable step)
-  - removes post ref from author's feed, then deletes from DurablePost
+  - fan-out: removes post ref from each follower's `feed` table (each its own durable step)
+  - removes post ref from author's `post` table + `feed` table, then deletes from DurablePost
   - rollback uses `restorePost` (not `createPost`) to avoid re-triggering CreatePostWorkflow
 - all workflows use `cf-workflow-rollback` for saga-style compensation on failure
 

@@ -5,10 +5,13 @@ import { drizzle, type DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlit
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
 import migrations from './drizzle/migrations';
 import {
+  feedTable,
   followerTable,
   followingTable,
   postTable,
+  type InsertFeed,
   type InsertPost,
+  type SelectFeed,
   type SelectFollower,
   type SelectFollowing,
   type SelectPost,
@@ -25,7 +28,7 @@ export class DurableUser extends DurableObject {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.db = drizzle(ctx.storage, {
-      schema: { postTable, followerTable, followingTable },
+      schema: { postTable, feedTable, followerTable, followingTable },
       logger: false,
     });
 
@@ -57,6 +60,20 @@ export class DurableUser extends DurableObject {
   /** Removes a post reference. Used by workflow rollback. */
   async removePost(postId: string): Promise<void> {
     await this.db.delete(postTable).where(eq(postTable.postId, postId));
+  }
+
+  /** Adds a post reference to this user's feed. Idempotent. */
+  async addToFeed(feed: InsertFeed): Promise<void> {
+    await this.db.insert(feedTable).values(feed).onConflictDoNothing();
+  }
+
+  /** Removes a post reference from this user's feed. */
+  async removeFromFeed(postId: string): Promise<void> {
+    await this.db.delete(feedTable).where(eq(feedTable.postId, postId));
+  }
+
+  async listFeed(): Promise<SelectFeed[]> {
+    return this.db.select().from(feedTable);
   }
 
   /** Returns true if the follower was newly inserted, false if already existed. */
