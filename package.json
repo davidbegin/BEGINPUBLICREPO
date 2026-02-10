@@ -12,6 +12,12 @@
     "format": "pnpm -r format",
     "pr_ready": "pnpm lint && pnpm typecheck && pnpm test"
   },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "better-sqlite3",
+      "esbuild"
+    ]
+  },
   "devDependencies": {
     "prettier": "^3.8.1"
   }

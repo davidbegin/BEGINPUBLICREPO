@@ -1,9 +1,16 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { z } from 'zod';
+import { createAuth } from './auth';
 
 type Bindings = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- wrangler types will replace this
+  DB: any;
   ALLOWED_ORIGINS?: string;
+  BETTER_AUTH_SECRET: string;
+  API_URL?: string;
+  TWITTER_CLIENT_ID: string;
+  TWITTER_CLIENT_SECRET: string;
 };
 
 export const healthcheckResponseSchema = z.object({
@@ -42,6 +49,20 @@ const app = new Hono<{ Bindings: Bindings }>()
     } satisfies z.infer<typeof healthcheckResponseSchema>;
 
     return c.json(payload);
+  })
+  .on(['GET', 'POST'], '/api/auth/**', async (c) => {
+    const auth = createAuth(c.env);
+    const authResponse = await auth.handler(c.req.raw);
+
+    // Copy CORS headers from Hono's response onto the better-auth response,
+    // since handler(c.req.raw) bypasses Hono's middleware pipeline.
+    for (const [key, value] of c.res.headers.entries()) {
+      if (key.toLowerCase().startsWith('access-control-')) {
+        authResponse.headers.set(key, value);
+      }
+    }
+
+    return authResponse;
   });
 
 export default app;

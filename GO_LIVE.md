@@ -1,0 +1,10 @@
+# Go-Live Checklist
+
+## Auth
+
+- Set the Twitter/X OAuth callback URL in the Twitter Developer Portal to: `https://your-api-url.com/api/auth/callback/twitter`
+- Set `TWITTER_CLIENT_ID` and `TWITTER_CLIENT_SECRET` as Cloudflare Worker secrets for production.
+- Set `BETTER_AUTH_SECRET` as a Cloudflare Worker secret for production (do not use the dev value).
+- Set `API_URL` to the production API URL in Cloudflare Worker environment variables.
+- Set `ALLOWED_ORIGINS` to include your production frontend URL(s) in Cloudflare Worker environment variables.
+- Apply D1 migrations to the remote database: `wrangler d1 migrations apply the-real-humans --remote`

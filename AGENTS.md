@@ -268,9 +268,6 @@ const showRouterDevtools =
 * when creating the ALLOWED_ORIGINS, make sure you prompt the user for the zephyr web address they will be using.
 * wrangler.jsonc must include `"compatibility_flags": ["nodejs_compat"]` when using better-auth or other Node.js-dependent libraries
 * API app must install and run oxlint (via the API app's `lint` script)
-* use 2 databases
-  * d1 auth database <appname>-auth
-  * d1 app data <appname>
 
 ### API Contracts (Hono)
 <Rule>API route inputs must be runtime-validated (for example with zod validators), and responses must be explicitly typed and returned from Hono handlers so frontend clients stay contract-safe.</Rule>
