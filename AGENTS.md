@@ -239,8 +239,6 @@ export default defineConfig({
 <Rule>Validate route search params in routes (`validateSearch`) and keep page-critical fetching in route loaders.</Rule>
 <Rule>For Hono API calls from loaders/actions, use shared API client helpers, pass AbortSignal, and use `credentials: "include"` for cookie auth.</Rule>
 <Rule>Use `import.meta.env.PUBLIC_API_URL` on the frontend; never hardcode localhost or origin allowlists in route code.</Rule>
-<Rule>All Host and MFE API calls must use a shared Hono client package typed from the API contract; do not use raw `fetch` in app code.</Rule>
-<Rule>Hosts and MFEs must import API contract types from a shared package (for example `packages/api-contract`), never from `apps/api` directly.</Rule>
 
 ### Debugging (TanStack Router + Zephyr)
 * install Router Devtools in hosts and standalone MFEs: `pnpm add -D @tanstack/router-devtools`

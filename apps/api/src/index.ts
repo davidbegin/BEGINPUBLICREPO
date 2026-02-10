@@ -8,9 +8,10 @@ export const healthcheckResponseSchema = z.object({
 const app = new Hono().get('/healthcheck', (c) => {
   const payload = {
     ok: true,
-  } satisfies z.infer<typeof healthcheckResponseSchema>
+  } satisfies z.infer<typeof healthcheckResponseSchema>;
 
   return c.json(payload);
 });
 
 export default app;
+export type AppType = typeof app;
