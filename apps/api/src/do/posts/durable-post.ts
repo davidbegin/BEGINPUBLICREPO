@@ -26,11 +26,7 @@ export class DurablePost extends DurableObject {
     });
   }
 
-  static async createPost(
-    env: Env,
-    userId: string,
-    content: string
-  ): Promise<Readonly<Post>> {
+  static async createPost(env: Env, userId: string, content: string): Promise<Readonly<Post>> {
     const postId = crypto.randomUUID();
     const stub = env.DURABLE_POST.getByName(postId);
 

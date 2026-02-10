@@ -20,17 +20,10 @@ export async function handleCreatePost(c: Context<{ Bindings: Env }>) {
 
   const parsed = bodySchema.safeParse(await c.req.json());
   if (!parsed.success) {
-    return c.json(
-      { error: 'Invalid request body', details: parsed.error.flatten() },
-      400
-    );
+    return c.json({ error: 'Invalid request body', details: parsed.error.flatten() }, 400);
   }
 
-  const post = await DurablePost.createPost(
-    c.env,
-    session.user.id,
-    parsed.data.content
-  );
+  const post = await DurablePost.createPost(c.env, session.user.id, parsed.data.content);
 
   const user = await DurableUser.getUser(c.env, session.user);
   await user.createPost({
