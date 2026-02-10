@@ -1,5 +1,10 @@
 # Go-Live Checklist
 
+## Deployment Target
+
+- API will be deployed to: `https://api.therealhumans.app`
+- Custom domain configured in `wrangler.jsonc`
+
 ## Auth
 
 - Set the Twitter/X OAuth callback URL in the Twitter Developer Portal to: `https://your-api-url.com/api/auth/callback/twitter`
