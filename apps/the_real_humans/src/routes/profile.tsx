@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { authClient } from '../auth-client';
 import { client } from '../client';
+import CreatePostForm from '../components/CreatePostForm';
 
 export const Route = createFileRoute('/profile')({
   component: Profile,
@@ -25,6 +26,7 @@ function Profile() {
   >([]);
   const [postsLoading, setPostsLoading] = useState(false);
   const [postsError, setPostsError] = useState<string | null>(null);
+  const [postsRefreshCount, setPostsRefreshCount] = useState(0);
 
   useEffect(() => {
     if (!session?.user) return;
@@ -73,7 +75,7 @@ function Profile() {
     return () => {
       cancelled = true;
     };
-  }, [session?.user]);
+  }, [session?.user, postsRefreshCount]);
 
   if (isPending) {
     return (
@@ -121,6 +123,7 @@ function Profile() {
           </div>
         </dl>
       </div>
+      <CreatePostForm onCreated={() => setPostsRefreshCount((count) => count + 1)} />
       <section className="profile-posts">
         <h2 className="profile-posts__title">Posts</h2>
         {postsLoading ? (

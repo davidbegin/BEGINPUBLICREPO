@@ -1,38 +1,14 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { authClient } from '../auth-client';
 import { client } from '../client';
 
-export const Route = createFileRoute('/posts/new')({
-  component: NewPost,
-});
+type CreatePostFormProps = {
+  onCreated?: () => void;
+};
 
-function NewPost() {
-  const navigate = useNavigate();
-  const { data: session, isPending } = authClient.useSession();
+const CreatePostForm = ({ onCreated }: CreatePostFormProps) => {
   const [content, setContent] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  if (isPending) {
-    return (
-      <main className="page-main">
-        <p className="page-text">Loading…</p>
-      </main>
-    );
-  }
-
-  if (!session?.user) {
-    return (
-      <main className="page-main">
-        <h1 className="page-title">Create Post</h1>
-        <p className="page-text page-text--muted">Sign in to create a post.</p>
-        <Link to="/" className="profile-link">
-          ← Back to home
-        </Link>
-      </main>
-    );
-  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,7 +25,8 @@ function NewPost() {
       }
 
       await res.json();
-      navigate({ to: '/', replace: true });
+      setContent('');
+      onCreated?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create post');
     } finally {
@@ -58,11 +35,11 @@ function NewPost() {
   };
 
   return (
-    <main className="page-main">
-      <h1 className="page-title">Create Post</h1>
+    <section className="profile-posts">
+      <h2 className="profile-posts__title">Create Post</h2>
       <form onSubmit={handleSubmit} className="post-form">
         <label htmlFor="post-content" className="post-form__label">
-          What's on your mind?
+          What&apos;s on your mind?
         </label>
         <textarea
           id="post-content"
@@ -84,11 +61,10 @@ function NewPost() {
           >
             {isSubmitting ? 'Posting…' : 'Post'}
           </button>
-          <Link to="/" className="profile-link">
-            Cancel
-          </Link>
         </div>
       </form>
-    </main>
+    </section>
   );
-}
+};
+
+export default CreatePostForm;
