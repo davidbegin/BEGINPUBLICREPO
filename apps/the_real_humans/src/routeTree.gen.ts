@@ -16,18 +16,11 @@ import { Route as rootRoute } from './routes/__root';
 
 // Create Virtual Routes
 
-const AboutLazyImport = createFileRoute('/about')();
 const IndexLazyImport = createFileRoute('/')();
 const ProfileLazyImport = createFileRoute('/profile')();
 const PostsNewLazyImport = createFileRoute('/posts/new')();
 
 // Create/Update Routes
-
-const AboutLazyRoute = AboutLazyImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => rootRoute,
-} as any).lazy(() => import('./routes/about').then((d) => d.Route));
 
 const IndexLazyRoute = IndexLazyImport.update({
   id: '/',
@@ -58,13 +51,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexLazyImport;
       parentRoute: typeof rootRoute;
     };
-    '/about': {
-      id: '/about';
-      path: '/about';
-      fullPath: '/about';
-      preLoaderRoute: typeof AboutLazyImport;
-      parentRoute: typeof rootRoute;
-    };
     '/profile': {
       id: '/profile';
       path: '/profile';
@@ -86,14 +72,12 @@ declare module '@tanstack/react-router' {
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexLazyRoute;
-  '/about': typeof AboutLazyRoute;
   '/profile': typeof ProfileLazyRoute;
   '/posts/new': typeof PostsNewLazyRoute;
 }
 
 export interface FileRoutesByTo {
   '/': typeof IndexLazyRoute;
-  '/about': typeof AboutLazyRoute;
   '/profile': typeof ProfileLazyRoute;
   '/posts/new': typeof PostsNewLazyRoute;
 }
@@ -101,30 +85,27 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRoute;
   '/': typeof IndexLazyRoute;
-  '/about': typeof AboutLazyRoute;
   '/profile': typeof ProfileLazyRoute;
   '/posts/new': typeof PostsNewLazyRoute;
 }
 
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '/' | '/about' | '/profile' | '/posts/new';
+  fullPaths: '/' | '/profile' | '/posts/new';
   fileRoutesByTo: FileRoutesByTo;
-  to: '/' | '/about' | '/profile' | '/posts/new';
-  id: '__root__' | '/' | '/about' | '/profile' | '/posts/new';
+  to: '/' | '/profile' | '/posts/new';
+  id: '__root__' | '/' | '/profile' | '/posts/new';
   fileRoutesById: FileRoutesById;
 }
 
 export interface RootRouteChildren {
   IndexLazyRoute: typeof IndexLazyRoute;
-  AboutLazyRoute: typeof AboutLazyRoute;
   ProfileLazyRoute: typeof ProfileLazyRoute;
   PostsNewLazyRoute: typeof PostsNewLazyRoute;
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexLazyRoute: IndexLazyRoute,
-  AboutLazyRoute: AboutLazyRoute,
   ProfileLazyRoute: ProfileLazyRoute,
   PostsNewLazyRoute: PostsNewLazyRoute,
 };
@@ -140,16 +121,12 @@ export const routeTree = rootRoute
       "filePath": "__root.tsx",
       "children": [
         "/",
-        "/about",
         "/profile",
         "/posts/new"
       ]
     },
     "/": {
       "filePath": "index.tsx"
-    },
-    "/about": {
-      "filePath": "about.tsx"
     },
     "/profile": {
       "filePath": "profile.tsx"

@@ -40,7 +40,6 @@ const Header = () => {
         </Link>
         <nav className="header-nav" aria-label="Main navigation">
           <Link to="/">Home</Link>
-          <Link to="/about">About</Link>
           <Link to="/profile">Profile</Link>
           <Link to="/posts/new">New Post</Link>
         </nav>
