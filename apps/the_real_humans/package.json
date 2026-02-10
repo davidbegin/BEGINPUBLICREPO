@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "rsbuild build --watch",
+    "build": "rsbuild build",
     "dev": "rsbuild build --watch",
     "preview": "rsbuild preview",
     "lint": "oxlint src",
