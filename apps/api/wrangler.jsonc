@@ -55,6 +55,11 @@
       "binding": "DELETE_POST_WORKFLOW",
       "class_name": "DeletePostWorkflow",
     },
+    {
+      "name": "unfollow-user-workflow",
+      "binding": "UNFOLLOW_USER_WORKFLOW",
+      "class_name": "UnfollowUserWorkflow",
+    },
   ],
   "d1_databases": [
     {

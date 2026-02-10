@@ -316,6 +316,9 @@ const showRouterDevtools =
   - each follower write adds to the follower's `feed` table (not their `post` table)
   - fan-out writes all followers' feeds in a single batched step (`Promise.all`) with 3 retries
 - `FollowUserWorkflow` synchronizes follow state across two DurableUser instances (bidirectional: follower on B + following on A)
+- `UnfollowUserWorkflow` removes follow state across two DurableUser instances (inverse of FollowUserWorkflow)
+  - removes A from B's follower table, removes B from A's following table
+  - self-unfollow guard (`NonRetryableError`)
 - `DeletePostWorkflow` removes a post and fans out deletion to all followers' feeds (inverse of CreatePostWorkflow)
   - snapshots the post + fetches followers for rollback data
   - fan-out: removes post ref from each follower's `feed` table (each its own durable step)
