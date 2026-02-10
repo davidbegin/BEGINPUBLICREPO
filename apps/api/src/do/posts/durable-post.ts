@@ -29,6 +29,9 @@ export class DurablePost extends DurableObject {
     const id = crypto.randomUUID();
     const post = env.DURABLE_POST.getByName(id);
     await post.createPost(id, userId, content);
+
+    // TODO : Create the durable workflow
+
     return post;
   }
 
