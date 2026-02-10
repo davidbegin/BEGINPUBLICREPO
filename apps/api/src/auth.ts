@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { drizzle } from 'drizzle-orm/d1';
+import * as schema from './db/schema';
 
 export interface AuthEnv {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- wrangler types will replace this
@@ -46,6 +47,7 @@ export function createAuth(env: AuthEnv) {
   return betterAuth({
     database: drizzleAdapter(db, {
       provider: 'sqlite',
+      schema,
     }),
     baseURL: apiUrl,
     basePath: '/api/auth',

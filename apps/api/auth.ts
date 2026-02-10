@@ -6,6 +6,7 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
+import * as schema from './src/db/schema';
 
 const sqlite = new Database(':memory:');
 const db = drizzle(sqlite);
@@ -13,6 +14,7 @@ const db = drizzle(sqlite);
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: 'sqlite',
+    schema,
   }),
   socialProviders: {
     twitter: {
