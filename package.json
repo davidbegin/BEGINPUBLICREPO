@@ -1,0 +1,16 @@
+{
+  "name": "the-real-humans-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Real Humans Application - Monorepo",
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "format": "pnpm -r format"
+  },
+  "devDependencies": {
+    "prettier": "^3.8.1"
+  }
+}

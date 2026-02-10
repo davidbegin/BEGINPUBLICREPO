@@ -1,0 +1,35 @@
+{
+  "name": "the_real_humans",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rsbuild build --watch",
+    "dev": "rsbuild build --watch",
+    "preview": "rsbuild preview",
+    "lint": "oxlint src",
+    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css}\"",
+    "test": "echo \"No tests yet\" && exit 0"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "^1.159.5",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@module-federation/rsbuild-plugin": "^2.0.0",
+    "@rsbuild/core": "^1.7.1",
+    "@rsbuild/plugin-react": "^1.4.2",
+    "@tailwindcss/postcss": "^4.1.18",
+    "@tanstack/router-devtools": "^1.159.5",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "oxlint": "^1.45.0",
+    "prettier": "^3.8.1",
+    "repo-tsconfig": "workspace:*",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.9.3",
+    "zephyr-rsbuild-plugin": "^0.1.10"
+  }
+}
