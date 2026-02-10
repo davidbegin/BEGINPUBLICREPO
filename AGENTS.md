@@ -238,7 +238,7 @@ export default defineConfig({
 <Rule>Use typed navigation APIs (`Link`, `useNavigate`) and typed params/search contracts. Do not build URLs with string concatenation.</Rule>
 <Rule>Validate route search params in routes (`validateSearch`) and keep page-critical fetching in route loaders.</Rule>
 <Rule>For Hono API calls from loaders/actions, use shared API client helpers, pass AbortSignal, and use `credentials: "include"` for cookie auth.</Rule>
-<Rule>Use `import.meta.env.PUBLIC_API_URL` on the frontend; never hardcode localhost or origin allowlists in route code.</Rule>
+<Rule>Use `import.meta.env.ZE_PUBLIC_PUBLIC_API_URL` on the frontend; never hardcode localhost or origin allowlists in route code.</Rule>
 
 ### Debugging (TanStack Router + Zephyr)
 * install Router Devtools in hosts and standalone MFEs: `pnpm add -D @tanstack/router-devtools`
@@ -291,7 +291,7 @@ const showRouterDevtools =
 * never hardcode origin allowlists in code; use `ALLOWED_ORIGINS` only (comma-separated). Add exact dev/staging/prod frontend origins there
 * normalize origins before comparison (use URL `.origin`) so trailing slashes in ALLOWED_ORIGINS do not break matching
 * for cross-origin cookie auth, set Better Auth cookie attributes dynamically: use `SameSite=None` with `Secure=true` when API_URL is HTTPS (or loopback localhost), otherwise use `SameSite=Lax`
-* frontend auth client must use `import.meta.env.PUBLIC_API_URL` and `fetchOptions.credentials = "include"`
+* frontend auth client must use `import.meta.env.ZE_PUBLIC_PUBLIC_API_URL` and `fetchOptions.credentials = "include"`
 * social sign-in callbackURL must be runtime origin-based (`window.location.origin`), not hardcoded localhost
 * if there is an origin issue and a software engineer asks about it, make sure you first ask did he update his ALLOWED_ORIGINS with his UNCHANGING zephyr url (in dev.vars in apps/api)
 

@@ -66,6 +66,7 @@ TWEET_...=ASK PRIME FOR THE KEYS
 * last_notification_time
 
 ### Post Data (DO)
+* post_id
 * user_id
 * comments
  * user_id
