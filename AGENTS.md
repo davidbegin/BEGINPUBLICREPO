@@ -314,7 +314,7 @@ const showRouterDevtools =
   - adds post ref to author's `post` table (authored) AND `feed` table (so author sees own post)
   - fan-out queries the author's DurableUser for followers (not D1 `user` table)
   - each follower write adds to the follower's `feed` table (not their `post` table)
-  - each follower write is its own durable workflow step (no batching) — maximizes per-user delivery guarantees
+  - fan-out writes all followers' feeds in a single batched step (`Promise.all`) with 3 retries
 - `FollowUserWorkflow` synchronizes follow state across two DurableUser instances (bidirectional: follower on B + following on A)
 - `DeletePostWorkflow` removes a post and fans out deletion to all followers' feeds (inverse of CreatePostWorkflow)
   - snapshots the post + fetches followers for rollback data

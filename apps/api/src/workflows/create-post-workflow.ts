@@ -52,20 +52,30 @@ export class CreatePostWorkflow extends WorkflowEntrypoint<Env, CreatePostParams
         },
       );
 
-      // Step 4: Fan-out post to each follower's feed — each its own durable step
-      for (const followerId of followerIds) {
-        await step.doWithRollback(`fan-out to ${followerId}`, {
+      // Step 4: Fan-out post to all followers' feeds in one step
+      await step.doWithRollback(
+        'fan-out to all followers',
+        {
           run: async () => {
-            const userStub = this.env.DURABLE_USER.getByName(followerId);
-            await userStub.addToFeed({ postId });
-            return followerId;
+            await Promise.all(
+              followerIds.map((followerId) => {
+                const userStub = this.env.DURABLE_USER.getByName(followerId);
+                return userStub.addToFeed({ postId });
+              }),
+            );
+            return followerIds;
           },
-          undo: async (_err, targetUserId) => {
-            const userStub = this.env.DURABLE_USER.getByName(targetUserId);
-            await userStub.removeFromFeed(postId);
+          undo: async (_err, deliveredFollowerIds) => {
+            await Promise.all(
+              deliveredFollowerIds.map((followerId) => {
+                const userStub = this.env.DURABLE_USER.getByName(followerId);
+                return userStub.removeFromFeed(postId);
+              }),
+            );
           },
-        });
-      }
+        },
+        { retries: { limit: 3, delay: '5 seconds', backoff: 'exponential' } },
+      );
     } catch (error) {
       // Rollback all successful steps in LIFO order
       await step.rollbackAll(error);
