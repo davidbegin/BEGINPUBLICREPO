@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { client } from '../client';
+import { createPost } from '../client';
 
 type CreatePostFormProps = {
-  onCreated?: () => void;
+  onCreated?: () => void | Promise<void>;
 };
 
 const CreatePostForm = ({ onCreated }: CreatePostFormProps) => {
@@ -16,17 +16,9 @@ const CreatePostForm = ({ onCreated }: CreatePostFormProps) => {
     setIsSubmitting(true);
 
     try {
-      const res = await client.api.posts.$post({ json: { content } });
-
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        setError((body as { error?: string }).error ?? 'Failed to create post');
-        return;
-      }
-
-      await res.json();
+      await createPost(content);
       setContent('');
-      onCreated?.();
+      await onCreated?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create post');
     } finally {

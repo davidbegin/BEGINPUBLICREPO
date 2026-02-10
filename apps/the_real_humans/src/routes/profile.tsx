@@ -1,81 +1,37 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { authClient } from '../auth-client';
-import { client } from '../client';
 import CreatePostForm from '../components/CreatePostForm';
+import { feedPostsQueryOptions, myPostsQueryOptions } from '../queries/posts';
 
 export const Route = createFileRoute('/profile')({
+  loader: ({ context }) => context.queryClient.ensureQueryData(myPostsQueryOptions),
+  pendingComponent: () => (
+    <main className="page-main">
+      <p className="page-text">Loading profile…</p>
+    </main>
+  ),
+  errorComponent: ProfileRouteError,
   component: Profile,
 });
 
+function ProfileRouteError(props: { error: Error }) {
+  const router = useRouter();
+  return (
+    <main className="page-main">
+      <h1 className="page-title">Profile</h1>
+      <p className="page-text page-text--muted">{props.error.message}</p>
+      <button type="button" className="post-form__submit" onClick={() => router.invalidate()}>
+        Retry
+      </button>
+    </main>
+  );
+}
+
 function Profile() {
   const { data: session, isPending } = authClient.useSession();
-  const [posts, setPosts] = useState<
-    Array<{
-      postId: string;
-      content: string;
-      timestamp: number;
-      likes: number;
-      comments: Array<{
-        content: string;
-        likes: number;
-        timestamp: number;
-        userId: string;
-      }>;
-    }>
-  >([]);
-  const [postsLoading, setPostsLoading] = useState(false);
-  const [postsError, setPostsError] = useState<string | null>(null);
-  const [postsRefreshCount, setPostsRefreshCount] = useState(0);
-
-  useEffect(() => {
-    if (!session?.user) return;
-
-    let cancelled = false;
-    setPostsLoading(true);
-    setPostsError(null);
-
-    client.api.posts.me
-      .$get()
-      .then(async (res) => {
-        if (!res.ok) {
-          throw new Error('Failed to load posts');
-        }
-
-        const body = (await res.json()) as {
-          posts: Array<{
-            postId: string;
-            content: string;
-            timestamp: number;
-            likes: number;
-            comments: Array<{
-              content: string;
-              likes: number;
-              timestamp: number;
-              userId: string;
-            }>;
-          }>;
-        };
-
-        if (!cancelled) {
-          setPosts(body.posts);
-        }
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) {
-          setPostsError(err instanceof Error ? err.message : 'Failed to load posts');
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setPostsLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [session?.user, postsRefreshCount]);
+  const queryClient = useQueryClient();
+  const { data: posts } = useSuspenseQuery(myPostsQueryOptions);
 
   if (isPending) {
     return (
@@ -123,14 +79,17 @@ function Profile() {
           </div>
         </dl>
       </div>
-      <CreatePostForm onCreated={() => setPostsRefreshCount((count) => count + 1)} />
+      <CreatePostForm
+        onCreated={async () => {
+          await Promise.all([
+            queryClient.invalidateQueries({ queryKey: myPostsQueryOptions.queryKey }),
+            queryClient.invalidateQueries({ queryKey: feedPostsQueryOptions.queryKey }),
+          ]);
+        }}
+      />
       <section className="profile-posts">
         <h2 className="profile-posts__title">Posts</h2>
-        {postsLoading ? (
-          <p className="page-text">Loading posts…</p>
-        ) : postsError ? (
-          <p className="page-text page-text--muted">{postsError}</p>
-        ) : posts.length === 0 ? (
+        {posts.length === 0 ? (
           <p className="page-text page-text--muted">No posts yet.</p>
         ) : (
           <ul className="profile-posts__list">
