@@ -8,7 +8,9 @@
     "build": "pnpm --filter \"./apps/the_real_humans\" build",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
-    "format": "pnpm -r format"
+    "typecheck": "pnpm -r typecheck",
+    "format": "pnpm -r format",
+    "pr_ready": "pnpm lint && pnpm test && pnpm typecheck"
   },
   "devDependencies": {
     "prettier": "^3.8.1"

@@ -1,3 +1,12 @@
+## ALL CHANGES
+* every time you make a change, YOU MUST typecheck, lint, test, and build.
+* if typechecking fails, fix it before proceeding
+* if any lint appears, fix it before proceeding.
+* if any test appears broken, fix it before proceeding.
+* if the build doesnt work, fix it before proceeding.
+* keep running this until there is no lint, test, or build failures.
+* do not delete test to fix them, delete tests ONLY when a feature has been removed.
+
 ### Initialize Project
 * create .npmrc with the following:
 ```
