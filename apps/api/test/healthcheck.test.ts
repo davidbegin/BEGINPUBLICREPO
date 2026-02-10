@@ -6,8 +6,6 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-import { healthcheckResponseSchema } from 'api-contract';
-
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const port = 18788;
