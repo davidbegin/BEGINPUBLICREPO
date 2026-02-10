@@ -10,7 +10,7 @@
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "format": "pnpm -r format",
-    "pr_ready": "pnpm lint && pnpm test && pnpm typecheck"
+    "pr_ready": "pnpm lint && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
     "prettier": "^3.8.1"
