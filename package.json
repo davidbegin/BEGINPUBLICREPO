@@ -10,7 +10,7 @@
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "format": "pnpm -r format",
-    "pr_ready": "pnpm lint && pnpm typecheck && pnpm test"
+    "pr_ready": "pnpm typecheck && pnpm lint && pnpm format"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

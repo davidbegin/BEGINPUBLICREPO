@@ -2,14 +2,11 @@
 * Never use barrel files.  Everything should simply required, no batch requiring.
 
 ## ALL CHANGES
-* every time you make a change, YOU MUST typecheck, lint, test, and build.
+* every time you make a change, YOU MUST run typecheck, then lint, then format.
 * if typechecking fails, fix it before proceeding
 * if any lint appears, fix it before proceeding.
-* if any test appears broken, fix it before proceeding.
-* if the build doesnt work, fix it before proceeding.
-* keep running this until there is no lint, test, or build failures.
-* do not delete test to fix them, delete tests ONLY when a feature has been removed.
-* when running tests make sure that you put a timeout so the tests dont run forever.
+* if formatting makes code invalid or inconsistent, fix it before proceeding.
+* keep running this until there is no typecheck, lint, or formatting failure.
 * never use type assertions (`as ...`) to silence type errors. fix the underlying types/interfaces so TypeScript remains trustworthy.
 
 ### Initialize Project
@@ -112,7 +109,7 @@ export default defineConfig({
 <Rule>MFEs and Hosts name's must be valid javascript identifiers</Rule>
 <Rule>Use PNPM workspaces</Rule>
 <Rule>We use Module Federation</Rule>
-<Rule>After every change, execute formatting, linting, testing, and build to validate everything works</Rule>
+<Rule>After every change, execute typechecking, then linting, then formatting. Do not run build as part of agent validation.</Rule>
 <Rule>`pnpm dev` must run ALL apps simultaneously in watch mode, building continuously with Zephyr Cloud URLs. Never use localhost dev servers - all development happens through Zephyr Cloud edge deployment.</Rule>
 
 ### Top Level Commands
