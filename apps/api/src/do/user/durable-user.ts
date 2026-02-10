@@ -1,9 +1,18 @@
 import { DurableObject } from 'cloudflare:workers';
 import { User } from 'better-auth';
+import { eq } from 'drizzle-orm';
 import { drizzle, type DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
 import migrations from './drizzle/migrations';
-import { postTable, type InsertPost, type SelectPost } from './drizzle/schema';
+import {
+  followerTable,
+  followingTable,
+  postTable,
+  type InsertPost,
+  type SelectFollower,
+  type SelectFollowing,
+  type SelectPost,
+} from './drizzle/schema';
 
 type DurableUserNamespaceEnv = {
   DURABLE_USER: DurableObjectNamespace<DurableUser>;
@@ -13,12 +22,15 @@ export class DurableUser extends DurableObject {
   private user: User | undefined;
   private db: DrizzleSqliteDODatabase<typeof import('./drizzle/schema')>;
 
-  constructor(ctx: DurableObjectState, env: Cloudflare.Env) {
+  constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    this.db = drizzle(ctx.storage, { schema: { postTable }, logger: false });
+    this.db = drizzle(ctx.storage, {
+      schema: { postTable, followerTable, followingTable },
+      logger: false,
+    });
 
     ctx.blockConcurrencyWhile(async () => {
-      this.user = await this.ctx.storage.get('user');
+      this.user = this.ctx.storage.kv.get('user');
       await this.migrate();
     });
   }
@@ -30,21 +42,62 @@ export class DurableUser extends DurableObject {
   }
 
   async createUser(user: User) {
-    await this.ctx.storage.put('user', user);
+    this.ctx.storage.kv.put('user', user);
     this.user = user;
   }
 
   async createPost(post: InsertPost): Promise<void> {
-    await this.db.insert(postTable).values(post);
+    await this.db.insert(postTable).values(post).onConflictDoNothing();
   }
 
   async listPosts(): Promise<SelectPost[]> {
     return this.db.select().from(postTable);
   }
 
+  /** Removes a post reference. Used by workflow rollback. */
+  async removePost(postId: string): Promise<void> {
+    await this.db.delete(postTable).where(eq(postTable.postId, postId));
+  }
+
+  /** Returns true if the follower was newly inserted, false if already existed. */
+  async addFollower(followerId: string): Promise<boolean> {
+    const result = await this.db
+      .insert(followerTable)
+      .values({ followerId })
+      .onConflictDoNothing()
+      .returning();
+    return result.length > 0;
+  }
+
+  async removeFollower(followerId: string): Promise<void> {
+    await this.db.delete(followerTable).where(eq(followerTable.followerId, followerId));
+  }
+
+  async getFollowers(): Promise<SelectFollower[]> {
+    return this.db.select().from(followerTable);
+  }
+
+  /** Returns true if the following was newly inserted, false if already existed. */
+  async addFollowing(followingId: string): Promise<boolean> {
+    const result = await this.db
+      .insert(followingTable)
+      .values({ followingId })
+      .onConflictDoNothing()
+      .returning();
+    return result.length > 0;
+  }
+
+  async removeFollowing(followingId: string): Promise<void> {
+    await this.db.delete(followingTable).where(eq(followingTable.followingId, followingId));
+  }
+
+  async getFollowing(): Promise<SelectFollowing[]> {
+    return this.db.select().from(followingTable);
+  }
+
   async getStoredUser(): Promise<User | undefined> {
     if (!this.user) {
-      this.user = await this.ctx.storage.get<User>('user');
+      this.user = this.ctx.storage.kv.get('user');
     }
 
     return this.user;

@@ -39,6 +39,18 @@
       "custom_domain": true,
     },
   ],
+  "workflows": [
+    {
+      "name": "create-post-workflow",
+      "binding": "CREATE_POST_WORKFLOW",
+      "class_name": "CreatePostWorkflow",
+    },
+    {
+      "name": "follow-user-workflow",
+      "binding": "FOLLOW_USER_WORKFLOW",
+      "class_name": "FollowUserWorkflow",
+    },
+  ],
   "d1_databases": [
     {
       "binding": "DB",

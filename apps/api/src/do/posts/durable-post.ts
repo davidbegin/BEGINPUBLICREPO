@@ -1,13 +1,13 @@
 import { DurableObject } from 'cloudflare:workers';
 
-type Comment = {
+export type Comment = {
   content: string;
   likes: number;
   timestamp: number;
   userId: string;
 };
 
-type Post = {
+export type Post = {
   postId: string;
   content: string;
   comments: Comment[];
@@ -16,31 +16,40 @@ type Post = {
   userId: string;
 };
 
-export class DurablePost extends DurableObject {
-  post: Post | undefined;
-  constructor(ctx: DurableObjectState, env: Cloudflare.Env) {
+export type CreatePostResult = {
+  post: Readonly<Post>;
+  workflowInstanceId: string;
+};
+
+export class DurablePost extends DurableObject<Env> {
+  private post: Post | undefined;
+
+  constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
 
     ctx.blockConcurrencyWhile(async () => {
-      this.post = await ctx.storage.get('post');
+      this.post = this.ctx.storage.kv.get('post');
     });
   }
 
   static async createPost(env: Env, userId: string, content: string): Promise<Readonly<Post>> {
     const postId = crypto.randomUUID();
     const stub = env.DURABLE_POST.getByName(postId);
-
-    // TODO : Create the durable workflow
-    return stub.createPost(postId, userId, content);
+    const result = await stub.createPost(postId, userId, content);
+    return result.post;
   }
 
   async getPost(): Promise<Readonly<Post> | undefined> {
     return this.post;
   }
 
-  async createPost(postId: string, userId: string, text: string): Promise<Readonly<Post>> {
+  /**
+   * Creates the post in this DO's storage, then kicks off the
+   * CreatePostWorkflow to fan the post out to all users' feeds.
+   */
+  async createPost(postId: string, userId: string, text: string): Promise<CreatePostResult> {
     if (this.post) {
-      throw new Error('this cannot happen');
+      throw new Error('post already exists on this durable object');
     }
 
     const post: Post = {
@@ -53,7 +62,19 @@ export class DurablePost extends DurableObject {
     };
 
     this.post = post;
-    this.ctx.storage.put('post', post);
-    return post;
+    this.ctx.storage.kv.put('post', post);
+
+    const instance = await this.env.CREATE_POST_WORKFLOW.create({
+      id: `post-${postId}`,
+      params: { postId, userId },
+    });
+
+    return { post, workflowInstanceId: instance.id };
+  }
+
+  /** Deletes the post from storage. Used by workflow rollback. */
+  async deletePost(): Promise<void> {
+    this.ctx.storage.kv.delete('post');
+    this.post = undefined;
   }
 }
