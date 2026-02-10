@@ -3,4 +3,5 @@ tmp
 .env
 .dev.vars
 dist
+.dev.vars.prod
 

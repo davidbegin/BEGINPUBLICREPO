@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "api",
+  "name": "trhapi",
   "main": "src/worker.ts",
   "compatibility_date": "2026-02-10",
   "compatibility_flags": ["nodejs_compat"],
@@ -33,12 +33,18 @@
       "fallthrough": true,
     },
   ],
+  "routes": [
+    {
+      "pattern": "api.therealhumans.app",
+      "custom_domain": true,
+    },
+  ],
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "the-real-humans",
-      "database_id": "eea4a0ad-d77d-4fde-98c3-7c7c0417a209",
       "migrations_dir": "drizzle",
+      "database_id": "4714c3d1-8362-4ec5-bab2-1d1087473622",
     },
   ],
 }
