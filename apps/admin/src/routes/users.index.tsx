@@ -1,16 +1,16 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { useQuery } from '@tanstack/react-query';
-import { z } from 'zod';
-import { fetchUsers } from '~/server-fns/users';
-import { useEffect, useState } from 'react';
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { z } from "zod";
+import { fetchUsers } from "~/server-fns/users";
+import { useEffect, useState } from "react";
 
 const searchSchema = z.object({
   page: z.coerce.number().optional().default(1),
   limit: z.coerce.number().optional().default(20),
-  search: z.string().optional().default(''),
+  search: z.string().optional().default(""),
 });
 
-export const Route = createFileRoute('/users/')({
+export const Route = createFileRoute("/users/")({
   validateSearch: searchSchema,
   component: UsersPage,
   errorComponent: ({ error }) => (
@@ -29,7 +29,7 @@ function UsersPage() {
   }, [search]);
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['admin', 'users', { page, limit, search }],
+    queryKey: ["admin", "users", { page, limit, search }],
     queryFn: () => fetchUsers({ data: { page, limit, search } }),
   });
 
@@ -37,21 +37,21 @@ function UsersPage() {
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
-    navigate({ to: '/users', search: { page: 1, limit, search: searchInput } });
+    navigate({ to: "/users", search: { page: 1, limit, search: searchInput } });
   }
 
   return (
     <>
       <div className="page-header">
         <h2 className="page-title">Users</h2>
-        <form onSubmit={handleSearch} style={{ display: 'flex', gap: '8px' }}>
+        <form onSubmit={handleSearch} style={{ display: "flex", gap: "8px" }}>
           <input
             type="text"
             className="input"
             placeholder="Search by name or email..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            style={{ width: '260px' }}
+            style={{ width: "260px" }}
           />
           <button type="submit" className="btn btn--ghost">
             Search
@@ -86,11 +86,40 @@ function UsersPage() {
                 ) : (
                   data.users.map((u) => (
                     <tr key={u.id}>
-                      <td style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        {u.image ? <img src={u.image} alt="" className="avatar" /> : null}
-                        <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>
-                          {u.name}
-                        </span>
+                      <td
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                        }}
+                      >
+                        {u.image ? (
+                          <img src={u.image} alt="" className="avatar" />
+                        ) : null}
+                        <div>
+                          <span
+                            style={{
+                              color: "var(--text-primary)",
+                              fontWeight: 500,
+                            }}
+                          >
+                            {u.name}
+                          </span>
+                          {u.handle ? (
+                            <a
+                              href={`https://x.com/${u.handle}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{
+                                display: "block",
+                                fontSize: "11px",
+                                color: "var(--text-muted)",
+                              }}
+                            >
+                              @{u.handle}
+                            </a>
+                          ) : null}
+                        </div>
                       </td>
                       <td>{u.email}</td>
                       <td>
@@ -124,7 +153,10 @@ function UsersPage() {
                 className="btn btn--ghost btn--sm"
                 disabled={page <= 1}
                 onClick={() =>
-                  navigate({ to: '/users', search: { page: page - 1, limit, search } })
+                  navigate({
+                    to: "/users",
+                    search: { page: page - 1, limit, search },
+                  })
                 }
               >
                 Prev
@@ -137,7 +169,10 @@ function UsersPage() {
                 className="btn btn--ghost btn--sm"
                 disabled={page >= totalPages}
                 onClick={() =>
-                  navigate({ to: '/users', search: { page: page + 1, limit, search } })
+                  navigate({
+                    to: "/users",
+                    search: { page: page + 1, limit, search },
+                  })
                 }
               >
                 Next

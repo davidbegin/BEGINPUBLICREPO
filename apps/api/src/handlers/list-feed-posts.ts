@@ -1,9 +1,10 @@
-import type { Context } from 'hono';
-import { z } from 'zod';
-import { postSchema } from '@real-humans/domain/profile';
-import { createAuth } from '../auth';
-import { DurableUser } from '../do/user/durable-user';
-import { getUserDisplayById } from './user-display';
+import type { Context } from "hono";
+import { z } from "zod";
+import { postSchema } from "@real-humans/domain/profile";
+import { createAuth } from "../auth";
+import { DurableUser } from "../do/user/durable-user";
+import { emitPlatformEvent } from "../utils/analytics";
+import { getUserDisplayById } from "./user-display";
 
 const listFeedPostsResponseSchema = z.object({
   posts: z.array(postSchema),
@@ -18,7 +19,7 @@ export async function handleListFeedPosts(c: Context<{ Bindings: Env }>) {
   });
 
   if (!session?.user) {
-    return c.json({ error: 'Unauthorized' }, 401);
+    return c.json({ error: "Unauthorized" }, 401);
   }
 
   const user = await DurableUser.getUser(c.env, session.user);
@@ -46,15 +47,17 @@ export async function handleListFeedPosts(c: Context<{ Bindings: Env }>) {
     posts.push({
       postId: post.postId,
       content: post.content,
-      comments: post.comments.map((comment: PostPayload['comments'][number]) => ({
-        commentId: comment.commentId,
-        content: comment.content,
-        likes: comment.likes,
-        timestamp: comment.timestamp,
-        userId: comment.userId,
-        userName: userDisplayById[comment.userId]?.userName ?? null,
-        userHandle: userDisplayById[comment.userId]?.userHandle ?? null,
-      })),
+      comments: post.comments.map(
+        (comment: PostPayload["comments"][number]) => ({
+          commentId: comment.commentId,
+          content: comment.content,
+          likes: comment.likes,
+          timestamp: comment.timestamp,
+          userId: comment.userId,
+          userName: userDisplayById[comment.userId]?.userName ?? null,
+          userHandle: userDisplayById[comment.userId]?.userHandle ?? null,
+        }),
+      ),
       likes: post.likes,
       timestamp: post.timestamp,
       userId: post.userId,
@@ -63,6 +66,13 @@ export async function handleListFeedPosts(c: Context<{ Bindings: Env }>) {
     });
   }
   posts.sort((a, b) => b.timestamp - a.timestamp);
+
+  emitPlatformEvent(
+    c.env.PLATFORM_EVENTS,
+    "feed_viewed",
+    session.user.id,
+    "feed",
+  );
 
   const payload = {
     posts,

@@ -1,7 +1,7 @@
-import { drizzle } from 'drizzle-orm/d1';
-import { sql, like, or, count } from 'drizzle-orm';
-import { user } from '../../db/schema';
-import type { AdminContext } from '../../types/admin-context';
+import { drizzle } from "drizzle-orm/d1";
+import { sql, like, or, count, eq } from "drizzle-orm";
+import { user, xHandleMap } from "../../db/schema";
+import type { AdminContext } from "../../types/admin-context";
 
 interface ListUsersQuery {
   page: number;
@@ -28,8 +28,10 @@ export async function handleListUsers(c: AdminContext, query: ListUsersQuery) {
         image: user.image,
         banned: user.banned,
         createdAt: user.createdAt,
+        handle: xHandleMap.handle,
       })
       .from(user)
+      .leftJoin(xHandleMap, eq(user.id, xHandleMap.userId))
       .where(searchFilter)
       .orderBy(sql`${user.createdAt} desc`)
       .limit(limit)
@@ -44,6 +46,7 @@ export async function handleListUsers(c: AdminContext, query: ListUsersQuery) {
       email: u.email,
       image: u.image,
       banned: u.banned,
+      handle: u.handle,
       createdAt: u.createdAt ? u.createdAt.getTime() : 0,
     })),
     total: totalResult[0]?.total ?? 0,

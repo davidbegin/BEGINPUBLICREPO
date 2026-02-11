@@ -73,6 +73,36 @@ function Dashboard() {
               <span className="card__value">{data.follows15m ?? 0}</span>
             </div>
           </div>
+
+          <div className="page-header" style={{ marginTop: "2rem" }}>
+            <h3 className="page-title">Engagement</h3>
+          </div>
+          <div className="grid-stats">
+            <div className="card card--stat">
+              <span className="card__label">Comments (90d)</span>
+              <span className="card__value">{data.comments90d ?? 0}</span>
+            </div>
+            <div className="card card--stat">
+              <span className="card__label">Comments (15m)</span>
+              <span className="card__value">{data.comments15m ?? 0}</span>
+            </div>
+            <div className="card card--stat">
+              <span className="card__label">Feed Views (90d)</span>
+              <span className="card__value">{data.feedViews90d ?? 0}</span>
+            </div>
+            <div className="card card--stat">
+              <span className="card__label">Feed Views (15m)</span>
+              <span className="card__value">{data.feedViews15m ?? 0}</span>
+            </div>
+            <div className="card card--stat">
+              <span className="card__label">Profile Views (90d)</span>
+              <span className="card__value">{data.profileViews90d ?? 0}</span>
+            </div>
+            <div className="card card--stat">
+              <span className="card__label">Profile Views (15m)</span>
+              <span className="card__value">{data.profileViews15m ?? 0}</span>
+            </div>
+          </div>
         </>
       ) : null}
     </>

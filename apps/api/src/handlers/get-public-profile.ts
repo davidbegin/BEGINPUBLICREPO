@@ -1,19 +1,23 @@
-import { eq, sql } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/d1';
-import type { Context } from 'hono';
-import { z } from 'zod';
-import type { PublicProfileResponse } from '@real-humans/domain/profile';
-import { postSchema, publicProfileResponseSchema } from '@real-humans/domain/profile';
-import { createAuth } from '../auth';
-import { user, xHandleMap } from '../db/schema';
-import { getUserDisplayById } from './user-display';
+import { eq, sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/d1";
+import type { Context } from "hono";
+import { z } from "zod";
+import type { PublicProfileResponse } from "@real-humans/domain/profile";
+import {
+  postSchema,
+  publicProfileResponseSchema,
+} from "@real-humans/domain/profile";
+import { createAuth } from "../auth";
+import { user, xHandleMap } from "../db/schema";
+import { emitPlatformEvent } from "../utils/analytics";
+import { getUserDisplayById } from "./user-display";
 
 const routeParamsSchema = z.object({
   handle: z
     .string()
-    .transform((value) => value.trim().replace(/^@+/, '').toLowerCase())
-    .refine((value) => value.length > 0, 'Handle is required')
-    .refine((value) => /^[a-z0-9_]{1,15}$/.test(value), 'Invalid handle'),
+    .transform((value) => value.trim().replace(/^@+/, "").toLowerCase())
+    .refine((value) => value.length > 0, "Handle is required")
+    .refine((value) => /^[a-z0-9_]{1,15}$/.test(value), "Invalid handle"),
 });
 
 async function findUserByHandle(c: Context<{ Bindings: Env }>, handle: string) {
@@ -36,7 +40,7 @@ async function findUserByHandle(c: Context<{ Bindings: Env }>, handle: string) {
 export async function handleGetPublicProfile(c: Context<{ Bindings: Env }>) {
   const parsedParams = routeParamsSchema.safeParse(c.req.param());
   if (!parsedParams.success) {
-    return c.json({ error: 'Invalid handle' }, 400);
+    return c.json({ error: "Invalid handle" }, 400);
   }
 
   const { handle } = parsedParams.data;
@@ -46,11 +50,13 @@ export async function handleGetPublicProfile(c: Context<{ Bindings: Env }>) {
   });
   const foundUser = await findUserByHandle(c, handle);
   if (!foundUser) {
-    return c.json({ error: 'Profile not found' }, 404);
+    return c.json({ error: "Profile not found" }, 404);
   }
 
   const userStub = c.env.DURABLE_USER.getByName(foundUser.id);
-  const publicProfileStats = await userStub.getPublicProfileStats(session?.user?.id);
+  const publicProfileStats = await userStub.getPublicProfileStats(
+    session?.user?.id,
+  );
 
   const resolvedPosts = await Promise.all(
     publicProfileStats.postRefs.map(async (postRef) => {
@@ -68,7 +74,7 @@ export async function handleGetPublicProfile(c: Context<{ Bindings: Env }>) {
   });
   const userDisplayById = await getUserDisplayById(c, authorIds);
 
-  const posts: PublicProfileResponse['posts'] = [];
+  const posts: PublicProfileResponse["posts"] = [];
   for (const post of resolvedPosts) {
     if (!post) continue;
     const mappedPost = {
@@ -91,7 +97,7 @@ export async function handleGetPublicProfile(c: Context<{ Bindings: Env }>) {
     };
     const parsedPost = postSchema.safeParse(mappedPost);
     if (!parsedPost.success) {
-      return c.json({ error: 'Invalid post shape' }, 500);
+      return c.json({ error: "Invalid post shape" }, 500);
     }
     posts.push(parsedPost.data);
   }
@@ -99,7 +105,9 @@ export async function handleGetPublicProfile(c: Context<{ Bindings: Env }>) {
   posts.sort((a, b) => b.timestamp - a.timestamp);
   const viewerId = session?.user?.id ?? null;
   const viewerIsFollowing =
-    viewerId !== null && viewerId !== foundUser.id && publicProfileStats.viewerIsFollowing;
+    viewerId !== null &&
+    viewerId !== foundUser.id &&
+    publicProfileStats.viewerIsFollowing;
 
   const payload = {
     profile: {
@@ -116,8 +124,16 @@ export async function handleGetPublicProfile(c: Context<{ Bindings: Env }>) {
 
   const parsedPayload = publicProfileResponseSchema.safeParse(payload);
   if (!parsedPayload.success) {
-    return c.json({ error: 'Invalid profile response shape' }, 500);
+    return c.json({ error: "Invalid profile response shape" }, 500);
   }
+
+  const analyticsActorId = session?.user?.id ?? "anonymous";
+  emitPlatformEvent(
+    c.env.PLATFORM_EVENTS,
+    "profile_viewed",
+    analyticsActorId,
+    handle,
+  );
 
   return c.json(parsedPayload.data);
 }

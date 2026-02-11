@@ -1,8 +1,8 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchUser, banUser, unbanUser } from '~/server-fns/users';
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { fetchUser, banUser, unbanUser } from "~/server-fns/users";
 
-export const Route = createFileRoute('/users/$userId')({
+export const Route = createFileRoute("/users/$userId")({
   component: UserDetailPage,
   errorComponent: ({ error }) => (
     <div className="error-banner">Failed to load user: {error.message}</div>
@@ -14,25 +14,25 @@ function UserDetailPage() {
   const queryClient = useQueryClient();
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['admin', 'users', userId],
+    queryKey: ["admin", "users", userId],
     queryFn: () => fetchUser({ data: { userId } }),
   });
 
   const banMutation = useMutation({
     mutationFn: () => banUser({ data: { userId } }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'users', userId] });
-      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
-      queryClient.invalidateQueries({ queryKey: ['admin', 'analytics'] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "users", userId] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] });
     },
   });
 
   const unbanMutation = useMutation({
     mutationFn: () => unbanUser({ data: { userId } }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'users', userId] });
-      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
-      queryClient.invalidateQueries({ queryKey: ['admin', 'analytics'] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "users", userId] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] });
     },
   });
 
@@ -58,42 +58,78 @@ function UserDetailPage() {
           <Link to="/users" className="btn btn--ghost btn--sm">
             Back to Users
           </Link>
-          <Link to="/users/$userId/posts" params={{ userId }} className="btn btn--ghost btn--sm">
+          <Link
+            to="/users/$userId/posts"
+            params={{ userId }}
+            className="btn btn--ghost btn--sm"
+          >
             View Posts ({stats.postCount})
           </Link>
+          {user.handle ? (
+            <a
+              href={`https://x.com/${user.handle}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn--ghost btn--sm"
+            >
+              @{user.handle} on X
+            </a>
+          ) : null}
         </div>
       </div>
 
-      {banMutation.error ? <div className="error-banner">{banMutation.error.message}</div> : null}
+      {banMutation.error ? (
+        <div className="error-banner">{banMutation.error.message}</div>
+      ) : null}
       {unbanMutation.error ? (
         <div className="error-banner">{unbanMutation.error.message}</div>
       ) : null}
 
       <div className="detail-grid">
         <div className="card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px' }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "16px",
+              marginBottom: "16px",
+            }}
+          >
             {user.image ? (
               <img src={user.image} alt="" className="avatar avatar--lg" />
             ) : (
               <div
                 className="avatar avatar--lg"
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '22px',
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "22px",
                   fontWeight: 700,
-                  color: 'var(--text-muted)',
+                  color: "var(--text-muted)",
                 }}
               >
-                {(user.name ?? 'U').charAt(0).toUpperCase()}
+                {(user.name ?? "U").charAt(0).toUpperCase()}
               </div>
             )}
             <div>
-              <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-primary)' }}>
+              <div
+                style={{
+                  fontSize: "16px",
+                  fontWeight: 600,
+                  color: "var(--text-primary)",
+                }}
+              >
                 {user.name}
               </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{user.email}</div>
+              <div style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
+                {user.email}
+              </div>
+              {user.handle ? (
+                <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
+                  @{user.handle}
+                </div>
+              ) : null}
             </div>
           </div>
 
@@ -113,10 +149,12 @@ function UserDetailPage() {
           </div>
           <div className="detail-row">
             <span className="detail-row__label">Joined</span>
-            <span className="detail-row__value">{new Date(user.createdAt).toLocaleString()}</span>
+            <span className="detail-row__value">
+              {new Date(user.createdAt).toLocaleString()}
+            </span>
           </div>
 
-          <div style={{ marginTop: '16px' }}>
+          <div style={{ marginTop: "16px" }}>
             {user.banned ? (
               <button
                 type="button"
@@ -128,7 +166,7 @@ function UserDetailPage() {
                 }}
                 disabled={unbanMutation.isPending}
               >
-                {unbanMutation.isPending ? 'Unbanning...' : 'Unban User'}
+                {unbanMutation.isPending ? "Unbanning..." : "Unban User"}
               </button>
             ) : (
               <button
@@ -145,14 +183,14 @@ function UserDetailPage() {
                 }}
                 disabled={banMutation.isPending}
               >
-                {banMutation.isPending ? 'Banning...' : 'Ban User'}
+                {banMutation.isPending ? "Banning..." : "Ban User"}
               </button>
             )}
           </div>
         </div>
 
         <div className="card">
-          <div className="card__label" style={{ marginBottom: '12px' }}>
+          <div className="card__label" style={{ marginBottom: "12px" }}>
             Statistics
           </div>
           <div className="detail-row">

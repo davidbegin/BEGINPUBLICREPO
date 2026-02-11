@@ -3,7 +3,9 @@ import { count, gte, eq } from "drizzle-orm";
 import { user } from "../../db/schema";
 import type { AdminContext } from "../../types/admin-context";
 
-type PlatformEvent = "post_created" | "post_deleted" | "follow" | "unfollow";
+import type { PlatformEventType } from "../../utils/analytics";
+
+type PlatformEvent = PlatformEventType;
 
 interface AeSqlRow {
   event: PlatformEvent;
@@ -50,6 +52,9 @@ async function queryPlatformEvents(
     post_deleted: 0,
     follow: 0,
     unfollow: 0,
+    comment_created: 0,
+    feed_viewed: 0,
+    profile_viewed: 0,
   };
 
   if (!res.ok) {
@@ -110,5 +115,11 @@ export async function handleAnalyticsOverview(c: AdminContext) {
     postsDeleted90d: ae90d.post_deleted,
     followsNet90d: ae90d.follow - ae90d.unfollow,
     follows15m: ae15m.follow,
+    comments90d: ae90d.comment_created,
+    comments15m: ae15m.comment_created,
+    feedViews90d: ae90d.feed_viewed,
+    feedViews15m: ae15m.feed_viewed,
+    profileViews90d: ae90d.profile_viewed,
+    profileViews15m: ae15m.profile_viewed,
   });
 }

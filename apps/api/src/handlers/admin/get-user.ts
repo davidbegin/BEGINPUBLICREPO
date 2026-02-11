@@ -1,20 +1,33 @@
-import { drizzle } from 'drizzle-orm/d1';
-import { eq } from 'drizzle-orm';
-import { user } from '../../db/schema';
-import type { AdminContext } from '../../types/admin-context';
+import { drizzle } from "drizzle-orm/d1";
+import { eq } from "drizzle-orm";
+import { user, xHandleMap } from "../../db/schema";
+import type { AdminContext } from "../../types/admin-context";
 
 export async function handleGetUser(c: AdminContext) {
-  const userId = c.req.param('userId');
+  const userId = c.req.param("userId");
   if (!userId) {
-    return c.json({ error: 'userId param required' }, 400);
+    return c.json({ error: "userId param required" }, 400);
   }
 
   const db = drizzle(c.env.DB);
-  const rows = await db.select().from(user).where(eq(user.id, userId)).limit(1);
+  const rows = await db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      image: user.image,
+      banned: user.banned,
+      createdAt: user.createdAt,
+      handle: xHandleMap.handle,
+    })
+    .from(user)
+    .leftJoin(xHandleMap, eq(user.id, xHandleMap.userId))
+    .where(eq(user.id, userId))
+    .limit(1);
   const row = rows[0];
 
   if (!row) {
-    return c.json({ error: 'User not found' }, 404);
+    return c.json({ error: "User not found" }, 404);
   }
 
   // Fetch stats from DurableUser
@@ -31,6 +44,7 @@ export async function handleGetUser(c: AdminContext) {
       email: row.email,
       image: row.image,
       banned: row.banned,
+      handle: row.handle,
       createdAt: row.createdAt ? row.createdAt.getTime() : 0,
     },
     stats: {
