@@ -55,7 +55,7 @@ step "Applying D1 migrations (remote)..."
 (cd apps/api && pnpm exec wrangler d1 migrations apply the-real-humans --remote)
 
 step "Deploying API worker..."
-(cd apps/api && pnpm exec wrangler deploy --minify)
+(cd apps/api && pnpm exec wrangler deploy)
 
 # ── Done ──────────────────────────────────────────────────────────────
 step "Pushing prod to origin..."
