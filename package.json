@@ -5,6 +5,8 @@
   "description": "The Real Humans Application - Monorepo",
   "scripts": {
     "dev": "pnpm -r --parallel dev",
+    "dev:client": "pnpm -r --parallel --filter \"./apps/*\" --filter \"!api\" dev",
+    "dev:server": "DEV=true pnpm --filter api dev",
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",

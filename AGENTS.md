@@ -348,6 +348,8 @@ const showRouterDevtools =
 ### API Contracts (Hono)
 
 <Rule>API route inputs must be runtime-validated (for example with zod validators), and responses must be explicitly typed and returned from Hono handlers so frontend clients stay contract-safe.</Rule>
+<Rule>Prefer single request shapes whenever practical: a frontend screen should usually make one API call, and each API handler should prefer one higher-level DO RPC that returns all needed fields (instead of multiple round trips for related data).</Rule>
+<Rule>Prefer shared domain contracts in `packages` (for example `@real-humans/domain`) for request/response schemas and types that are used by both API and frontend. Keep this package lightweight with minimal dependencies (for example only zod).</Rule>
 
 ### Auth
 

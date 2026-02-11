@@ -1,0 +1,16 @@
+{
+  "name": "@real-humans/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./profile": "./src/profile.ts",
+    "./follow": "./src/follow.ts"
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "repo-tsconfig": "workspace:*"
+  }
+}

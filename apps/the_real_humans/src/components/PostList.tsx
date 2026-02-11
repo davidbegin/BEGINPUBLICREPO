@@ -1,20 +1,12 @@
-import type { Post } from '../types/post';
+import type { Post as PostType } from '../types/post';
+import Post from './Post';
 
 type PostListProps = {
-  posts: Post[];
+  posts: PostType[];
   emptyMessage: string;
   title?: string;
   showAuthorId?: boolean;
 };
-
-function formatPostMeta(post: Post, showAuthorId: boolean): string {
-  const timestamp = new Date(post.timestamp).toLocaleString();
-  if (showAuthorId) {
-    return `${timestamp} · ${post.likes} likes · by ${post.userId}`;
-  }
-
-  return `${timestamp} · ${post.likes} likes`;
-}
 
 const PostList = ({ posts, emptyMessage, title, showAuthorId = false }: PostListProps) => {
   return (
@@ -25,9 +17,8 @@ const PostList = ({ posts, emptyMessage, title, showAuthorId = false }: PostList
       ) : (
         <ul className="profile-posts__list">
           {posts.map((post) => (
-            <li key={post.postId} className="profile-posts__item">
-              <p className="profile-posts__content">{post.content}</p>
-              <p className="profile-posts__meta">{formatPostMeta(post, showAuthorId)}</p>
+            <li key={post.postId}>
+              <Post post={post} showAuthorId={showAuthorId} />
             </li>
           ))}
         </ul>

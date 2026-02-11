@@ -2,6 +2,9 @@ import { eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import type { Context } from 'hono';
 import { z } from 'zod';
+import type { PublicProfileResponse } from '@real-humans/domain/profile';
+import { postSchema, publicProfileResponseSchema } from '@real-humans/domain/profile';
+import { createAuth } from '../auth';
 import { user, xHandleMap } from '../db/schema';
 
 const routeParamsSchema = z.object({
@@ -11,36 +14,6 @@ const routeParamsSchema = z.object({
     .refine((value) => value.length > 0, 'Handle is required')
     .refine((value) => /^[a-z0-9_]{1,15}$/.test(value), 'Invalid handle'),
 });
-
-const postCommentSchema = z.object({
-  content: z.string(),
-  likes: z.number(),
-  timestamp: z.number(),
-  userId: z.string(),
-});
-
-const postSchema = z.object({
-  postId: z.string(),
-  content: z.string(),
-  comments: z.array(postCommentSchema),
-  likes: z.number(),
-  timestamp: z.number(),
-  userId: z.string(),
-});
-
-const publicProfileSchema = z.object({
-  id: z.string(),
-  name: z.string().nullable(),
-  image: z.string().nullable(),
-  handle: z.string(),
-});
-
-const publicProfileResponseSchema = z.object({
-  profile: publicProfileSchema,
-  posts: z.array(postSchema),
-});
-
-type PublicProfileResponse = z.infer<typeof publicProfileResponseSchema>;
 
 async function findUserByHandle(c: Context<{ Bindings: Env }>, handle: string) {
   const db = drizzle(c.env.DB);
@@ -66,16 +39,20 @@ export async function handleGetPublicProfile(c: Context<{ Bindings: Env }>) {
   }
 
   const { handle } = parsedParams.data;
+  const auth = createAuth(c.env);
+  const session = await auth.api.getSession({
+    headers: c.req.raw.headers,
+  });
   const foundUser = await findUserByHandle(c, handle);
   if (!foundUser) {
     return c.json({ error: 'Profile not found' }, 404);
   }
 
   const userStub = c.env.DURABLE_USER.getByName(foundUser.id);
-  const postRefs = await userStub.listPosts();
+  const publicProfileStats = await userStub.getPublicProfileStats(session?.user?.id);
 
   const resolvedPosts = await Promise.all(
-    postRefs.map(async (postRef) => {
+    publicProfileStats.postRefs.map(async (postRef) => {
       const stub = c.env.DURABLE_POST.getByName(postRef.postId);
       return stub.getPost();
     }),
@@ -84,7 +61,7 @@ export async function handleGetPublicProfile(c: Context<{ Bindings: Env }>) {
   const posts: PublicProfileResponse['posts'] = [];
   for (const post of resolvedPosts) {
     if (!post) continue;
-    posts.push({
+    const mappedPost = {
       postId: post.postId,
       content: post.content,
       comments: post.comments.map((comment) => ({
@@ -96,10 +73,18 @@ export async function handleGetPublicProfile(c: Context<{ Bindings: Env }>) {
       likes: post.likes,
       timestamp: post.timestamp,
       userId: post.userId,
-    });
+    };
+    const parsedPost = postSchema.safeParse(mappedPost);
+    if (!parsedPost.success) {
+      return c.json({ error: 'Invalid post shape' }, 500);
+    }
+    posts.push(parsedPost.data);
   }
 
   posts.sort((a, b) => b.timestamp - a.timestamp);
+  const viewerId = session?.user?.id ?? null;
+  const viewerIsFollowing =
+    viewerId !== null && viewerId !== foundUser.id && publicProfileStats.viewerIsFollowing;
 
   const payload = {
     profile: {
@@ -107,9 +92,17 @@ export async function handleGetPublicProfile(c: Context<{ Bindings: Env }>) {
       name: foundUser.name,
       image: foundUser.image,
       handle,
+      followerCount: publicProfileStats.followerCount,
+      followingCount: publicProfileStats.followingCount,
+      viewerIsFollowing,
     },
     posts,
   } satisfies PublicProfileResponse;
 
-  return c.json(payload);
+  const parsedPayload = publicProfileResponseSchema.safeParse(payload);
+  if (!parsedPayload.success) {
+    return c.json({ error: 'Invalid profile response shape' }, 500);
+  }
+
+  return c.json(parsedPayload.data);
 }

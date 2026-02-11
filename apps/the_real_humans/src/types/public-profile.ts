@@ -5,6 +5,9 @@ export type PublicProfile = {
   name: string | null;
   image: string | null;
   handle: string;
+  followerCount: number;
+  followingCount: number;
+  viewerIsFollowing: boolean;
 };
 
 export type PublicProfileResponse = {

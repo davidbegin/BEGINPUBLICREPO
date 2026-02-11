@@ -31,10 +31,10 @@ export class UnfollowUserWorkflow extends WorkflowEntrypoint<Env, UnfollowUserPa
       await step.doWithRollback('remove follower from followee', {
         run: async () => {
           const followeeStub = this.env.DURABLE_USER.getByName(followeeId);
-          await followeeStub.removeFollower(followerId);
-          return followerId;
+          return followeeStub.removeFollower(followerId);
         },
-        undo: async () => {
+        undo: async (_err, wasRemoved) => {
+          if (!wasRemoved) return;
           const followeeStub = this.env.DURABLE_USER.getByName(followeeId);
           await followeeStub.insertFollowerUserId(followerId);
         },
@@ -44,10 +44,10 @@ export class UnfollowUserWorkflow extends WorkflowEntrypoint<Env, UnfollowUserPa
       await step.doWithRollback('remove following from follower', {
         run: async () => {
           const followerStub = this.env.DURABLE_USER.getByName(followerId);
-          await followerStub.removeFollowing(followeeId);
-          return followeeId;
+          return followerStub.removeFollowing(followeeId);
         },
-        undo: async () => {
+        undo: async (_err, wasRemoved) => {
+          if (!wasRemoved) return;
           const followerStub = this.env.DURABLE_USER.getByName(followerId);
           await followerStub.insertFollowingUserId(followeeId);
         },

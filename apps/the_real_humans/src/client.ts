@@ -4,7 +4,8 @@
 
 import { hc } from 'hono/client';
 import type { AppType } from 'api/src/contract';
-import type { PublicProfileResponse } from './types/public-profile';
+import type { FollowUserResponse, UnfollowUserResponse } from '@real-humans/domain/follow';
+import type { MyProfileStatsResponse, PublicProfileResponse } from '@real-humans/domain/profile';
 
 export class ApiError extends Error {
   status: number;
@@ -134,6 +135,61 @@ export async function getPublicProfile(
 
   if (!res.ok) {
     return parseApiError(res, 'Failed to load profile');
+  }
+
+  return res.json();
+}
+
+export async function getMyProfileStats({
+  signal,
+}: {
+  signal?: AbortSignal;
+} = {}): Promise<MyProfileStatsResponse> {
+  const res = await client.api.profile.stats.$get(undefined, {
+    init: { signal },
+  });
+
+  if (res.status === 401) {
+    return {
+      followerCount: 0,
+      followingCount: 0,
+    };
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to load profile stats');
+  }
+
+  return res.json();
+}
+
+export async function followUser(followeeId: string): Promise<FollowUserResponse> {
+  const res = await client.api.follow.$post({
+    json: { followeeId },
+  });
+
+  if (res.status === 401) {
+    throw new ApiError(401, 'Sign in to follow users');
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to follow user');
+  }
+
+  return res.json();
+}
+
+export async function unfollowUser(followeeId: string): Promise<UnfollowUserResponse> {
+  const res = await client.api.unfollow.$post({
+    json: { followeeId },
+  });
+
+  if (res.status === 401) {
+    throw new ApiError(401, 'Sign in to unfollow users');
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to unfollow user');
   }
 
   return res.json();

@@ -19,10 +19,9 @@ export async function handleGetUser(c: AdminContext) {
 
   // Fetch stats from DurableUser
   const durableUser = c.env.DURABLE_USER.getByName(userId);
-  const [posts, followers, following] = await Promise.all([
+  const [posts, followerStats] = await Promise.all([
     durableUser.listPosts(),
-    durableUser.getFollowers(),
-    durableUser.getFollowing(),
+    durableUser.getFollowerStats(),
   ]);
 
   return c.json({
@@ -36,8 +35,8 @@ export async function handleGetUser(c: AdminContext) {
     },
     stats: {
       postCount: posts.length,
-      followerCount: followers.length,
-      followingCount: following.length,
+      followerCount: followerStats.followerCount,
+      followingCount: followerStats.followingCount,
     },
   });
 }

@@ -385,6 +385,23 @@
     font-weight: 700;
   }
 
+  .profile-card__media {
+    display: grid;
+    gap: var(--space-3);
+    align-items: start;
+    justify-items: start;
+  }
+
+  .profile-card__action {
+    display: grid;
+    gap: var(--space-2);
+    inline-size: 100%;
+  }
+
+  .profile-card__follow-button {
+    inline-size: 100%;
+  }
+
   .profile-details {
     margin: 0;
     display: flex;
@@ -437,20 +454,20 @@
     gap: var(--space-3);
   }
 
-  .profile-posts__item {
+  .post {
     border: var(--line);
     border-radius: var(--radius-sharp);
     padding: var(--space-4);
     background: var(--color-bg-elevated);
   }
 
-  .profile-posts__content {
+  .post__content {
     margin: 0;
     white-space: pre-wrap;
     color: var(--color-text);
   }
 
-  .profile-posts__meta {
+  .post__meta {
     margin: var(--space-2) 0 0;
     color: var(--color-text-muted);
     font-family: var(--font-mono);

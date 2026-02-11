@@ -28,7 +28,7 @@ export class FollowUserWorkflow extends WorkflowEntrypoint<Env, FollowUserParams
     try {
       // Step 1: Add followerId to followee's follower table
       // Returns whether the row was newly inserted (for conditional rollback)
-      const followerInserted = await step.doWithRollback('add follower to followee', {
+      await step.doWithRollback('add follower to followee', {
         run: async () => {
           const followeeStub = this.env.DURABLE_USER.getByName(followeeId);
           return followeeStub.insertFollowerUserId(followerId);
@@ -40,12 +40,8 @@ export class FollowUserWorkflow extends WorkflowEntrypoint<Env, FollowUserParams
         },
       });
 
-      // Already following — nothing to do
-      if (!followerInserted) {
-        return;
-      }
-
-      // Step 2: Add followeeId to follower's following table
+      // Step 2: Add followeeId to follower's following table.
+      // We run this even when followerInserted is false to heal partial state.
       await step.doWithRollback('add following to follower', {
         run: async () => {
           const followerStub = this.env.DURABLE_USER.getByName(followerId);

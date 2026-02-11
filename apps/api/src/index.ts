@@ -3,9 +3,12 @@ import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { createAuth } from './auth';
 import { handleCreatePost } from './handlers/create-post';
+import { handleFollowUser } from './handlers/follow-user';
+import { handleGetMyProfileStats } from './handlers/get-my-profile-stats';
 import { handleGetPublicProfile } from './handlers/get-public-profile';
 import { handleListFeedPosts } from './handlers/list-feed-posts';
 import { handleListMyPosts } from './handlers/list-my-posts';
+import { handleUnfollowUser } from './handlers/unfollow-user';
 import { adminApp } from './routes/admin';
 import { createDevRouter, shouldAttachDevRouter } from './routes/dev-router';
 import { parseOrigins } from './utils/parse-origins';
@@ -49,6 +52,9 @@ const app = new Hono<{ Bindings: Env }>()
   })
   .get('/api/posts/feed', handleListFeedPosts)
   .get('/api/posts/me', handleListMyPosts)
+  .get('/api/profile/stats', handleGetMyProfileStats)
+  .post('/api/follow', handleFollowUser)
+  .post('/api/unfollow', handleUnfollowUser)
   .get('/api/profiles/:handle', handleGetPublicProfile)
   .post('/api/posts', handleCreatePost)
   .route('/api/admin', adminApp);

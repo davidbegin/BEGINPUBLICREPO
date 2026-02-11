@@ -1,5 +1,6 @@
 async function run() {
-  const apiUrl = process.env.SEED_API_URL ?? 'http://127.0.0.1:8787';
+  const apiUrl = 'http://localhost:8787';
+  console.log({ apiUrl });
   const response = await fetch(`${apiUrl}/api/dev/seed`, {
     method: 'POST',
   });

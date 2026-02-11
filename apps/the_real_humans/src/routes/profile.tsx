@@ -4,10 +4,16 @@ import { authClient } from '../auth-client';
 import CreatePostForm from '../components/CreatePostForm';
 import PostList from '../components/PostList';
 import ProfileCard from '../components/ProfileCard';
+import { myProfileStatsQueryOptions } from '../queries/me';
 import { feedPostsQueryOptions, myPostsQueryOptions } from '../queries/posts';
 
 export const Route = createFileRoute('/profile')({
-  loader: ({ context }) => context.queryClient.ensureQueryData(myPostsQueryOptions),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(myPostsQueryOptions),
+      context.queryClient.ensureQueryData(myProfileStatsQueryOptions),
+    ]);
+  },
   pendingComponent: () => (
     <main className="page-main">
       <p className="page-text">Loading profile…</p>
@@ -34,6 +40,7 @@ function Profile() {
   const { data: session, isPending } = authClient.useSession();
   const queryClient = useQueryClient();
   const { data: posts } = useSuspenseQuery(myPostsQueryOptions);
+  const { data: myProfileStats } = useSuspenseQuery(myProfileStatsQueryOptions);
 
   if (isPending) {
     return (
@@ -60,7 +67,13 @@ function Profile() {
   return (
     <main className="page-main">
       <h1 className="page-title">Profile</h1>
-      <ProfileCard name={user.name} id={user.id} image={user.image} />
+      <ProfileCard
+        name={user.name}
+        id={user.id}
+        image={user.image}
+        followerCount={myProfileStats.followerCount}
+        followingCount={myProfileStats.followingCount}
+      />
       <CreatePostForm
         onCreated={async () => {
           await Promise.all([

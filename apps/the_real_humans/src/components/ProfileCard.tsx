@@ -1,21 +1,37 @@
+import type { ReactNode } from 'react';
+
 type ProfileCardProps = {
   name: string | null | undefined;
   id: string;
   image?: string | null;
   handle?: string;
+  followerCount?: number;
+  followingCount?: number;
+  action?: ReactNode;
 };
 
-const ProfileCard = ({ name, id, image, handle }: ProfileCardProps) => {
+const ProfileCard = ({
+  name,
+  id,
+  image,
+  handle,
+  followerCount,
+  followingCount,
+  action,
+}: ProfileCardProps) => {
   return (
     <div className="profile-card">
-      <div className="profile-card__avatar">
-        {image ? (
-          <img src={image} alt={name ?? 'Profile'} className="profile-card__img" />
-        ) : (
-          <span className="profile-card__initial" aria-hidden="true">
-            {(name ?? 'U').charAt(0).toUpperCase()}
-          </span>
-        )}
+      <div className="profile-card__media">
+        <div className="profile-card__avatar">
+          {image ? (
+            <img src={image} alt={name ?? 'Profile'} className="profile-card__img" />
+          ) : (
+            <span className="profile-card__initial" aria-hidden="true">
+              {(name ?? 'U').charAt(0).toUpperCase()}
+            </span>
+          )}
+        </div>
+        {action ? <div className="profile-card__action">{action}</div> : null}
       </div>
       <dl className="profile-details">
         <div className="profile-detail">
@@ -32,6 +48,18 @@ const ProfileCard = ({ name, id, image, handle }: ProfileCardProps) => {
           <dt>ID</dt>
           <dd className="profile-detail__id">{id}</dd>
         </div>
+        {typeof followerCount === 'number' ? (
+          <div className="profile-detail">
+            <dt>Followers</dt>
+            <dd>{followerCount}</dd>
+          </div>
+        ) : null}
+        {typeof followingCount === 'number' ? (
+          <div className="profile-detail">
+            <dt>Following</dt>
+            <dd>{followingCount}</dd>
+          </div>
+        ) : null}
       </dl>
     </div>
   );

@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { User } from 'better-auth';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { drizzle, type DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
 import migrations from './drizzle/migrations';
@@ -99,25 +99,74 @@ export class DurableUser extends DurableObject {
     return result.length > 0;
   }
 
-  async removeFollower(followerId: string): Promise<void> {
-    await this.db.delete(followerTable).where(eq(followerTable.followerId, followerId));
+  async removeFollower(followerId: string): Promise<boolean> {
+    const result = await this.db
+      .delete(followerTable)
+      .where(eq(followerTable.followerId, followerId))
+      .returning();
+    return result.length > 0;
   }
 
   async getFollowers(): Promise<SelectFollower[]> {
     return this.db.select().from(followerTable);
   }
 
-  /** Returns true if the following was newly inserted, false if already existed. */
-  async followUserByID(followingId: string) {
-    const userToFollow = this.env.DURABLE_USER.getByName(followingId);
-    if (!userToFollow) {
-      throw new Error(`User ${followingId} not found`);
+  async getFollowerStats(viewerId?: string): Promise<{
+    followerCount: number;
+    followingCount: number;
+    viewerIsFollowing: boolean;
+  }> {
+    const followerCountResult = await this.db
+      .select({ count: sql<number>`count(*)` })
+      .from(followerTable);
+    const followingCountResult = await this.db
+      .select({ count: sql<number>`count(*)` })
+      .from(followingTable);
+
+    let viewerIsFollowing = false;
+    if (viewerId) {
+      const viewerFollowEdge = await this.db
+        .select({ followerId: followerTable.followerId })
+        .from(followerTable)
+        .where(eq(followerTable.followerId, viewerId))
+        .limit(1);
+      viewerIsFollowing = viewerFollowEdge.length > 0;
     }
 
+    return {
+      followerCount: Number(followerCountResult[0]?.count ?? 0),
+      followingCount: Number(followingCountResult[0]?.count ?? 0),
+      viewerIsFollowing,
+    };
+  }
+
+  async getPublicProfileStats(viewerId?: string): Promise<{
+    postRefs: SelectPost[];
+    followerCount: number;
+    followingCount: number;
+    viewerIsFollowing: boolean;
+  }> {
+    const [postRefs, followerStats] = await Promise.all([
+      this.listPosts(),
+      this.getFollowerStats(viewerId),
+    ]);
+
+    return {
+      postRefs,
+      followerCount: followerStats.followerCount,
+      followingCount: followerStats.followingCount,
+      viewerIsFollowing: followerStats.viewerIsFollowing,
+    };
+  }
+
+  /** Returns true if the following was newly inserted, false if already existed. */
+  async followUserByID(followingId: string) {
+    const currentUserId = this.getCurrentUserId();
+
     const workflowInstance = await this.env.FOLLOW_USER_WORKFLOW.create({
-      id: `follow-user-${this.user!.id}-${followingId}`,
+      id: `follow-user-${currentUserId}-${followingId}-${crypto.randomUUID()}`,
       params: {
-        followerId: this.user!.id,
+        followerId: currentUserId,
         followeeId: followingId,
       },
     });
@@ -125,8 +174,26 @@ export class DurableUser extends DurableObject {
     return { workflowInstanceId: workflowInstance.id };
   }
 
-  async removeFollowing(followingId: string): Promise<void> {
-    await this.db.delete(followingTable).where(eq(followingTable.followingId, followingId));
+  async unfollowUserByID(followingId: string) {
+    const currentUserId = this.getCurrentUserId();
+
+    const workflowInstance = await this.env.UNFOLLOW_USER_WORKFLOW.create({
+      id: `unfollow-user-${currentUserId}-${followingId}-${crypto.randomUUID()}`,
+      params: {
+        followerId: currentUserId,
+        followeeId: followingId,
+      },
+    });
+
+    return { workflowInstanceId: workflowInstance.id };
+  }
+
+  async removeFollowing(followingId: string): Promise<boolean> {
+    const result = await this.db
+      .delete(followingTable)
+      .where(eq(followingTable.followingId, followingId))
+      .returning();
+    return result.length > 0;
   }
 
   async getFollowing(): Promise<SelectFollowing[]> {
@@ -143,5 +210,17 @@ export class DurableUser extends DurableObject {
 
   private async migrate() {
     await migrate(this.db, migrations);
+  }
+
+  private getCurrentUserId(): string {
+    if (!this.user) {
+      this.user = this.ctx.storage.kv.get('user');
+    }
+
+    if (!this.user) {
+      throw new Error('DurableUser not initialized');
+    }
+
+    return this.user.id;
   }
 }
