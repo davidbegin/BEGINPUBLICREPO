@@ -19,16 +19,20 @@ interface AeSqlResponse {
 /**
  * Query CF Analytics Engine SQL API.
  * Returns a map of event -> count for the given time window.
+ *
+ * CF AE interval syntax: INTERVAL '<n>' <UNIT>
+ * e.g. INTERVAL '90' DAY, INTERVAL '15' MINUTE
  */
 async function queryPlatformEvents(
   accountId: string,
   apiToken: string,
-  intervalSql: string,
+  intervalValue: string,
+  intervalUnit: string,
 ): Promise<Record<PlatformEvent, number>> {
   const sql = `
     SELECT blob1 AS event, SUM(_sample_interval * double1) AS total
     FROM platform_events
-    WHERE timestamp > NOW() - INTERVAL '${intervalSql}'
+    WHERE timestamp > NOW() - INTERVAL '${intervalValue}' ${intervalUnit}
     GROUP BY blob1
   `;
 
@@ -51,7 +55,7 @@ async function queryPlatformEvents(
   if (!res.ok) {
     // Non-fatal — return zeros so dashboard still renders D1 data
     console.error(
-      `AE SQL query failed (${intervalSql}): ${res.status} ${await res.text()}`,
+      `AE SQL query failed (${intervalValue} ${intervalUnit}): ${res.status} ${await res.text()}`,
     );
     return defaults;
   }
@@ -92,8 +96,8 @@ export async function handleAnalyticsOverview(c: AdminContext) {
       .select({ value: count() })
       .from(user)
       .where(gte(user.createdAt, thirtyDaysAgo)),
-    queryPlatformEvents(accountId, apiToken, "90 DAY"),
-    queryPlatformEvents(accountId, apiToken, "15 MINUTE"),
+    queryPlatformEvents(accountId, apiToken, "90", "DAY"),
+    queryPlatformEvents(accountId, apiToken, "15", "MINUTE"),
   ]);
 
   return c.json({
