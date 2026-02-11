@@ -1,7 +1,4 @@
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "types": ["./worker-configuration.d.ts", "node", "@cloudflare/vitest-pool-workers"]
-  },
-  "include": ["src", "test"]
+  "extends": "./test/tsconfig.json",
+  "include": ["src", "test", "worker-configuration.d.ts"]
 }

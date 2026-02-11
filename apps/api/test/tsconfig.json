@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "include": [
+    "./**/*.ts",
+    "./**/*.tsx",
+    "./env.d.ts",
+    "../src/types/env.d.ts",
+    "../worker-configuration.d.ts"
+  ]
+}

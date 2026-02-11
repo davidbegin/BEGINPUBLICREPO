@@ -1,7 +1,4 @@
 {
   "extends": "repo-tsconfig/base.json",
-  "compilerOptions": {
-    "types": ["./worker-configuration.d.ts"]
-  },
-  "include": ["src"]
+  "include": ["src", "worker-configuration.d.ts"]
 }
