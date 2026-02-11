@@ -31,7 +31,7 @@ step "Running lint..."
 pnpm lint
 
 step "Running format check..."
-pnpm format
+pnpm format:check
 
 step "Running tests..."
 pnpm test

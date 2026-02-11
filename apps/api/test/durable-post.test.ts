@@ -52,7 +52,7 @@ describe('DurablePost', () => {
     expect(aPosts).toHaveLength(0);
 
     // Step 7: Verify User A does NOT have the post in their authored posts
-    await userAStub.removeFromFeed(post.postId)
+    await userAStub.removeFromFeed(post.postId);
     const aFeed2 = await userAStub.listFeed();
     expect(aFeed2).toHaveLength(0);
   });
