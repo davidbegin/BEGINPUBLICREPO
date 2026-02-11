@@ -33,7 +33,7 @@ async function queryPlatformEvents(
 ): Promise<Record<PlatformEvent, number>> {
   const sql = `
     SELECT blob1 AS event, SUM(_sample_interval * double1) AS total
-    FROM platform_events
+    FROM platform_events_v2
     WHERE timestamp > NOW() - INTERVAL '${intervalValue}' ${intervalUnit}
     GROUP BY blob1
   `;

@@ -51,3 +51,9 @@
 ### Admin Environment
 
 - Set `API_URL` as an environment variable on the admin worker pointing to `https://api.therealhumans.app`
+
+## Analytics
+
+- AE dataset was renamed from `platform_events` to `platform_events_v2` (fresh start)
+- D1 `analytics_backfill` table tracks idempotent backfill state — already applied remotely
+- After deploying API, run backfill from admin dashboard to populate the new AE dataset

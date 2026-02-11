@@ -77,7 +77,7 @@
   "analytics_engine_datasets": [
     {
       "binding": "PLATFORM_EVENTS",
-      "dataset": "platform_events",
+      "dataset": "platform_events_v2",
     },
   ],
 

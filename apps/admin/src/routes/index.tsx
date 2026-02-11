@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { fetchAnalyticsOverview } from "~/server-fns/analytics";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  fetchAnalyticsOverview,
+  triggerAnalyticsBackfill,
+  fetchBackfillStatus,
+} from "~/server-fns/analytics";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
@@ -12,9 +16,24 @@ export const Route = createFileRoute("/")({
 });
 
 function Dashboard() {
+  const queryClient = useQueryClient();
+
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin", "analytics", "overview"],
     queryFn: () => fetchAnalyticsOverview(),
+  });
+
+  const backfillStatus = useQuery({
+    queryKey: ["admin", "analytics", "backfill-status"],
+    queryFn: () => fetchBackfillStatus(),
+    refetchInterval: 10_000,
+  });
+
+  const backfillMutation = useMutation({
+    mutationFn: () => triggerAnalyticsBackfill(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] });
+    },
   });
 
   return (
@@ -105,6 +124,44 @@ function Dashboard() {
           </div>
         </>
       ) : null}
+
+      <div className="page-header" style={{ marginTop: "2rem" }}>
+        <h3 className="page-title">Analytics Backfill</h3>
+      </div>
+      <div className="card" style={{ padding: "1rem" }}>
+        {backfillStatus.data ? (
+          <p style={{ marginBottom: "0.75rem" }}>
+            {backfillStatus.data.backfilled} / {backfillStatus.data.total} users
+            backfilled ({backfillStatus.data.remaining} remaining)
+          </p>
+        ) : null}
+        <button
+          type="button"
+          className="btn btn--primary btn--sm"
+          disabled={
+            backfillMutation.isPending || backfillStatus.data?.remaining === 0
+          }
+          onClick={() => backfillMutation.mutate()}
+        >
+          {backfillMutation.isPending ? "Running..." : "Run Backfill"}
+        </button>
+        {backfillMutation.data ? (
+          <pre
+            style={{
+              marginTop: "0.75rem",
+              fontSize: "0.8rem",
+              whiteSpace: "pre-wrap",
+            }}
+          >
+            {JSON.stringify(backfillMutation.data, null, 2)}
+          </pre>
+        ) : null}
+        {backfillMutation.error ? (
+          <div className="error-banner" style={{ marginTop: "0.5rem" }}>
+            {backfillMutation.error.message}
+          </div>
+        ) : null}
+      </div>
     </>
   );
 }
