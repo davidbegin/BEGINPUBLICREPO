@@ -3,17 +3,20 @@ import { User } from 'better-auth';
 import { eq, sql } from 'drizzle-orm';
 import { drizzle, type DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
+import type { GroupType } from '@real-humans/domain/groups';
 import migrations from './drizzle/migrations';
 import {
   feedTable,
   followerTable,
   followingTable,
+  pendingGroupInvitationTable,
   postTable,
   type InsertFeed,
   type InsertPost,
   type SelectFeed,
   type SelectFollower,
   type SelectFollowing,
+  type SelectPendingGroupInvitation,
   type SelectPost,
 } from './drizzle/schema';
 
@@ -34,7 +37,13 @@ export class DurableUser extends DurableObject {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.db = drizzle(ctx.storage, {
-      schema: { postTable, feedTable, followerTable, followingTable },
+      schema: {
+        postTable,
+        feedTable,
+        followerTable,
+        followingTable,
+        pendingGroupInvitationTable,
+      },
       logger: false,
     });
 
@@ -246,6 +255,46 @@ export class DurableUser extends DurableObject {
 
   async getFollowing(): Promise<SelectFollowing[]> {
     return this.db.select().from(followingTable);
+  }
+
+  async upsertPendingGroupInvitation(input: {
+    groupId: string;
+    groupName: string;
+    groupType: GroupType;
+    inviterUserId: string;
+  }): Promise<void> {
+    await this.db
+      .insert(pendingGroupInvitationTable)
+      .values({
+        groupId: input.groupId,
+        groupName: input.groupName,
+        groupType: input.groupType,
+        inviterUserId: input.inviterUserId,
+      })
+      .onConflictDoUpdate({
+        target: pendingGroupInvitationTable.groupId,
+        set: {
+          groupName: input.groupName,
+          groupType: input.groupType,
+          inviterUserId: input.inviterUserId,
+          updatedAt: new Date(),
+        },
+      });
+  }
+
+  async removePendingGroupInvitation(groupId: string): Promise<boolean> {
+    const deleted = await this.db
+      .delete(pendingGroupInvitationTable)
+      .where(eq(pendingGroupInvitationTable.groupId, groupId))
+      .returning();
+    return deleted.length > 0;
+  }
+
+  async listPendingGroupInvitations(): Promise<SelectPendingGroupInvitation[]> {
+    return this.db
+      .select()
+      .from(pendingGroupInvitationTable)
+      .orderBy(pendingGroupInvitationTable.createdAt);
   }
 
   async getStoredUser(): Promise<DurableStoredUser | undefined> {

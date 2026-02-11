@@ -2,6 +2,7 @@ import type { Context } from 'hono';
 import { followUserBodySchema, followUserResponseSchema } from '@real-humans/domain/follow';
 import { createAuth } from '../auth';
 import { DurableUser } from '../do/user/durable-user';
+import { triggerUserGroupReconcile } from '../groups/reconcile-trigger';
 
 export async function handleFollowUser(c: Context<{ Bindings: Env }>) {
   const auth = createAuth(c.env);
@@ -40,6 +41,10 @@ export async function handleFollowUser(c: Context<{ Bindings: Env }>) {
   }
 
   const followResult = await followerUser.followUserByID(followeeId);
+  await Promise.allSettled([
+    triggerUserGroupReconcile(c.env, session.user.id),
+    triggerUserGroupReconcile(c.env, followeeId),
+  ]);
   const payload = {
     followed: true,
     workflowInstanceId: followResult.workflowInstanceId,

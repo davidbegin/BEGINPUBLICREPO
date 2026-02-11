@@ -6,6 +6,7 @@
   "scripts": {
     "build": "wrangler deploy --dry-run",
     "dev": "wrangler dev",
+    "migrate": "wrangler d1 migrations apply the-real-humans",
     "format": "oxlint --fix src test scripts",
     "format:check": "oxlint src test scripts",
     "lint": "oxlint src",

@@ -1,17 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
-import { getRequestHeader } from '@tanstack/react-start/server';
 import { z } from 'zod';
-import { createApiClient } from '../api-client';
-
-const API_URL = process.env.API_URL ?? 'http://localhost:8787';
-
-function requireJwt(): string {
-  const jwt = getRequestHeader('Cf-Access-Jwt-Assertion');
-  if (!jwt) {
-    throw new Error('Missing Cf-Access-Jwt-Assertion header — is CF Access configured?');
-  }
-  return jwt;
-}
+import { createAdminApiClient } from './admin-api';
 
 const fetchUsersSchema = z.object({
   page: z.number().optional(),
@@ -22,8 +11,7 @@ const fetchUsersSchema = z.object({
 export const fetchUsers = createServerFn({ method: 'GET' })
   .inputValidator(fetchUsersSchema)
   .handler(async ({ data }) => {
-    const jwt = requireJwt();
-    const client = createApiClient(API_URL, jwt);
+    const client = createAdminApiClient();
 
     const res = await client.api.admin.users.$get({
       query: {
@@ -45,8 +33,7 @@ const fetchUserSchema = z.object({
 export const fetchUser = createServerFn({ method: 'GET' })
   .inputValidator(fetchUserSchema)
   .handler(async ({ data }) => {
-    const jwt = requireJwt();
-    const client = createApiClient(API_URL, jwt);
+    const client = createAdminApiClient();
 
     const res = await client.api.admin.users[':userId'].$get({
       param: { userId: data.userId },
@@ -65,8 +52,7 @@ const banUserSchema = z.object({
 export const banUser = createServerFn({ method: 'POST' })
   .inputValidator(banUserSchema)
   .handler(async ({ data }) => {
-    const jwt = requireJwt();
-    const client = createApiClient(API_URL, jwt);
+    const client = createAdminApiClient();
 
     const res = await client.api.admin.users[':userId'].ban.$post({
       param: { userId: data.userId },
@@ -85,8 +71,7 @@ const unbanUserSchema = z.object({
 export const unbanUser = createServerFn({ method: 'POST' })
   .inputValidator(unbanUserSchema)
   .handler(async ({ data }) => {
-    const jwt = requireJwt();
-    const client = createApiClient(API_URL, jwt);
+    const client = createAdminApiClient();
 
     const res = await client.api.admin.users[':userId'].unban.$post({
       param: { userId: data.userId },

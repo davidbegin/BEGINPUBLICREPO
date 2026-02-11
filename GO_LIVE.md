@@ -18,6 +18,10 @@
 ## Durable Objects
 
 - Deploy the API worker so Wrangler applies the Durable Object migration for `DurableUser` (`migrations.tag = v1`).
+- Deploy the API worker so Wrangler applies Durable Object migrations up through `v3` (includes new `DurableGroup`).
+- Verify new workflow bindings are present after deploy:
+  - `RECOMPUTE_GROUP_MEMBERSHIP_WORKFLOW`
+  - `RECONCILE_USER_GROUPS_WORKFLOW`
 
 ## Local Dev Flags
 
@@ -29,6 +33,8 @@
 ### D1 Migration
 
 - Apply the `banned` column migration: `wrangler d1 migrations apply the-real-humans --remote` (from `apps/api/`)
+- Apply the groups schema migration (`drizzle/0002_groups.sql`) to remote D1:
+  - `wrangler d1 migrations apply the-real-humans --remote` (from `apps/api/`)
 
 ### Cloudflare Access
 

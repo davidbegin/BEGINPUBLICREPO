@@ -18,6 +18,10 @@
         "name": "DURABLE_POST",
         "class_name": "DurablePost",
       },
+      {
+        "name": "DURABLE_GROUP",
+        "class_name": "DurableGroup",
+      },
     ],
   },
 
@@ -30,12 +34,16 @@
       "tag": "v2",
       "new_sqlite_classes": ["DurablePost"],
     },
+    {
+      "tag": "v3",
+      "new_sqlite_classes": ["DurableGroup"],
+    },
   ],
 
   "rules": [
     {
       "type": "Text",
-      "globs": ["src/do/user/**/*.sql", "src/do/posts/**/*.sql"],
+      "globs": ["src/do/user/**/*.sql", "src/do/posts/**/*.sql", "src/do/groups/**/*.sql"],
       "fallthrough": true,
     },
   ],
@@ -67,6 +75,16 @@
       "name": "unfollow-user-workflow",
       "binding": "UNFOLLOW_USER_WORKFLOW",
       "class_name": "UnfollowUserWorkflow",
+    },
+    {
+      "name": "recompute-group-membership-workflow",
+      "binding": "RECOMPUTE_GROUP_MEMBERSHIP_WORKFLOW",
+      "class_name": "RecomputeGroupMembershipWorkflow",
+    },
+    {
+      "name": "reconcile-user-groups-workflow",
+      "binding": "RECONCILE_USER_GROUPS_WORKFLOW",
+      "class_name": "ReconcileUserGroupsWorkflow",
     },
   ],
 

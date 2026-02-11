@@ -1,5 +1,5 @@
-import { relations, sql } from "drizzle-orm";
-import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
+import { relations, sql } from 'drizzle-orm';
+import { sqliteTable, text, integer, index, primaryKey } from 'drizzle-orm/sqlite-core';
 
 export const user = sqliteTable("user", {
   id: text("id").primaryKey(),
@@ -111,6 +111,50 @@ export const analyticsBackfill = sqliteTable("analytics_backfill", {
   backfilledAt: text("backfilled_at").notNull(),
 });
 
+export const group = sqliteTable(
+  'group',
+  {
+    id: text('id').primaryKey(),
+    type: text('type', { enum: ['open_invite', 'formula', 'exclusive'] }).notNull(),
+    status: text('status', { enum: ['active', 'archived'] }).notNull().default('active'),
+    name: text('name').notNull(),
+    description: text('description'),
+    ownerUserId: text('owner_user_id').references(() => user.id, { onDelete: 'set null' }),
+    formula: text('formula'),
+    formulaVersion: integer('formula_version').notNull().default(1),
+    memberCount: integer('member_count').notNull().default(0),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+      .notNull(),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [index('group_owner_user_id_idx').on(table.ownerUserId)],
+);
+
+export const groupMemberIndex = sqliteTable(
+  'group_member_index',
+  {
+    groupId: text('group_id')
+      .notNull()
+      .references(() => group.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    source: text('source', { enum: ['manual', 'formula'] }).notNull(),
+    joinedAt: integer('joined_at', { mode: 'timestamp_ms' })
+      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.groupId, table.userId] }),
+    index('group_member_index_group_id_idx').on(table.groupId),
+    index('group_member_index_user_id_idx').on(table.userId),
+  ],
+);
+
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
@@ -133,6 +177,25 @@ export const accountRelations = relations(account, ({ one }) => ({
 export const xHandleMapRelations = relations(xHandleMap, ({ one }) => ({
   user: one(user, {
     fields: [xHandleMap.userId],
+    references: [user.id],
+  }),
+}));
+
+export const groupRelations = relations(group, ({ one, many }) => ({
+  owner: one(user, {
+    fields: [group.ownerUserId],
+    references: [user.id],
+  }),
+  members: many(groupMemberIndex),
+}));
+
+export const groupMemberIndexRelations = relations(groupMemberIndex, ({ one }) => ({
+  group: one(group, {
+    fields: [groupMemberIndex.groupId],
+    references: [group.id],
+  }),
+  user: one(user, {
+    fields: [groupMemberIndex.userId],
     references: [user.id],
   }),
 }));

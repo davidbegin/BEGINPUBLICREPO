@@ -8,6 +8,7 @@
     "dev:client": "pnpm -r --parallel --filter \"./apps/*\" --filter \"!api\" dev",
     "dev:server": "DEV=true pnpm --filter api dev",
     "build": "pnpm -r build",
+    "migrate": "pnpm -r --if-present migrate",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",

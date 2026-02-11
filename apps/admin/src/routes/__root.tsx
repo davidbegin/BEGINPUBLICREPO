@@ -103,6 +103,23 @@ function RootComponent() {
                 Users
               </Link>
             </li>
+            <li>
+              <Link
+                to="/groups"
+                className="admin-nav__link"
+                activeProps={{ className: 'admin-nav__link admin-nav__link--active' }}
+              >
+                <svg
+                  className="admin-nav__icon"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M2 3h12v2H2V3zm2 4h8v2H4V7zm-2 4h12v2H2v-2z" />
+                </svg>
+                Groups
+              </Link>
+            </li>
           </ul>
         </nav>
         <header className="admin-header">

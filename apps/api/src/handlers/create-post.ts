@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { createAuth } from '../auth';
 import { DurablePost } from '../do/posts/durable-post';
 import { DurableUser } from '../do/user/durable-user';
+import { triggerUserGroupReconcile } from '../groups/reconcile-trigger';
 
 const RATE_LIMIT_ERROR = 'You cannot post faster than once every 5 seconds';
 
@@ -39,6 +40,7 @@ export async function handleCreatePost(c: Context<{ Bindings: Env }>) {
   }
 
   const post = await DurablePost.createPost(c.env, session.user.id, parsed.data.content);
+  await Promise.allSettled([triggerUserGroupReconcile(c.env, session.user.id)]);
 
   return c.json(post, 201);
 }

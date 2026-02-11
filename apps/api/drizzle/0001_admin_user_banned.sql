@@ -1,1 +1,0 @@
-ALTER TABLE `user` ADD COLUMN `banned` integer DEFAULT 0 NOT NULL;

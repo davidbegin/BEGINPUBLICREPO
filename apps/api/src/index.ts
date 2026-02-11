@@ -11,6 +11,16 @@ import { handleGetPublicProfile } from './handlers/get-public-profile';
 import { handleListFeedPosts } from './handlers/list-feed-posts';
 import { handleListMyPosts } from './handlers/list-my-posts';
 import { handleUnfollowUser } from './handlers/unfollow-user';
+import { handleAcceptGroupInvitation } from './handlers/groups/accept-group-invitation';
+import { handleCreateExclusiveGroup } from './handlers/groups/create-exclusive-group';
+import { handleCreateOpenGroup } from './handlers/groups/create-open-group';
+import { handleGetGroup } from './handlers/groups/get-group';
+import { handleJoinOpenGroup } from './handlers/groups/join-open-group';
+import { handleLeaveGroup } from './handlers/groups/leave-group';
+import { handleListGroupMembers } from './handlers/groups/list-group-members';
+import { handleListGroups } from './handlers/groups/list-groups';
+import { handleListMyGroupInvitations } from './handlers/groups/list-my-group-invitations';
+import { handleRejectGroupInvitation } from './handlers/groups/reject-group-invitation';
 import { tooLargeRequestBodyGuard } from './middleware/too-large';
 import { adminApp } from './routes/admin';
 import { createDevRouter, shouldAttachDevRouter } from './routes/dev-router';
@@ -40,7 +50,7 @@ const app = new Hono<{ Bindings: Env }>()
 
     return c.json(payload);
   })
-  .on(['GET', 'POST'], '/api/auth/**', async (c) => {
+  .all('/api/auth/*', async (c) => {
     const auth = createAuth(c.env);
     const authResponse = await auth.handler(c.req.raw);
 
@@ -59,6 +69,16 @@ const app = new Hono<{ Bindings: Env }>()
   .get('/api/profile/stats', handleGetMyProfileStats)
   .post('/api/follow', handleFollowUser)
   .post('/api/unfollow', handleUnfollowUser)
+  .post('/api/groups/open', handleCreateOpenGroup)
+  .post('/api/groups/exclusive', handleCreateExclusiveGroup)
+  .get('/api/groups', handleListGroups)
+  .get('/api/groups/invitations/me', handleListMyGroupInvitations)
+  .get('/api/groups/:groupId', handleGetGroup)
+  .post('/api/groups/:groupId/join', handleJoinOpenGroup)
+  .post('/api/groups/:groupId/leave', handleLeaveGroup)
+  .post('/api/groups/:groupId/invitations/accept', handleAcceptGroupInvitation)
+  .post('/api/groups/:groupId/invitations/reject', handleRejectGroupInvitation)
+  .get('/api/groups/:groupId/members', handleListGroupMembers)
   .get('/api/profiles/:handle', handleGetPublicProfile)
   .post('/api/posts', handleCreatePost)
   .post('/api/posts/:postId/comments', handleAddComment)

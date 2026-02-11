@@ -136,4 +136,31 @@ describe('DurableUser', () => {
     expect(bobFollowing).toHaveLength(1);
     expect(bobFollowing[0].followingId).toBe('alice-heal');
   });
+
+  it('stores and clears pending group invitation index rows', async () => {
+    const userStub = await createTestUser('invited-user', 'Invited User');
+
+    await userStub.upsertPendingGroupInvitation({
+      groupId: 'group-001',
+      groupName: 'Exclusive Friends',
+      groupType: 'exclusive',
+      inviterUserId: 'admin-001',
+    });
+    await userStub.upsertPendingGroupInvitation({
+      groupId: 'group-001',
+      groupName: 'Exclusive Friends v2',
+      groupType: 'exclusive',
+      inviterUserId: 'admin-002',
+    });
+
+    const invitations = await userStub.listPendingGroupInvitations();
+    expect(invitations).toHaveLength(1);
+    expect(invitations[0].groupId).toBe('group-001');
+    expect(invitations[0].groupName).toBe('Exclusive Friends v2');
+    expect(invitations[0].inviterUserId).toBe('admin-002');
+
+    expect(await userStub.removePendingGroupInvitation('group-001')).toBe(true);
+    expect(await userStub.removePendingGroupInvitation('group-001')).toBe(false);
+    expect(await userStub.listPendingGroupInvitations()).toHaveLength(0);
+  });
 });

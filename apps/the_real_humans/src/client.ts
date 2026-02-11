@@ -6,6 +6,17 @@ import { hc } from 'hono/client';
 import type { AppType } from 'api/src/contract';
 import type { FollowUserResponse, UnfollowUserResponse } from '@real-humans/domain/follow';
 import type {
+  AcceptGroupInvitationResponse,
+  CreateGroupResponse,
+  GroupDetailResponse,
+  GroupMembersResponse,
+  JoinGroupResponse,
+  LeaveGroupResponse,
+  ListMyGroupInvitationsResponse,
+  ListGroupsResponse,
+  RejectGroupInvitationResponse,
+} from '@real-humans/domain/groups';
+import type {
   AddCommentResponse,
   MyProfileStatsResponse,
   PublicProfileResponse,
@@ -215,6 +226,205 @@ export async function unfollowUser(followeeId: string): Promise<UnfollowUserResp
 
   if (!res.ok) {
     return parseApiError(res, 'Failed to unfollow user');
+  }
+
+  return res.json();
+}
+
+export async function createOpenGroup(input: {
+  name: string;
+  description?: string;
+}): Promise<CreateGroupResponse> {
+  const res = await client.api.groups.open.$post({
+    json: input,
+  });
+
+  if (res.status === 401) {
+    throw new ApiError(401, 'Sign in to create groups');
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to create group');
+  }
+
+  return res.json();
+}
+
+export async function createExclusiveGroup(input: {
+  name: string;
+  description?: string;
+}): Promise<CreateGroupResponse> {
+  const res = await client.api.groups.exclusive.$post({
+    json: input,
+  });
+
+  if (res.status === 401) {
+    throw new ApiError(401, 'Sign in to create groups');
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to create group');
+  }
+
+  return res.json();
+}
+
+export async function getGroups({
+  signal,
+  cursor,
+  limit,
+}: {
+  signal?: AbortSignal;
+  cursor?: string;
+  limit?: number;
+} = {}): Promise<ListGroupsResponse> {
+  const query: Record<string, string> = {};
+  if (cursor) {
+    query.cursor = cursor;
+  }
+  if (typeof limit === 'number') {
+    query.limit = String(limit);
+  }
+
+  const res = await client.api.groups.$get(
+    {
+      query,
+    },
+    {
+      init: { signal },
+    },
+  );
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to list groups');
+  }
+
+  return res.json();
+}
+
+export async function getGroup(
+  groupId: string,
+  {
+    signal,
+  }: {
+    signal?: AbortSignal;
+  } = {},
+): Promise<GroupDetailResponse> {
+  const res = await client.api.groups[':groupId'].$get(
+    {
+      param: { groupId },
+    },
+    {
+      init: { signal },
+    },
+  );
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to fetch group');
+  }
+
+  return res.json();
+}
+
+export async function joinOpenGroup(groupId: string): Promise<JoinGroupResponse> {
+  const res = await client.api.groups[':groupId'].join.$post({
+    param: { groupId },
+  });
+
+  if (res.status === 401) {
+    throw new ApiError(401, 'Sign in to join groups');
+  }
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to join group');
+  }
+  return res.json();
+}
+
+export async function leaveGroup(groupId: string): Promise<LeaveGroupResponse> {
+  const res = await client.api.groups[':groupId'].leave.$post({
+    param: { groupId },
+  });
+
+  if (res.status === 401) {
+    throw new ApiError(401, 'Sign in to leave groups');
+  }
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to leave group');
+  }
+  return res.json();
+}
+
+export async function getGroupMembers(
+  groupId: string,
+  {
+    signal,
+  }: {
+    signal?: AbortSignal;
+  } = {},
+): Promise<GroupMembersResponse> {
+  const res = await client.api.groups[':groupId'].members.$get(
+    {
+      param: { groupId },
+    },
+    {
+      init: { signal },
+    },
+  );
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to fetch group members');
+  }
+  return res.json();
+}
+
+export async function getMyGroupInvitations({
+  signal,
+}: {
+  signal?: AbortSignal;
+} = {}): Promise<ListMyGroupInvitationsResponse> {
+  const res = await client.api.groups.invitations.me.$get(undefined, {
+    init: { signal },
+  });
+
+  if (res.status === 401) {
+    return { invitations: [] };
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to fetch invitations');
+  }
+
+  return res.json();
+}
+
+export async function acceptGroupInvitation(
+  groupId: string,
+): Promise<AcceptGroupInvitationResponse> {
+  const res = await client.api.groups[':groupId'].invitations.accept.$post({
+    param: { groupId },
+  });
+
+  if (res.status === 401) {
+    throw new ApiError(401, 'Sign in to accept invitations');
+  }
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to accept invitation');
+  }
+
+  return res.json();
+}
+
+export async function rejectGroupInvitation(
+  groupId: string,
+): Promise<RejectGroupInvitationResponse> {
+  const res = await client.api.groups[':groupId'].invitations.reject.$post({
+    param: { groupId },
+  });
+
+  if (res.status === 401) {
+    throw new ApiError(401, 'Sign in to reject invitations');
+  }
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to reject invitation');
   }
 
   return res.json();

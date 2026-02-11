@@ -34,3 +34,11 @@ export async function waitForFollowWorkflow(instanceId: string, opts: WaitOpts =
 export async function waitForUnfollowWorkflow(instanceId: string, opts: WaitOpts = {}) {
   return waitForWorkflow(env.UNFOLLOW_USER_WORKFLOW, instanceId, opts);
 }
+
+export async function waitForGroupRecomputeWorkflow(instanceId: string, opts: WaitOpts = {}) {
+  return waitForWorkflow(env.RECOMPUTE_GROUP_MEMBERSHIP_WORKFLOW, instanceId, opts);
+}
+
+export async function waitForReconcileUserGroupsWorkflow(instanceId: string, opts: WaitOpts = {}) {
+  return waitForWorkflow(env.RECONCILE_USER_GROUPS_WORKFLOW, instanceId, opts);
+}

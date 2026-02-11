@@ -17,6 +17,8 @@ import { Route as rootRoute } from './routes/__root';
 // Create Virtual Routes
 
 const IndexLazyImport = createFileRoute('/')();
+const GroupsLazyImport = createFileRoute('/groups')();
+const GroupGroupIdLazyImport = createFileRoute('/group/$groupId')();
 const ProfileLazyImport = createFileRoute('/profile')();
 const AtHandleLazyImport = createFileRoute('/@{$handle}')();
 
@@ -27,6 +29,18 @@ const IndexLazyRoute = IndexLazyImport.update({
   path: '/',
   getParentRoute: () => rootRoute,
 } as any).lazy(() => import('./routes/index').then((d) => d.Route));
+
+const GroupsLazyRoute = GroupsLazyImport.update({
+  id: '/groups',
+  path: '/groups',
+  getParentRoute: () => rootRoute,
+} as any).lazy(() => import('./routes/groups').then((d) => d.Route));
+
+const GroupGroupIdLazyRoute = GroupGroupIdLazyImport.update({
+  id: '/group/$groupId',
+  path: '/group/$groupId',
+  getParentRoute: () => rootRoute,
+} as any).lazy(() => import('./routes/group.$groupId').then((d) => d.Route));
 
 const ProfileLazyRoute = ProfileLazyImport.update({
   id: '/profile',
@@ -58,6 +72,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileLazyImport;
       parentRoute: typeof rootRoute;
     };
+    '/groups': {
+      id: '/groups';
+      path: '/groups';
+      fullPath: '/groups';
+      preLoaderRoute: typeof GroupsLazyImport;
+      parentRoute: typeof rootRoute;
+    };
+    '/group/$groupId': {
+      id: '/group/$groupId';
+      path: '/group/$groupId';
+      fullPath: '/group/$groupId';
+      preLoaderRoute: typeof GroupGroupIdLazyImport;
+      parentRoute: typeof rootRoute;
+    };
     '/@{$handle}': {
       id: '/@{$handle}';
       path: '/@{$handle}';
@@ -72,12 +100,16 @@ declare module '@tanstack/react-router' {
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexLazyRoute;
+  '/group/$groupId': typeof GroupGroupIdLazyRoute;
+  '/groups': typeof GroupsLazyRoute;
   '/profile': typeof ProfileLazyRoute;
   '/@{$handle}': typeof AtHandleLazyRoute;
 }
 
 export interface FileRoutesByTo {
   '/': typeof IndexLazyRoute;
+  '/group/$groupId': typeof GroupGroupIdLazyRoute;
+  '/groups': typeof GroupsLazyRoute;
   '/profile': typeof ProfileLazyRoute;
   '/@{$handle}': typeof AtHandleLazyRoute;
 }
@@ -85,27 +117,33 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRoute;
   '/': typeof IndexLazyRoute;
+  '/group/$groupId': typeof GroupGroupIdLazyRoute;
+  '/groups': typeof GroupsLazyRoute;
   '/profile': typeof ProfileLazyRoute;
   '/@{$handle}': typeof AtHandleLazyRoute;
 }
 
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '/' | '/profile' | '/@{$handle}';
+  fullPaths: '/' | '/group/$groupId' | '/groups' | '/profile' | '/@{$handle}';
   fileRoutesByTo: FileRoutesByTo;
-  to: '/' | '/profile' | '/@{$handle}';
-  id: '__root__' | '/' | '/profile' | '/@{$handle}';
+  to: '/' | '/group/$groupId' | '/groups' | '/profile' | '/@{$handle}';
+  id: '__root__' | '/' | '/group/$groupId' | '/groups' | '/profile' | '/@{$handle}';
   fileRoutesById: FileRoutesById;
 }
 
 export interface RootRouteChildren {
   IndexLazyRoute: typeof IndexLazyRoute;
+  GroupGroupIdLazyRoute: typeof GroupGroupIdLazyRoute;
+  GroupsLazyRoute: typeof GroupsLazyRoute;
   ProfileLazyRoute: typeof ProfileLazyRoute;
   AtHandleLazyRoute: typeof AtHandleLazyRoute;
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexLazyRoute: IndexLazyRoute,
+  GroupGroupIdLazyRoute: GroupGroupIdLazyRoute,
+  GroupsLazyRoute: GroupsLazyRoute,
   ProfileLazyRoute: ProfileLazyRoute,
   AtHandleLazyRoute: AtHandleLazyRoute,
 };
@@ -121,6 +159,8 @@ export const routeTree = rootRoute
       "filePath": "__root.tsx",
       "children": [
         "/",
+        "/group/$groupId",
+        "/groups",
         "/profile",
         "/@{$handle}"
       ]
@@ -130,6 +170,12 @@ export const routeTree = rootRoute
     },
     "/profile": {
       "filePath": "profile.tsx"
+    },
+    "/group/$groupId": {
+      "filePath": "group.$groupId.tsx"
+    },
+    "/groups": {
+      "filePath": "groups.tsx"
     },
     "/@{$handle}": {
       "filePath": "@{$handle}.tsx"

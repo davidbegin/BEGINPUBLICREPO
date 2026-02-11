@@ -346,6 +346,50 @@
     text-underline-offset: 0.24em;
   }
 
+  .group-list {
+    list-style: none;
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .group-card {
+    border: var(--line);
+    border-radius: var(--radius-sharp);
+    padding: var(--space-4);
+    background: var(--color-bg-elevated);
+  }
+
+  .group-card__title {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--color-text);
+  }
+
+  .group-card__title-link {
+    color: color-mix(in oklab, var(--color-accent) 88%, white 12%);
+    text-decoration: none;
+  }
+
+  .group-card__title-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .group-card__meta {
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .group-card__description {
+    margin: var(--space-3) 0 0;
+    color: var(--color-text);
+  }
+
   .profile-card {
     display: grid;
     grid-template-columns: auto 1fr;
