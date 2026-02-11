@@ -2,7 +2,6 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { cfAccessGuard } from "../middleware/cf-access";
-import { handleAnalyticsBackfill } from "../handlers/admin/analytics-backfill";
 import { handleAnalyticsOverview } from "../handlers/admin/analytics-overview";
 import { handleBanUser } from "../handlers/admin/ban-user";
 import { handleDeletePost } from "../handlers/admin/delete-post";
@@ -48,5 +47,4 @@ export const adminApp = new Hono<{ Bindings: Env }>()
   .post("/posts/:postId/delete", zValidator("json", deletePostBody), (c) =>
     handleDeletePost(c, c.req.valid("json")),
   )
-  .get("/analytics/overview", (c) => handleAnalyticsOverview(c))
-  .post("/analytics/backfill", (c) => handleAnalyticsBackfill(c));
+  .get("/analytics/overview", (c) => handleAnalyticsOverview(c));

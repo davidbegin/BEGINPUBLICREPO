@@ -26,16 +26,3 @@ export const fetchAnalyticsOverview = createServerFn({ method: "GET" }).handler(
     return res.json();
   },
 );
-
-export const triggerAnalyticsBackfill = createServerFn({
-  method: "POST",
-}).handler(async () => {
-  const jwt = requireJwt();
-  const client = createApiClient(API_URL, jwt);
-
-  const res = await client.api.admin.analytics.backfill.$post();
-  if (!res.ok) {
-    throw new Error("Failed to trigger backfill");
-  }
-  return res.json();
-});
