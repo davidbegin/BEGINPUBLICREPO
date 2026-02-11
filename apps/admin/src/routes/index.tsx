@@ -36,8 +36,8 @@ function Dashboard() {
             <span className="card__value">{data.totalBannedUsers}</span>
           </div>
           <div className="card card--stat">
-            <span className="card__label">New Users (7d)</span>
-            <span className="card__value">{data.newUsersLast7d}</span>
+            <span className="card__label">New Users (15m)</span>
+            <span className="card__value">{data.newUsersLast15m}</span>
           </div>
           <div className="card card--stat">
             <span className="card__label">New Users (30d)</span>
