@@ -10,6 +10,7 @@ import { handleGetPublicProfile } from './handlers/get-public-profile';
 import { handleListFeedPosts } from './handlers/list-feed-posts';
 import { handleListMyPosts } from './handlers/list-my-posts';
 import { handleUnfollowUser } from './handlers/unfollow-user';
+import { tooLargeRequestBodyGuard } from './middleware/too-large';
 import { adminApp } from './routes/admin';
 import { createDevRouter, shouldAttachDevRouter } from './routes/dev-router';
 import { parseOrigins } from './utils/parse-origins';
@@ -30,6 +31,7 @@ const app = new Hono<{ Bindings: Env }>()
     });
     return handler(c, next);
   })
+  .use('*', tooLargeRequestBodyGuard(1024))
   .get('/healthcheck', (c) => {
     const payload = {
       ok: true,

@@ -1,0 +1,2 @@
+ALLOWED_ORIGINS=https://api.therealhumans.app,https://www.therealhumans.app,https://therealhumans.app
+SENTRY_DSN=https://559381ecf2428be5e65e606acfadfaef@o4510324148862976.ingest.us.sentry.io/4510868881080320
