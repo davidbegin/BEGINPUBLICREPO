@@ -49,19 +49,3 @@ git merge master --no-edit
 # ── 6. Build everything ──────────────────────────────────────────────
 step "Building all apps..."
 pnpm build
-
-# ── 7-9. Deploy API (migrations + worker) ────────────────────────────
-step "Applying D1 migrations (remote)..."
-(cd apps/api && wrangler d1 migrations apply the-real-humans --remote)
-
-step "Deploying API worker..."
-(cd apps/api && wrangler deploy)
-
-# ── Done ──────────────────────────────────────────────────────────────
-step "Pushing prod to origin..."
-git push origin prod
-
-step "Switching back to master..."
-git checkout master
-
-echo -e "\n${GREEN}Production deploy complete!${NC}"

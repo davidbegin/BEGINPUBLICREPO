@@ -8,141 +8,159 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root';
-import { Route as IndexRouteImport } from './routes/index';
-import { Route as UsersIndexRouteImport } from './routes/users.index';
-import { Route as UsersUserIdRouteImport } from './routes/users.$userId';
-import { Route as PostsPostIdRouteImport } from './routes/posts.$postId';
-import { Route as UsersUserIdPostsRouteImport } from './routes/users.$userId.posts';
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as UsersIndexRouteImport } from './routes/users.index'
+import { Route as UsersUserIdRouteImport } from './routes/users.$userId'
+import { Route as PostsPostIdRouteImport } from './routes/posts.$postId'
+import { Route as UsersUserIdPostsRouteImport } from './routes/users.$userId.posts'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const UsersIndexRoute = UsersIndexRouteImport.update({
   id: '/users/',
   path: '/users/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const UsersUserIdRoute = UsersUserIdRouteImport.update({
   id: '/users/$userId',
   path: '/users/$userId',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const PostsPostIdRoute = PostsPostIdRouteImport.update({
   id: '/posts/$postId',
   path: '/posts/$postId',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const UsersUserIdPostsRoute = UsersUserIdPostsRouteImport.update({
   id: '/posts',
   path: '/posts',
   getParentRoute: () => UsersUserIdRoute,
-} as any);
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute;
-  '/posts/$postId': typeof PostsPostIdRoute;
-  '/users/$userId': typeof UsersUserIdRouteWithChildren;
-  '/users/': typeof UsersIndexRoute;
-  '/users/$userId/posts': typeof UsersUserIdPostsRoute;
+  '/': typeof IndexRoute
+  '/posts/$postId': typeof PostsPostIdRoute
+  '/users/$userId': typeof UsersUserIdRouteWithChildren
+  '/users/': typeof UsersIndexRoute
+  '/users/$userId/posts': typeof UsersUserIdPostsRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute;
-  '/posts/$postId': typeof PostsPostIdRoute;
-  '/users/$userId': typeof UsersUserIdRouteWithChildren;
-  '/users': typeof UsersIndexRoute;
-  '/users/$userId/posts': typeof UsersUserIdPostsRoute;
+  '/': typeof IndexRoute
+  '/posts/$postId': typeof PostsPostIdRoute
+  '/users/$userId': typeof UsersUserIdRouteWithChildren
+  '/users': typeof UsersIndexRoute
+  '/users/$userId/posts': typeof UsersUserIdPostsRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  '/': typeof IndexRoute;
-  '/posts/$postId': typeof PostsPostIdRoute;
-  '/users/$userId': typeof UsersUserIdRouteWithChildren;
-  '/users/': typeof UsersIndexRoute;
-  '/users/$userId/posts': typeof UsersUserIdPostsRoute;
+  __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/posts/$postId': typeof PostsPostIdRoute
+  '/users/$userId': typeof UsersUserIdRouteWithChildren
+  '/users/': typeof UsersIndexRoute
+  '/users/$userId/posts': typeof UsersUserIdPostsRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '/' | '/posts/$postId' | '/users/$userId' | '/users/' | '/users/$userId/posts';
-  fileRoutesByTo: FileRoutesByTo;
-  to: '/' | '/posts/$postId' | '/users/$userId' | '/users' | '/users/$userId/posts';
-  id: '__root__' | '/' | '/posts/$postId' | '/users/$userId' | '/users/' | '/users/$userId/posts';
-  fileRoutesById: FileRoutesById;
+  fileRoutesByFullPath: FileRoutesByFullPath
+  fullPaths:
+    | '/'
+    | '/posts/$postId'
+    | '/users/$userId'
+    | '/users/'
+    | '/users/$userId/posts'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/posts/$postId'
+    | '/users/$userId'
+    | '/users'
+    | '/users/$userId/posts'
+  id:
+    | '__root__'
+    | '/'
+    | '/posts/$postId'
+    | '/users/$userId'
+    | '/users/'
+    | '/users/$userId/posts'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute;
-  PostsPostIdRoute: typeof PostsPostIdRoute;
-  UsersUserIdRoute: typeof UsersUserIdRouteWithChildren;
-  UsersIndexRoute: typeof UsersIndexRoute;
+  IndexRoute: typeof IndexRoute
+  PostsPostIdRoute: typeof PostsPostIdRoute
+  UsersUserIdRoute: typeof UsersUserIdRouteWithChildren
+  UsersIndexRoute: typeof UsersIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
     '/': {
-      id: '/';
-      path: '/';
-      fullPath: '/';
-      preLoaderRoute: typeof IndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/users/': {
-      id: '/users/';
-      path: '/users';
-      fullPath: '/users/';
-      preLoaderRoute: typeof UsersIndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/users/'
+      path: '/users'
+      fullPath: '/users/'
+      preLoaderRoute: typeof UsersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/users/$userId': {
-      id: '/users/$userId';
-      path: '/users/$userId';
-      fullPath: '/users/$userId';
-      preLoaderRoute: typeof UsersUserIdRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/users/$userId'
+      preLoaderRoute: typeof UsersUserIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/posts/$postId': {
-      id: '/posts/$postId';
-      path: '/posts/$postId';
-      fullPath: '/posts/$postId';
-      preLoaderRoute: typeof PostsPostIdRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/posts/$postId'
+      path: '/posts/$postId'
+      fullPath: '/posts/$postId'
+      preLoaderRoute: typeof PostsPostIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/users/$userId/posts': {
-      id: '/users/$userId/posts';
-      path: '/posts';
-      fullPath: '/users/$userId/posts';
-      preLoaderRoute: typeof UsersUserIdPostsRouteImport;
-      parentRoute: typeof UsersUserIdRoute;
-    };
+      id: '/users/$userId/posts'
+      path: '/posts'
+      fullPath: '/users/$userId/posts'
+      preLoaderRoute: typeof UsersUserIdPostsRouteImport
+      parentRoute: typeof UsersUserIdRoute
+    }
   }
 }
 
 interface UsersUserIdRouteChildren {
-  UsersUserIdPostsRoute: typeof UsersUserIdPostsRoute;
+  UsersUserIdPostsRoute: typeof UsersUserIdPostsRoute
 }
 
 const UsersUserIdRouteChildren: UsersUserIdRouteChildren = {
   UsersUserIdPostsRoute: UsersUserIdPostsRoute,
-};
+}
 
-const UsersUserIdRouteWithChildren = UsersUserIdRoute._addFileChildren(UsersUserIdRouteChildren);
+const UsersUserIdRouteWithChildren = UsersUserIdRoute._addFileChildren(
+  UsersUserIdRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PostsPostIdRoute: PostsPostIdRoute,
   UsersUserIdRoute: UsersUserIdRouteWithChildren,
   UsersIndexRoute: UsersIndexRoute,
-};
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from './router.tsx';
-import type { createStart } from '@tanstack/react-start';
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
 declare module '@tanstack/react-start' {
   interface Register {
-    ssr: true;
-    router: Awaited<ReturnType<typeof getRouter>>;
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
   }
 }
