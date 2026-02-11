@@ -3,78 +3,24 @@ import { user, analyticsBackfill } from "../../db/schema";
 import { emitPlatformEvent } from "../../utils/analytics";
 import type { AdminContext } from "../../types/admin-context";
 
-const BATCH_SIZE = 50;
+/**
+ * AE allows ~25 writeDataPoint calls per Worker invocation.
+ * We cap at 20 to leave headroom for real-time events from
+ * concurrent requests hitting the same isolate.
+ */
+const MAX_WRITES_PER_REQUEST = 20;
 
 interface BackfillResult {
   processed: number;
   skipped: number;
+  remaining: number;
+  writes: number;
   events: {
     post_created: number;
     follow: number;
     comment_created: number;
   };
   errors: string[];
-}
-
-interface UserBackfillOutcome {
-  userId: string;
-  processed: boolean;
-  postIds: string[];
-  postCount: number;
-  followCount: number;
-  error: string | undefined;
-}
-
-async function backfillUser(
-  userId: string,
-  env: Env,
-  dataset: AnalyticsEngineDataset,
-): Promise<UserBackfillOutcome> {
-  try {
-    const durableUser = env.DURABLE_USER.getByName(userId);
-    const [storedUser, posts, following] = await Promise.all([
-      durableUser.getStoredUser(),
-      durableUser.listPosts(),
-      durableUser.getFollowing(),
-    ]);
-
-    if (!storedUser) {
-      return {
-        userId,
-        processed: false,
-        postIds: [],
-        postCount: 0,
-        followCount: 0,
-        error: undefined,
-      };
-    }
-
-    for (const post of posts) {
-      emitPlatformEvent(dataset, "post_created", userId, post.postId);
-    }
-    for (const f of following) {
-      emitPlatformEvent(dataset, "follow", userId, f.followingId);
-    }
-
-    return {
-      userId,
-      processed: true,
-      postIds: posts.map((p) => p.postId),
-      postCount: posts.length,
-      followCount: following.length,
-      error: undefined,
-    };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return {
-      userId,
-      processed: false,
-      postIds: [],
-      postCount: 0,
-      followCount: 0,
-      error: msg,
-    };
-  }
 }
 
 export async function handleAnalyticsBackfill(c: AdminContext) {
@@ -90,88 +36,102 @@ export async function handleAnalyticsBackfill(c: AdminContext) {
   const allUsers = await db.select({ id: user.id }).from(user);
   const toProcess = allUsers.filter((u) => !backfilledIds.has(u.id));
 
-  if (toProcess.length === 0) {
-    return c.json({
-      processed: 0,
-      skipped: allUsers.length,
-      events: { post_created: 0, follow: 0, comment_created: 0 },
-      errors: [],
-    });
-  }
-
   const result: BackfillResult = {
     processed: 0,
     skipped: 0,
+    remaining: toProcess.length,
+    writes: 0,
     events: { post_created: 0, follow: 0, comment_created: 0 },
     errors: [],
   };
 
-  const allPostIds = new Set<string>();
-
-  // 2. Process users in parallel batches
-  for (let i = 0; i < toProcess.length; i += BATCH_SIZE) {
-    const batch = toProcess.slice(i, i + BATCH_SIZE);
-    const outcomes = await Promise.all(
-      batch.map((u) => backfillUser(u.id, c.env, dataset)),
-    );
-
-    // Record results + mark backfilled in D1
-    const now = new Date().toISOString();
-    for (const outcome of outcomes) {
-      if (outcome.error) {
-        result.errors.push(`user=${outcome.userId}: ${outcome.error}`);
-        continue;
-      }
-
-      if (outcome.processed) {
-        result.processed++;
-        result.events.post_created += outcome.postCount;
-        result.events.follow += outcome.followCount;
-      } else {
-        result.skipped++;
-      }
-
-      for (const postId of outcome.postIds) {
-        allPostIds.add(postId);
-      }
-
-      await db
-        .insert(analyticsBackfill)
-        .values({ userId: outcome.userId, backfilledAt: now })
-        .onConflictDoNothing();
-    }
+  if (toProcess.length === 0) {
+    return c.json(result);
   }
 
-  // 3. Comments: fetch posts in parallel batches
-  const postIdArray = [...allPostIds];
-  for (let i = 0; i < postIdArray.length; i += BATCH_SIZE) {
-    const batch = postIdArray.slice(i, i + BATCH_SIZE);
-    const posts = await Promise.all(
-      batch.map(async (postId) => {
-        try {
-          const durablePost = c.env.DURABLE_POST.getByName(postId);
-          return {
-            postId,
-            post: await durablePost.getPost(),
-            error: undefined,
-          };
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : String(err);
-          return { postId, post: undefined, error: msg };
-        }
-      }),
-    );
+  // 2. Process users one at a time, respecting AE write limit
+  for (const { id: userId } of toProcess) {
+    if (result.writes >= MAX_WRITES_PER_REQUEST) {
+      break;
+    }
 
-    for (const { postId, post, error } of posts) {
-      if (error) {
-        result.errors.push(`post=${postId} comments: ${error}`);
+    try {
+      const durableUser = c.env.DURABLE_USER.getByName(userId);
+      const [storedUser, posts, following] = await Promise.all([
+        durableUser.getStoredUser(),
+        durableUser.listPosts(),
+        durableUser.getFollowing(),
+      ]);
+
+      if (!storedUser) {
+        result.skipped++;
+        result.remaining--;
+        await db
+          .insert(analyticsBackfill)
+          .values({ userId, backfilledAt: new Date().toISOString() })
+          .onConflictDoNothing();
         continue;
       }
-      if (!post) continue;
-      for (const comment of post.comments) {
-        emitPlatformEvent(dataset, "comment_created", comment.userId, postId);
-        result.events.comment_created++;
+
+      // Check if this user's events would exceed the limit
+      const eventsNeeded = posts.length + following.length;
+      if (
+        result.writes + eventsNeeded > MAX_WRITES_PER_REQUEST &&
+        result.writes > 0
+      ) {
+        // This user would bust the limit — stop here, pick them up next run
+        break;
       }
+
+      // Emit post events
+      for (const post of posts) {
+        emitPlatformEvent(dataset, "post_created", userId, post.postId);
+        result.events.post_created++;
+        result.writes++;
+      }
+
+      // Emit follow events
+      for (const f of following) {
+        emitPlatformEvent(dataset, "follow", userId, f.followingId);
+        result.events.follow++;
+        result.writes++;
+      }
+
+      // Fetch comments for this user's posts inline (avoids separate pass)
+      for (const postRef of posts) {
+        if (result.writes >= MAX_WRITES_PER_REQUEST) break;
+        try {
+          const durablePost = c.env.DURABLE_POST.getByName(postRef.postId);
+          const post = await durablePost.getPost();
+          if (!post) continue;
+          for (const comment of post.comments) {
+            if (result.writes >= MAX_WRITES_PER_REQUEST) break;
+            emitPlatformEvent(
+              dataset,
+              "comment_created",
+              comment.userId,
+              postRef.postId,
+            );
+            result.events.comment_created++;
+            result.writes++;
+          }
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          result.errors.push(`post=${postRef.postId} comments: ${msg}`);
+        }
+      }
+
+      // Mark user as backfilled
+      await db
+        .insert(analyticsBackfill)
+        .values({ userId, backfilledAt: new Date().toISOString() })
+        .onConflictDoNothing();
+
+      result.processed++;
+      result.remaining--;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      result.errors.push(`user=${userId}: ${msg}`);
     }
   }
 

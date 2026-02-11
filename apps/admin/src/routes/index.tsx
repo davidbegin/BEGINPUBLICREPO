@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRef, useState, useCallback } from "react";
 import {
   fetchAnalyticsOverview,
   triggerAnalyticsBackfill,
@@ -29,12 +30,40 @@ function Dashboard() {
     refetchInterval: 10_000,
   });
 
+  const [backfillLog, setBackfillLog] = useState<string[]>([]);
+  const autoLoopRef = useRef(false);
+
+  const stopBackfill = useCallback(() => {
+    autoLoopRef.current = false;
+  }, []);
+
   const backfillMutation = useMutation({
     mutationFn: () => triggerAnalyticsBackfill(),
-    onSuccess: () => {
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] });
+      const ts = new Date().toLocaleTimeString();
+      setBackfillLog((prev) => [
+        ...prev,
+        `[${ts}] processed=${result.processed} writes=${result.writes} remaining=${result.remaining}`,
+      ]);
+      if (result.remaining > 0 && autoLoopRef.current) {
+        backfillMutation.mutate();
+      } else {
+        autoLoopRef.current = false;
+      }
+    },
+    onError: (err) => {
+      autoLoopRef.current = false;
+      const ts = new Date().toLocaleTimeString();
+      setBackfillLog((prev) => [...prev, `[${ts}] ERROR: ${err.message}`]);
     },
   });
+
+  const startAutoBackfill = useCallback(() => {
+    autoLoopRef.current = true;
+    setBackfillLog([]);
+    backfillMutation.mutate();
+  }, [backfillMutation]);
 
   return (
     <>
@@ -140,28 +169,51 @@ function Dashboard() {
             backfilled ({backfillStatus.data.remaining} remaining)
           </p>
         ) : null}
-        <button
-          type="button"
-          className="btn btn--primary btn--sm"
-          disabled={
-            backfillMutation.isPending || backfillStatus.data?.remaining === 0
-          }
-          onClick={() => backfillMutation.mutate()}
-        >
-          {backfillMutation.isPending ? "Running..." : "Run Backfill"}
-        </button>
-        {backfillMutation.data ? (
+        <div style={{ display: "flex", gap: "0.5rem" }}>
+          <button
+            type="button"
+            className="btn btn--primary btn--sm"
+            disabled={
+              backfillMutation.isPending || backfillStatus.data?.remaining === 0
+            }
+            onClick={startAutoBackfill}
+          >
+            {backfillMutation.isPending
+              ? `Running... (${autoLoopRef.current ? "auto" : "single"})`
+              : "Run Backfill (Auto)"}
+          </button>
+          {backfillMutation.isPending && autoLoopRef.current ? (
+            <button
+              type="button"
+              className="btn btn--sm"
+              style={{
+                background: "#dc2626",
+                color: "white",
+                border: "none",
+              }}
+              onClick={stopBackfill}
+            >
+              Stop
+            </button>
+          ) : null}
+        </div>
+        {backfillLog.length > 0 ? (
           <pre
             style={{
               marginTop: "0.75rem",
-              fontSize: "0.8rem",
+              fontSize: "0.75rem",
               whiteSpace: "pre-wrap",
+              maxHeight: "200px",
+              overflow: "auto",
+              background: "#1a1a2e",
+              padding: "0.5rem",
+              borderRadius: "4px",
             }}
           >
-            {JSON.stringify(backfillMutation.data, null, 2)}
+            {backfillLog.join("\n")}
           </pre>
         ) : null}
-        {backfillMutation.error ? (
+        {backfillMutation.error && !autoLoopRef.current ? (
           <div className="error-banner" style={{ marginTop: "0.5rem" }}>
             {backfillMutation.error.message}
           </div>
