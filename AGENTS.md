@@ -38,8 +38,6 @@ reporter=append-only
 }
 ```
 
-    * Test-specific tsconfigs should extend their app's tsconfig.json (e.g. "extends": "../tsconfig.json") so they inherit repo-tsconfig transitively
-
 <Rule>All tsconfig.json files in apps and packages MUST extend from repo-tsconfig. Never duplicate compilerOptions that belong in the shared config.</Rule>
 
 ### Initializing Host
@@ -398,3 +396,171 @@ const showRouterDevtools =
 * if there is an origin issue and a software engineer asks about it, make sure you first ask did he update his ALLOWED_ORIGINS with his UNCHANGING zephyr url (in dev.vars in apps/api)
 
 <Rule>better-auth's `handler(c.req.raw)` returns a raw Response that bypasses Hono's middleware pipeline. The auth route handler MUST copy CORS headers from `c.res` onto the better-auth response before returning it, otherwise the browser will block cross-origin requests.</Rule>
+
+### Testing
+
+All Cloudflare Worker tests use `vitest` with `@cloudflare/vitest-pool-workers`. This runs tests inside the Workers runtime (`workerd`) with real bindings — not mocks.
+
+#### Dependencies
+
+Every app that has tests must install:
+
+```bash
+pnpm add -D "vitest@~3.2.0" @cloudflare/vitest-pool-workers
+```
+
+#### Vitest Config
+
+Each app with tests needs a `vitest.config.ts` at its root:
+
+```typescript
+import { defineWorkersConfig } from '@cloudflare/vitest-pool-workers/config';
+
+export default defineWorkersConfig({
+  test: {
+    poolOptions: {
+      workers: {
+        wrangler: { configPath: './wrangler.jsonc' },
+      },
+    },
+  },
+});
+```
+
+#### Type Declarations
+
+Create `test/env.d.ts` so `cloudflare:test` knows your binding types:
+
+```typescript
+declare module 'cloudflare:test' {
+  interface ProvidedEnv extends Env {}
+}
+```
+
+#### tsconfig
+
+Test-specific tsconfigs should extend their app's `tsconfig.json` (e.g. `"extends": "./tsconfig.json"`) so they inherit repo-tsconfig transitively. Add `@cloudflare/vitest-pool-workers` to the `types` array:
+
+```json
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["./worker-configuration.d.ts", "node", "@cloudflare/vitest-pool-workers"]
+  },
+  "include": ["src", "test"]
+}
+```
+
+#### Package.json Test Script
+
+```json
+"test": "vitest run"
+```
+
+Use `pnpm test` from the app directory or `pnpm -r test` from the repo root.
+
+#### Testing Durable Objects
+
+Since all DO methods are public async methods on the `DurableObject` subclass, `cloudflare:test` exposes them as RPC on the stub. Get a stub via `env.<BINDING>.getByName(key)` and call methods directly:
+
+```typescript
+import { env } from 'cloudflare:test';
+import { describe, it, expect } from 'vitest';
+
+describe('DurableUser', () => {
+  it('should create a user and validate it exists', async () => {
+    const userId = 'test-user-001';
+    const stub = env.DURABLE_USER.getByName(userId);
+
+    await stub.createUser({
+      id: userId,
+      name: 'Alice',
+      email: 'alice@example.com',
+      emailVerified: true,
+      image: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const stored = await stub.getStoredUser();
+    expect(stored).toBeDefined();
+    expect(stored!.id).toBe(userId);
+    expect(stored!.name).toBe('Alice');
+  });
+});
+```
+
+- Each unique `getByName` key gets its own isolated SQLite database, just like production.
+- DO constructors (including `blockConcurrencyWhile` and migrations) run automatically on first access.
+- No `runInDurableObject` needed when testing via the public RPC surface. Only use `runInDurableObject` when you need to inspect raw storage internals (e.g. `state.storage.sql.exec`, `state.storage.kv.get`) or access private fields.
+
+#### Testing Workflows
+
+Workflows are asynchronous and multi-step. Trigger a workflow instance, poll for completion, then verify side effects on DOs/D1:
+
+```typescript
+import { env } from 'cloudflare:test';
+import { describe, it, expect } from 'vitest';
+
+describe('CreatePostWorkflow', () => {
+  it('should fan out post to followers', async () => {
+    // Set up DOs first (create users, follow relationships)
+    // ...
+
+    // Trigger the workflow
+    const instance = await env.CREATE_POST_WORKFLOW.create({
+      id: 'test-run-1',
+      params: { postId: 'post-abc', userId: 'user-123' },
+    });
+
+    // Poll for completion
+    let status;
+    do {
+      status = await instance.status();
+      if (status.status === 'running' || status.status === 'queued') {
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    } while (status.status === 'running' || status.status === 'queued');
+
+    expect(status.status).toBe('complete');
+
+    // Verify side effects on DOs
+    const followerStub = env.DURABLE_USER.getByName('follower-456');
+    const feed = await followerStub.listFeed();
+    expect(feed).toContainEqual(expect.objectContaining({ postId: 'post-abc' }));
+  });
+});
+```
+
+#### Integration Tests via SELF
+
+Use the `SELF` fetcher from `cloudflare:test` to test the full Hono handler stack (routes, middleware, CORS, auth):
+
+```typescript
+import { SELF } from 'cloudflare:test';
+import { describe, it, expect } from 'vitest';
+
+describe('API integration', () => {
+  it('should return 200 from healthcheck', async () => {
+    const res = await SELF.fetch('https://fake-host/healthcheck');
+    expect(res.status).toBe(200);
+  });
+});
+```
+
+#### Other cloudflare:test Utilities
+
+- `runInDurableObject(stub, callback)` — access DO instance internals and raw storage for verification. Temporarily replaces the DO's `fetch()` handler with your callback.
+- `runDurableObjectAlarm(stub)` — immediately triggers a scheduled alarm without waiting for the timer.
+- `listDurableObjectIds(namespace)` — lists all DO IDs that have been created in the test namespace.
+- `introspectWorkflowInstance(binding, instanceId)` — inspect workflow step state for unit-testing workflows with known instance IDs.
+- `introspectWorkflow(binding)` — inspect all instances of a workflow binding.
+
+#### Isolated Storage
+
+- Each test file gets an isolated miniflare environment by default, so DOs do not leak state between files.
+- D1 migrations may need to be applied in a `beforeAll` hook so tables exist.
+- Auth-dependent routes require seeding a session in D1 or bypassing auth in tests.
+
+<Rule>The test script for all apps must be `vitest run`. Do not use `tsx --test` or `node --test`.</Rule>
+<Rule>Never mock Cloudflare bindings. Tests run inside `workerd` with real simulated bindings via `@cloudflare/vitest-pool-workers`.</Rule>

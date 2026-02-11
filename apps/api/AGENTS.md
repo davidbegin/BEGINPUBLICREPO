@@ -106,7 +106,7 @@ pnpm typecheck      # tsc --noEmit -p tsconfig.test.json
 pnpm lint           # oxlint src
 pnpm format         # prettier (src + test)
 pnpm cf-typegen     # regenerate worker-configuration.d.ts
-pnpm test           # tsx --test (no tests exist yet)
+pnpm test           # vitest run (cloudflare:test pool)
 ```
 
 Validation order: `typecheck` -> `lint` -> `format`. Fix all failures before proceeding.
@@ -116,4 +116,4 @@ Validation order: `typecheck` -> `lint` -> `format`. Fix all failures before pro
 - `FollowUserWorkflow`, `UnfollowUserWorkflow`, `DeletePostWorkflow` — no HTTP routes trigger them yet.
 - `listFeed` exists on DurableUser but no route exposes it.
 - `@hono/zod-validator` installed but unused (handlers use manual `z.safeParse`).
-- `test/` directory does not exist. Test infra scaffolded (tsx + node:test) but zero tests.
+- `test/` directory contains Durable Object tests using `vitest` + `@cloudflare/vitest-pool-workers`.
