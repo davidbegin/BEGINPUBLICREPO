@@ -8,7 +8,7 @@
     "dev": "wrangler dev",
     "format": "prettier --write \"{src,test}/**/*.{ts,tsx,js,jsx,json}\"",
     "lint": "oxlint src",
-    "test": "tsx --test test/**/*.test.ts",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
     "deploy": "wrangler deploy --minify",
     "cf-typegen": "wrangler types --env-interface CloudflareBindings"
@@ -22,6 +22,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.12.11",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^24.6.1",
     "better-sqlite3": "^12.6.2",
@@ -31,6 +32,7 @@
     "repo-tsconfig": "workspace:*",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
+    "vitest": "~3.2.4",
     "wrangler": "^4.4.0"
   }
 }
