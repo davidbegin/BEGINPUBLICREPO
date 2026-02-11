@@ -21,6 +21,9 @@
     "react-dom": "^19.2.3",
     "zod": "^4.3.6"
   },
+  "zephyr:dependencies": {
+    "the_number": "workspace:*"
+  },
   "devDependencies": {
     "@module-federation/rsbuild-plugin": "^2.0.0",
     "@rsbuild/core": "^1.7.1",

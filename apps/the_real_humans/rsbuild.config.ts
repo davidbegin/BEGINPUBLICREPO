@@ -4,7 +4,7 @@ import { pluginReact } from '@rsbuild/plugin-react';
 import { withZephyr } from 'zephyr-rsbuild-plugin';
 
 const defaultRemotes = {
-  // MFEs will be added here
+  the_number: 'http://localhost:3001/mf-manifest.json',
 } as const;
 
 // Docs: https://rsbuild.rs/config/
@@ -36,6 +36,7 @@ export default defineConfig({
     pluginModuleFederation({
       name: 'the_real_humans',
       remotes: defaultRemotes,
+      dts: true,
       shared: {
         react: {
           singleton: true,

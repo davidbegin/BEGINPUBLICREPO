@@ -1,7 +1,10 @@
 {
   "extends": "repo-tsconfig/react.json",
   "compilerOptions": {
-    "types": ["../api/worker-configuration.d.ts"]
+    "types": ["../api/worker-configuration.d.ts"],
+    "paths": {
+        "*": ["./@mf_types/*"]
+       }
   },
   "include": ["src"]
 }
