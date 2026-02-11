@@ -5,8 +5,6 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { routeTree } from './routeTree.gen';
 import './index.css';
-// @ts-ignore
-import TheNumber from 'the_number/TheNumber';
 
 const queryClient = new QueryClient();
 const showQueryDevtools =
@@ -32,7 +30,6 @@ if (rootEl) {
   const root = ReactDOM.createRoot(rootEl);
   root.render(
     <StrictMode>
-      <TheNumber />
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
         {showQueryDevtools && <ReactQueryDevtools initialIsOpen={false} />}
