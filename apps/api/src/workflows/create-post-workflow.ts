@@ -53,28 +53,24 @@ export class CreatePostWorkflow extends WorkflowEntrypoint<Env, CreatePostParams
       );
 
       // Step 4: Fan-out post to all followers' feeds in one step
-      await step.doWithRollback(
+      await step.do(
         'fan-out to all followers',
-        {
-          run: async () => {
-            await Promise.all(
+        { retries: { limit: 3, delay: '5 seconds', backoff: 'exponential' } },
+        async () => {
+          // The reason why we are doing this is that if a failure happens while inserting into a user, growl,
+          // this should not prevent the post from happening.  that one user will miss the post and thats it
+          try {
+            await Promise.allSettled(
               followerIds.map((followerId) => {
                 const userStub = this.env.DURABLE_USER.getByName(followerId);
                 return userStub.addToFeed({ postId });
               }),
             );
-            return followerIds;
-          },
-          undo: async (_err, deliveredFollowerIds) => {
-            await Promise.all(
-              deliveredFollowerIds.map((followerId) => {
-                const userStub = this.env.DURABLE_USER.getByName(followerId);
-                return userStub.removeFromFeed(postId);
-              }),
-            );
-          },
+          } catch (_) {
+            // technically this cannot fail...
+          }
+          return followerIds;
         },
-        { retries: { limit: 3, delay: '5 seconds', backoff: 'exponential' } },
       );
     } catch (error) {
       // Rollback all successful steps in LIFO order

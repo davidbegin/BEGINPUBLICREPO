@@ -25,10 +25,5 @@ export async function handleCreatePost(c: Context<{ Bindings: Env }>) {
 
   const post = await DurablePost.createPost(c.env, session.user.id, parsed.data.content);
 
-  const user = await DurableUser.getUser(c.env, session.user);
-  await user.createPost({
-    postId: post.postId,
-  });
-
   return c.json(post, 201);
 }

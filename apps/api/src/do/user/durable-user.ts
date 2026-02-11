@@ -77,7 +77,7 @@ export class DurableUser extends DurableObject {
   }
 
   /** Returns true if the follower was newly inserted, false if already existed. */
-  async addFollower(followerId: string): Promise<boolean> {
+  async insertFollowerUserId(followerId: string): Promise<boolean> {
     const result = await this.db
       .insert(followerTable)
       .values({ followerId })

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { env } from 'cloudflare:test';
-import { createTestUser } from './helpers';
 import { waitForFollowWorkflow, waitForUnfollowWorkflow } from './helpers/waitForWorkflow';
+import { createTestUser } from "./helpers/createTestUser";
 
 describe('DurableUser', () => {
   it('should create a user and validate it exists', async () => {

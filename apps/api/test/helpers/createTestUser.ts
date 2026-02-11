@@ -1,5 +1,4 @@
 import { env } from 'cloudflare:test';
-
 type DurableUserStub = DurableObjectStub<import('../src/do/user/durable-user').DurableUser>;
 
 export async function createTestUser(id: string, name: string): Promise<DurableUserStub> {

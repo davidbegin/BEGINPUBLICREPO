@@ -31,7 +31,7 @@ export class FollowUserWorkflow extends WorkflowEntrypoint<Env, FollowUserParams
       const followerInserted = await step.doWithRollback('add follower to followee', {
         run: async () => {
           const followeeStub = this.env.DURABLE_USER.getByName(followeeId);
-          return followeeStub.addFollower(followerId);
+          return followeeStub.insertFollowerUserId(followerId);
         },
         undo: async (_err, wasInserted) => {
           if (!wasInserted) return;

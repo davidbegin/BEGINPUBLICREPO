@@ -295,7 +295,7 @@ const showRouterDevtools =
 - stores feed references (`feed` table: `post_id` PK + `timestamp`) — posts this user should see (own + followed users')
 - stores follower relationships (`follower` table: `follower_id` PK + `timestamp`) — who follows this user
 - stores following relationships (`following` table: `following_id` PK + `timestamp`) — who this user follows
-- methods: `createUser`, `createPost`, `listPosts`, `removePost`, `addToFeed`, `removeFromFeed`, `listFeed`, `getStoredUser`, `addFollower`, `removeFollower`, `getFollowers`, `addFollowing`, `removeFollowing`, `getFollowing`
+- methods: `createUser`, `createPost`, `listPosts`, `removePost`, `addToFeed`, `removeFromFeed`, `listFeed`, `getStoredUser`, `insertFollowerUserId`, `removeFollower`, `getFollowers`, `addFollowing`, `removeFollowing`, `getFollowing`
 
 #### DurablePost
 

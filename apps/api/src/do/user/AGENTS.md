@@ -48,7 +48,7 @@ To add a migration: edit `drizzle/schema.ts` -> `pnpm dlx drizzle-kit generate -
 | `addToFeed`       | `feed` table      | CreatePostWorkflow (author + fan-out)                   |
 | `removeFromFeed`  | `feed` table      | DeletePostWorkflow fan-out                              |
 | `listFeed`        | —                 | **No route yet**                                        |
-| `addFollower`     | `follower` table  | FollowUserWorkflow                                      |
+| `insertFollowerUserId`     | `follower` table  | FollowUserWorkflow                                      |
 | `removeFollower`  | `follower` table  | UnfollowUserWorkflow                                    |
 | `getFollowers`    | —                 | CreatePostWorkflow (fan-out lookup), DeletePostWorkflow |
 | `addFollowing`    | `following` table | FollowUserWorkflow                                      |
