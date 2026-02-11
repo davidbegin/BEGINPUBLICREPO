@@ -3,26 +3,14 @@ import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { createAuth } from './auth';
 import { handleCreatePost } from './handlers/create-post';
+import { handleGetPublicProfile } from './handlers/get-public-profile';
 import { handleListFeedPosts } from './handlers/list-feed-posts';
 import { handleListMyPosts } from './handlers/list-my-posts';
+import { parseOrigins } from './utils/origins';
 
 export const healthcheckResponseSchema = z.object({
   ok: z.literal(true),
 });
-
-function parseOrigins(raw: string | undefined): string[] {
-  if (!raw) return ['http://localhost:3000'];
-  return raw
-    .split(',')
-    .map((o) => {
-      try {
-        return new URL(o.trim()).origin;
-      } catch {
-        return o.trim();
-      }
-    })
-    .filter(Boolean);
-}
 
 const app = new Hono<{ Bindings: Env }>()
   .use('*', async (c, next) => {
@@ -59,6 +47,7 @@ const app = new Hono<{ Bindings: Env }>()
   })
   .get('/api/posts/feed', handleListFeedPosts)
   .get('/api/posts/me', handleListMyPosts)
+  .get('/api/profiles/:handle', handleGetPublicProfile)
   .post('/api/posts', handleCreatePost);
 
 export default app;

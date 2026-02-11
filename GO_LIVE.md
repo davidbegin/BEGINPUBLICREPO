@@ -13,6 +13,7 @@
 - Set `API_URL` to the production API URL in Cloudflare Worker environment variables.
 - Set `ALLOWED_ORIGINS` to include your production frontend URL(s) in Cloudflare Worker environment variables.
 - Apply D1 migrations to the remote database: `wrangler d1 migrations apply the-real-humans --remote`
+- Ensure users sign in again after deploy so Twitter/X handle mappings are populated in `x_handle_map` for profile URLs.
 
 ## Durable Objects
 

@@ -4,6 +4,27 @@
 
 import { hc } from 'hono/client';
 import type { AppType } from 'api/src/contract';
+import type { PublicProfileResponse } from './types/public-profile';
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+export class UserNotFoundError extends ApiError {
+  handle: string;
+
+  constructor(handle: string, message = 'Profile not found') {
+    super(404, message);
+    this.name = 'UserNotFoundError';
+    this.handle = handle;
+  }
+}
 
 const apiUrl = import.meta.env.ZE_PUBLIC_PUBLIC_API_URL ?? 'http://localhost:8787';
 const client = hc<AppType>(apiUrl, {
@@ -19,10 +40,24 @@ async function parseApiError(res: Response, fallback: string): Promise<never> {
     'error' in body &&
     typeof body.error === 'string'
   ) {
-    throw new Error(body.error);
+    throw new ApiError(res.status, body.error);
   }
 
-  throw new Error(fallback);
+  throw new ApiError(res.status, fallback);
+}
+
+async function getApiErrorMessage(res: Response, fallback: string): Promise<string> {
+  const body: unknown = await res.json().catch(() => undefined);
+  if (
+    typeof body === 'object' &&
+    body !== null &&
+    'error' in body &&
+    typeof body.error === 'string'
+  ) {
+    return body.error;
+  }
+
+  return fallback;
 }
 
 export async function getFeedPosts({
@@ -73,6 +108,35 @@ export async function createPost(content: string) {
   if (!res.ok) {
     return parseApiError(res, 'Failed to create post');
   }
+}
+
+export async function getPublicProfile(
+  handle: string,
+  {
+    signal,
+  }: {
+    signal?: AbortSignal;
+  } = {},
+): Promise<PublicProfileResponse> {
+  const res = await client.api.profiles[':handle'].$get(
+    {
+      param: { handle },
+    },
+    {
+      init: { signal },
+    },
+  );
+
+  if (res.status === 404) {
+    const message = await getApiErrorMessage(res, 'Profile not found');
+    throw new UserNotFoundError(handle, message);
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to load profile');
+  }
+
+  return res.json();
 }
 
 export { client };

@@ -12,6 +12,9 @@ export default defineConfig({
   server: {
     port: 3000,
   },
+  output: {
+    assetPrefix: '/',
+  },
   html: {
     title: 'The Real Humans',
     meta: {
@@ -27,7 +30,7 @@ export default defineConfig({
     rspack: {
       output: {
         uniqueName: 'the_real_humans',
-        publicPath: 'auto',
+        publicPath: '/',
       },
     },
   },

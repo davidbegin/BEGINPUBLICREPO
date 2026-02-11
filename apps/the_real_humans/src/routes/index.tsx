@@ -1,5 +1,6 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
+import PostList from '../components/PostList';
 import { feedPostsQueryOptions } from '../queries/posts';
 
 export const Route = createFileRoute('/')({
@@ -42,23 +43,7 @@ function Index() {
   return (
     <main className="page-main">
       <h1 className="page-title">Your Feed</h1>
-      <section className="profile-posts">
-        {posts.length === 0 ? (
-          <p className="page-text page-text--muted">Your feed is empty right now.</p>
-        ) : (
-          <ul className="profile-posts__list">
-            {posts.map((post) => (
-              <li key={post.postId} className="profile-posts__item">
-                <p className="profile-posts__content">{post.content}</p>
-                <p className="profile-posts__meta">
-                  {new Date(post.timestamp).toLocaleString()} · {post.likes} likes · by{' '}
-                  {post.userId}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <PostList posts={posts} emptyMessage="Your feed is empty right now." showAuthorId />
     </main>
   );
 }
