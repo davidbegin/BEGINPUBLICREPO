@@ -12,6 +12,12 @@ export default defineConfig({
   server: {
     port: 3000,
   },
+  html: {
+    title: 'The Real Humans',
+    meta: {
+      description: 'The Real Humans',
+    },
+  },
   source: {
     entry: {
       index: './src/entry.ts',
