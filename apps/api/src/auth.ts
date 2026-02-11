@@ -3,7 +3,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import * as schema from './db/schema';
-import { parseOrigins } from './utils/origins';
+import { parseOrigins } from './utils/parse-origins';
 
 export interface AuthEnv {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- wrangler types will replace this

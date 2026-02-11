@@ -23,3 +23,31 @@
 
 - Keep `DEV` as a local-only value (`.dev.vars`) and do not set it in production.
 - Verify production environments do not expose local-only endpoints guarded by `DEV=true`.
+
+## Admin App
+
+### D1 Migration
+
+- Apply the `banned` column migration: `wrangler d1 migrations apply the-real-humans --remote` (from `apps/api/`)
+
+### Cloudflare Access
+
+1. In Zero Trust dashboard, create an Access Application for `admin.therealhumans.app`
+2. Configure access policies (e.g., email allowlist for admin team)
+3. Copy the **Application Audience (AUD)** tag
+
+### API Worker Secrets (for admin routes)
+
+- Set `CF_ACCESS_AUD` to the Application Audience tag from step above
+- Set `CF_ACCESS_TEAM_DOMAIN` to your team's CF Access domain (e.g., `yourteam.cloudflareaccess.com`)
+- Add `https://admin.therealhumans.app` to `ALLOWED_ORIGINS` (defense-in-depth)
+
+### Deploy Admin Worker
+
+- From `apps/admin/`: `pnpm deploy` (runs `vite build && wrangler deploy`)
+- The admin worker is deployed as `trh-admin` with custom domain `admin.therealhumans.app`
+- Ensure the custom domain DNS record exists in Cloudflare
+
+### Admin Environment
+
+- Set `API_URL` as an environment variable on the admin worker pointing to `https://api.therealhumans.app`

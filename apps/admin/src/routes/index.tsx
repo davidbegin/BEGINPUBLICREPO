@@ -1,0 +1,50 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
+import { fetchAnalyticsOverview } from '~/server-fns/analytics';
+
+export const Route = createFileRoute('/')({
+  component: Dashboard,
+  errorComponent: ({ error }) => (
+    <div className="error-banner">Failed to load dashboard: {error.message}</div>
+  ),
+});
+
+function Dashboard() {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['admin', 'analytics', 'overview'],
+    queryFn: () => fetchAnalyticsOverview(),
+  });
+
+  return (
+    <>
+      <div className="page-header">
+        <h2 className="page-title">Dashboard</h2>
+      </div>
+
+      {error ? <div className="error-banner">{error.message}</div> : null}
+
+      {isLoading ? (
+        <div className="loader">Loading analytics...</div>
+      ) : data ? (
+        <div className="grid-stats">
+          <div className="card card--stat">
+            <span className="card__label">Total Users</span>
+            <span className="card__value">{data.totalUsers}</span>
+          </div>
+          <div className="card card--stat">
+            <span className="card__label">Banned Users</span>
+            <span className="card__value">{data.totalBannedUsers}</span>
+          </div>
+          <div className="card card--stat">
+            <span className="card__label">New Users (7d)</span>
+            <span className="card__value">{data.newUsersLast7d}</span>
+          </div>
+          <div className="card card--stat">
+            <span className="card__label">New Users (30d)</span>
+            <span className="card__value">{data.newUsersLast30d}</span>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}

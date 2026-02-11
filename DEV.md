@@ -47,7 +47,8 @@ ZE_PUBLIC_PUBLIC_API_URL=http://localhost:8787
 * filters for later
 
 ### Admin
-* filter by user display name
+* search post:id, user:id, user:display_name 
+* delete post, delete comment
 * ban users
 
 ### User (DO)
