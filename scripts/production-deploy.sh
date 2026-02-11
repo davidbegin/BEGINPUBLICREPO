@@ -52,10 +52,10 @@ pnpm build
 
 # ── 7-9. Deploy API (migrations + worker) ────────────────────────────
 step "Applying D1 migrations (remote)..."
-(cd apps/api && pnpm exec wrangler d1 migrations apply the-real-humans --remote)
+(cd apps/api && wrangler d1 migrations apply the-real-humans --remote)
 
 step "Deploying API worker..."
-(cd apps/api && pnpm exec wrangler deploy)
+(cd apps/api && wrangler deploy)
 
 # ── Done ──────────────────────────────────────────────────────────────
 step "Pushing prod to origin..."
