@@ -61,6 +61,9 @@
       "class_name": "UnfollowUserWorkflow",
     },
   ],
+  "observability": {
+    "enabled": true,
+  },
   "d1_databases": [
     {
       "binding": "DB",
