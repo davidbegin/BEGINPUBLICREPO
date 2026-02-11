@@ -6,12 +6,13 @@
   "scripts": {
     "build": "wrangler deploy --dry-run",
     "dev": "wrangler dev",
-    "format": "prettier --write \"{src,test}/**/*.{ts,tsx,js,jsx,json}\"",
+    "format": "prettier --write \"{src,test,scripts}/**/*.{ts,tsx,js,jsx,json}\"",
     "lint": "oxlint src",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
     "deploy": "wrangler deploy --minify",
-    "cf-typegen": "wrangler types --env-interface CloudflareBindings"
+    "cf-typegen": "wrangler types --env-interface CloudflareBindings",
+    "seed:local": "tsx scripts/seed-local.ts"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.7.6",

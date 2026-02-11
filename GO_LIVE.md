@@ -18,3 +18,8 @@
 ## Durable Objects
 
 - Deploy the API worker so Wrangler applies the Durable Object migration for `DurableUser` (`migrations.tag = v1`).
+
+## Local Dev Flags
+
+- Keep `DEV` as a local-only value (`.dev.vars`) and do not set it in production.
+- Verify production environments do not expose local-only endpoints guarded by `DEV=true`.

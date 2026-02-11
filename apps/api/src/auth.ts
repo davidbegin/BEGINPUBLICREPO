@@ -8,7 +8,7 @@ import { parseOrigins } from './utils/origins';
 export interface AuthEnv {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- wrangler types will replace this
   DB: any;
-  BETTER_AUTH_SECRET: string;
+  BETTER_AUTH_SECRET?: string;
   API_URL?: string;
   ALLOWED_ORIGINS?: string;
   TWITTER_CLIENT_ID: string;
@@ -51,6 +51,7 @@ function getTwitterIdentity(profile: unknown): { accountId: string; handle: stri
 export function createAuth(env: AuthEnv) {
   const db = drizzle(env.DB);
   const apiUrl = env.API_URL ?? 'http://localhost:8787';
+  const secret = env.BETTER_AUTH_SECRET ?? 'dev-only-auth-secret-change-in-production';
   const secure = isSecureContext(apiUrl);
   const trustedOrigins = parseOrigins(env.ALLOWED_ORIGINS);
   const twitterHandlesByAccountId = new Map<string, string>();
@@ -93,7 +94,7 @@ export function createAuth(env: AuthEnv) {
     }),
     baseURL: apiUrl,
     basePath: '/api/auth',
-    secret: env.BETTER_AUTH_SECRET,
+    secret,
     trustedOrigins,
     advanced: {
       defaultCookieAttributes: {

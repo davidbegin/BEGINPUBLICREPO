@@ -30,3 +30,7 @@ export async function waitForWorkflow(
 export async function waitForFollowWorkflow(instanceId: string, opts: WaitOpts = {}) {
   return waitForWorkflow(env.FOLLOW_USER_WORKFLOW, instanceId, opts);
 }
+
+export async function waitForUnfollowWorkflow(instanceId: string, opts: WaitOpts = {}) {
+  return waitForWorkflow(env.UNFOLLOW_USER_WORKFLOW, instanceId, opts);
+}

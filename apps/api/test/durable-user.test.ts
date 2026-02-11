@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { env } from 'cloudflare:test';
 import { createTestUser } from './helpers';
-import { waitForFollowWorkflow } from './helpers/waitForWorkflow';
+import { waitForFollowWorkflow, waitForUnfollowWorkflow } from './helpers/waitForWorkflow';
 
 describe('DurableUser', () => {
   it('should create a user and validate it exists', async () => {
@@ -32,38 +33,44 @@ describe('DurableUser', () => {
   it('should be idempotent when following the same user twice', async () => {
     const aliceStub = await createTestUser('alice-idem', 'Alice');
     const bobStub = await createTestUser('bob-idem', 'Bob');
-    await bobStub.addFollowing('alice-id');
-    await bobStub.addFollowing('alice-id');
-
-    const aliceFollowing = await aliceStub.getFollowing();
-    expect(aliceFollowing).toHaveLength(1);
-    expect(aliceFollowing[0].followingId).toBe('bob-id');
-    const bobFollowers = await bobStub.getFollowers();
-    expect(bobFollowers).toHaveLength(1);
-    expect(bobFollowers[0].followerId).toBe('alice-id');
+    const firstFollow = await bobStub.followUserByID('alice-idem');
+    await waitForFollowWorkflow(firstFollow.workflowInstanceId);
+    const secondFollow = await bobStub.followUserByID('alice-idem');
+    await waitForFollowWorkflow(secondFollow.workflowInstanceId);
 
     const aliceFollowers = await aliceStub.getFollowers();
-    expect(aliceFollowers).toHaveLength(0);
+    expect(aliceFollowers).toHaveLength(1);
+    expect(aliceFollowers[0].followerId).toBe('bob-idem');
     const bobFollowing = await bobStub.getFollowing();
-    expect(bobFollowing).toHaveLength(0);
+    expect(bobFollowing).toHaveLength(1);
+    expect(bobFollowing[0].followingId).toBe('alice-idem');
   });
 
   it('should allow unfollowing a user', async () => {
     const aliceStub = await createTestUser('alice-unfollow', 'Alice');
     const bobStub = await createTestUser('bob-unfollow', 'Bob');
-    await bobStub.addFollowing('alice-id');
+    const follow = await bobStub.followUserByID('alice-unfollow');
+    await waitForFollowWorkflow(follow.workflowInstanceId);
 
-    let aliceFollowing = await aliceStub.getFollowing();
-    expect(aliceFollowing).toHaveLength(1);
-    expect(aliceFollowing[0].followingId).toBe('bob-id');
-    let bobFollowers = await bobStub.getFollowers();
-    expect(bobFollowers).toHaveLength(1);
-    expect(bobFollowers[0].followerId).toBe('alice-id');
+    let aliceFollowers = await aliceStub.getFollowers();
+    expect(aliceFollowers).toHaveLength(1);
+    expect(aliceFollowers[0].followerId).toBe('bob-unfollow');
+    let bobFollowing = await bobStub.getFollowing();
+    expect(bobFollowing).toHaveLength(1);
+    expect(bobFollowing[0].followingId).toBe('alice-unfollow');
 
-    await bobStub.removeFollowing('alice-id');
-    aliceFollowing = await aliceStub.getFollowing();
-    expect(aliceFollowing).toHaveLength(0);
-    bobFollowers = await bobStub.getFollowers();
-    expect(bobFollowers).toHaveLength(0);
+    const unfollow = await env.UNFOLLOW_USER_WORKFLOW.create({
+      id: 'unfollow-user-bob-unfollow-alice-unfollow',
+      params: {
+        followerId: 'bob-unfollow',
+        followeeId: 'alice-unfollow',
+      },
+    });
+    await waitForUnfollowWorkflow(unfollow.id);
+
+    aliceFollowers = await aliceStub.getFollowers();
+    expect(aliceFollowers).toHaveLength(0);
+    bobFollowing = await bobStub.getFollowing();
+    expect(bobFollowing).toHaveLength(0);
   });
 });

@@ -1,6 +1,4 @@
-import { describe, it, expect } from 'vitest';
-import { createTestUser } from './helpers';
-import { env } from 'cloudflare:test';
+import { describe, it } from 'vitest';
 
 describe('DurablePost', () => {
   it('should create a post and store it in the user posts', async () => {
@@ -48,7 +46,7 @@ describe('DurablePost', () => {
     */
   });
 
-    /*
+  /*
   it("should show a post in both the author's posts and a follower's feed when user follows and followee creates a post", async () => {
     // Create two test users: User A (follower) and User D==8 (followee)
     const userAStub = await createTestUser('user-a-follower', 'Alice');

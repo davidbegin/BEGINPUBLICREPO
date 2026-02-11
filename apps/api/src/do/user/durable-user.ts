@@ -86,6 +86,19 @@ export class DurableUser extends DurableObject {
     return result.length > 0;
   }
 
+  /**
+   * Directly inserts a following-row into this user's DurableUser SQLite table.
+   * This is a low-level DB mutation used by workflows, not a workflow trigger.
+   */
+  async insertFollowingUserId(followingId: string): Promise<boolean> {
+    const result = await this.db
+      .insert(followingTable)
+      .values({ followingId })
+      .onConflictDoNothing()
+      .returning();
+    return result.length > 0;
+  }
+
   async removeFollower(followerId: string): Promise<void> {
     await this.db.delete(followerTable).where(eq(followerTable.followerId, followerId));
   }

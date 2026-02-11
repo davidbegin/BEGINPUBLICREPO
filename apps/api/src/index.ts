@@ -6,6 +6,7 @@ import { handleCreatePost } from './handlers/create-post';
 import { handleGetPublicProfile } from './handlers/get-public-profile';
 import { handleListFeedPosts } from './handlers/list-feed-posts';
 import { handleListMyPosts } from './handlers/list-my-posts';
+import { createDevRouter, shouldAttachDevRouter } from './routes/dev-router';
 import { parseOrigins } from './utils/origins';
 
 export const healthcheckResponseSchema = z.object({
@@ -49,6 +50,10 @@ const app = new Hono<{ Bindings: Env }>()
   .get('/api/posts/me', handleListMyPosts)
   .get('/api/profiles/:handle', handleGetPublicProfile)
   .post('/api/posts', handleCreatePost);
+
+if (shouldAttachDevRouter()) {
+  app.route('/api/dev', createDevRouter());
+}
 
 export default app;
 export type AppType = typeof app;
