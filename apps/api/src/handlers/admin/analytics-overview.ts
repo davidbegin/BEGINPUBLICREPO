@@ -25,27 +25,23 @@ interface AeSqlResponse {
  * CF AE interval syntax: INTERVAL '<n>' <UNIT>
  * e.g. INTERVAL '90' DAY, INTERVAL '15' MINUTE
  */
+interface AeQueryResult {
+  counts: Record<PlatformEvent, number>;
+  error: string | undefined;
+}
+
 async function queryPlatformEvents(
   accountId: string,
   apiToken: string,
   intervalValue: string,
   intervalUnit: string,
-): Promise<Record<PlatformEvent, number>> {
+): Promise<AeQueryResult> {
   const sql = `
     SELECT blob1 AS event, SUM(_sample_interval * double1) AS total
     FROM platform_events_v2
     WHERE timestamp > NOW() - INTERVAL '${intervalValue}' ${intervalUnit}
     GROUP BY blob1
   `;
-
-  const res = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${accountId}/analytics_engine/sql`,
-    {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiToken}` },
-      body: sql,
-    },
-  );
 
   const defaults: Record<PlatformEvent, number> = {
     post_created: 0,
@@ -57,21 +53,38 @@ async function queryPlatformEvents(
     profile_viewed: 0,
   };
 
-  if (!res.ok) {
-    // Non-fatal — return zeros so dashboard still renders D1 data
-    console.error(
-      `AE SQL query failed (${intervalValue} ${intervalUnit}): ${res.status} ${await res.text()}`,
+  try {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/analytics_engine/sql`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiToken}` },
+        body: sql,
+      },
     );
-    return defaults;
-  }
 
-  const body = (await res.json()) as AeSqlResponse;
-  for (const row of body.data) {
-    if (row.event in defaults) {
-      defaults[row.event] = Math.round(Number(row.total));
+    if (!res.ok) {
+      const text = await res.text();
+      return {
+        counts: defaults,
+        error: `AE ${intervalValue}${intervalUnit}: ${res.status} ${text}`,
+      };
     }
+
+    const body = (await res.json()) as AeSqlResponse;
+    for (const row of body.data) {
+      if (row.event in defaults) {
+        defaults[row.event] = Math.round(Number(row.total));
+      }
+    }
+    return { counts: defaults, error: undefined };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      counts: defaults,
+      error: `AE ${intervalValue}${intervalUnit}: ${msg}`,
+    };
   }
-  return defaults;
 }
 
 export async function handleAnalyticsOverview(c: AdminContext) {
@@ -105,21 +118,26 @@ export async function handleAnalyticsOverview(c: AdminContext) {
     queryPlatformEvents(accountId, apiToken, "15", "MINUTE"),
   ]);
 
+  const aeErrors = [ae90d.error, ae15m.error].filter(
+    (e): e is string => e !== undefined,
+  );
+
   return c.json({
     totalUsers: totalUsersResult[0]?.value ?? 0,
     totalBannedUsers: totalBannedResult[0]?.value ?? 0,
     newUsersLast15m: newUsers15mResult[0]?.value ?? 0,
     newUsersLast30d: newUsers30dResult[0]?.value ?? 0,
-    postsCreated90d: ae90d.post_created,
-    postsCreated15m: ae15m.post_created,
-    postsDeleted90d: ae90d.post_deleted,
-    followsNet90d: ae90d.follow - ae90d.unfollow,
-    follows15m: ae15m.follow,
-    comments90d: ae90d.comment_created,
-    comments15m: ae15m.comment_created,
-    feedViews90d: ae90d.feed_viewed,
-    feedViews15m: ae15m.feed_viewed,
-    profileViews90d: ae90d.profile_viewed,
-    profileViews15m: ae15m.profile_viewed,
+    postsCreated90d: ae90d.counts.post_created,
+    postsCreated15m: ae15m.counts.post_created,
+    postsDeleted90d: ae90d.counts.post_deleted,
+    followsNet90d: ae90d.counts.follow - ae90d.counts.unfollow,
+    follows15m: ae15m.counts.follow,
+    comments90d: ae90d.counts.comment_created,
+    comments15m: ae15m.counts.comment_created,
+    feedViews90d: ae90d.counts.feed_viewed,
+    feedViews15m: ae15m.counts.feed_viewed,
+    profileViews90d: ae90d.counts.profile_viewed,
+    profileViews15m: ae15m.counts.profile_viewed,
+    aeErrors: aeErrors.length > 0 ? aeErrors : undefined,
   });
 }

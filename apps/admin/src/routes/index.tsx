@@ -43,6 +43,11 @@ function Dashboard() {
       </div>
 
       {error ? <div className="error-banner">{error.message}</div> : null}
+      {data?.aeErrors ? (
+        <div className="error-banner">
+          AE query errors: {data.aeErrors.join(" | ")}
+        </div>
+      ) : null}
 
       {isLoading ? (
         <div className="loader">Loading analytics...</div>
