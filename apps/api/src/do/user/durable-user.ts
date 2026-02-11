@@ -21,8 +21,14 @@ type DurableUserNamespaceEnv = {
   DURABLE_USER: DurableObjectNamespace<DurableUser>;
 };
 
+const POST_COOLDOWN_MS = 5_000;
+
+type DurableStoredUser = User & {
+  lastPostTime?: number;
+};
+
 export class DurableUser extends DurableObject {
-  private user: User | undefined;
+  private user: DurableStoredUser | undefined;
   private db: DrizzleSqliteDODatabase<typeof import('./drizzle/schema')>;
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -45,8 +51,52 @@ export class DurableUser extends DurableObject {
   }
 
   async createUser(user: User) {
-    this.ctx.storage.kv.put('user', user);
-    this.user = user;
+    const existing = await this.getStoredUser();
+    const nextUser: DurableStoredUser = {
+      ...user,
+      lastPostTime: existing?.lastPostTime,
+    };
+
+    this.ctx.storage.kv.put('user', nextUser);
+    this.user = nextUser;
+  }
+
+  async reservePostCooldown(): Promise<{
+    allowed: boolean;
+    lastPostTime: number | null;
+    retryAfterMs: number;
+  }> {
+    const storedUser = await this.getStoredUser();
+    if (!storedUser) {
+      throw new Error('DurableUser not initialized');
+    }
+
+    const now = Date.now();
+    const lastPostTime = storedUser.lastPostTime;
+
+    if (typeof lastPostTime === 'number') {
+      const elapsedMs = now - lastPostTime;
+      if (elapsedMs < POST_COOLDOWN_MS) {
+        return {
+          allowed: false,
+          lastPostTime,
+          retryAfterMs: POST_COOLDOWN_MS - elapsedMs,
+        };
+      }
+    }
+
+    const nextUser: DurableStoredUser = {
+      ...storedUser,
+      lastPostTime: now,
+    };
+    this.ctx.storage.kv.put('user', nextUser);
+    this.user = nextUser;
+
+    return {
+      allowed: true,
+      lastPostTime: now,
+      retryAfterMs: 0,
+    };
   }
 
   async createPost(post: InsertPost): Promise<void> {
@@ -200,7 +250,7 @@ export class DurableUser extends DurableObject {
     return this.db.select().from(followingTable);
   }
 
-  async getStoredUser(): Promise<User | undefined> {
+  async getStoredUser(): Promise<DurableStoredUser | undefined> {
     if (!this.user) {
       this.user = this.ctx.storage.kv.get('user');
     }

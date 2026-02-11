@@ -14,6 +14,22 @@ describe('DurableUser', () => {
     expect(stored!.emailVerified).toBe(true);
   });
 
+  it('should enforce a 5 second posting cooldown and persist lastPostTime on user', async () => {
+    const stub = await createTestUser('cooldown-user', 'Cooldown User');
+
+    const firstReservation = await stub.reservePostCooldown();
+    expect(firstReservation.allowed).toBe(true);
+    expect(firstReservation.lastPostTime).not.toBeNull();
+
+    const storedAfterFirstPost = await stub.getStoredUser();
+    expect(storedAfterFirstPost?.lastPostTime).toBe(firstReservation.lastPostTime);
+
+    const secondReservation = await stub.reservePostCooldown();
+    expect(secondReservation.allowed).toBe(false);
+    expect(secondReservation.retryAfterMs).toBeGreaterThan(0);
+    expect(secondReservation.lastPostTime).toBe(firstReservation.lastPostTime);
+  });
+
   it('should allow a user to follow another user', async () => {
     const aliceStub = await createTestUser('alice-id', 'Alice');
     const bobStub = await createTestUser('bob-id', 'Bob');
