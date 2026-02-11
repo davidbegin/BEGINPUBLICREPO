@@ -5,7 +5,11 @@
 import { hc } from 'hono/client';
 import type { AppType } from 'api/src/contract';
 import type { FollowUserResponse, UnfollowUserResponse } from '@real-humans/domain/follow';
-import type { MyProfileStatsResponse, PublicProfileResponse } from '@real-humans/domain/profile';
+import type {
+  AddCommentResponse,
+  MyProfileStatsResponse,
+  PublicProfileResponse,
+} from '@real-humans/domain/profile';
 
 export class ApiError extends Error {
   status: number;
@@ -109,6 +113,27 @@ export async function createPost(content: string) {
   if (!res.ok) {
     return parseApiError(res, 'Failed to create post');
   }
+}
+
+export async function createComment(postId: string, content: string): Promise<AddCommentResponse> {
+  const res = await fetch(`${apiUrl}/api/posts/${encodeURIComponent(postId)}/comments`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    credentials: 'include',
+    body: JSON.stringify({ content }),
+  });
+
+  if (res.status === 401) {
+    throw new ApiError(401, 'Sign in to comment');
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to create comment');
+  }
+
+  return res.json();
 }
 
 export async function getPublicProfile(

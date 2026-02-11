@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 
 export type Comment = {
+  commentId: string;
   content: string;
   likes: number;
   timestamp: number;
@@ -28,7 +29,14 @@ export class DurablePost extends DurableObject<Env> {
     super(ctx, env);
 
     ctx.blockConcurrencyWhile(async () => {
-      this.post = this.ctx.storage.kv.get('post');
+      const storedPost = this.ctx.storage.kv.get<Post>('post');
+      if (!storedPost) {
+        this.post = undefined;
+        return;
+      }
+
+      this.post = this.ensureCommentIds(storedPost);
+      this.ctx.storage.kv.put('post', this.post);
     });
   }
 
@@ -45,6 +53,29 @@ export class DurablePost extends DurableObject<Env> {
 
   async getPost(): Promise<Readonly<Post> | undefined> {
     return this.post;
+  }
+
+  async addComment(userId: string, content: string): Promise<Readonly<Comment>> {
+    if (!this.post) {
+      throw new Error('Post not found');
+    }
+
+    const comment: Comment = {
+      commentId: crypto.randomUUID(),
+      userId,
+      content,
+      likes: 0,
+      timestamp: Date.now(),
+    };
+
+    const nextPost: Post = {
+      ...this.post,
+      comments: [...this.post.comments, comment],
+    };
+    this.post = nextPost;
+    this.ctx.storage.kv.put('post', nextPost);
+
+    return comment;
   }
 
   /**
@@ -78,13 +109,25 @@ export class DurablePost extends DurableObject<Env> {
 
   /** Restores a post from a snapshot without triggering CreatePostWorkflow. Used by DeletePostWorkflow rollback. */
   async restorePost(post: Post): Promise<void> {
-    this.ctx.storage.kv.put('post', post);
-    this.post = post;
+    const normalizedPost = this.ensureCommentIds(post);
+    this.ctx.storage.kv.put('post', normalizedPost);
+    this.post = normalizedPost;
   }
 
   /** Deletes the post from storage. Used by workflow rollback. */
   async deletePost(): Promise<void> {
     this.ctx.storage.kv.delete('post');
     this.post = undefined;
+  }
+
+  private ensureCommentIds(post: Post): Post {
+    const comments = post.comments.map((comment) => ({
+      ...comment,
+      commentId: comment.commentId ?? crypto.randomUUID(),
+    }));
+    return {
+      ...post,
+      comments,
+    };
   }
 }

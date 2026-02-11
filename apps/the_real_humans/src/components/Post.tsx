@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createComment } from '../client';
 import type { Post as PostType } from '../types/post';
 
 type PostProps = {
@@ -6,6 +9,68 @@ type PostProps = {
 };
 
 const MAX_DISPLAY_LINES = 12;
+
+function toTitleCase(value: string): string {
+  return value
+    .split(' ')
+    .filter((segment) => segment.length > 0)
+    .map((segment) => {
+      const [first = '', ...rest] = segment;
+      return `${first.toUpperCase()}${rest.join('').toLowerCase()}`;
+    })
+    .join(' ');
+}
+
+function formatUserIdForDisplay(userId: string): string {
+  const normalized = userId.trim();
+  if (!normalized) {
+    return 'Someone';
+  }
+
+  const emailLocalPart = normalized.match(/^([^@\s]+)@/u)?.[1];
+  if (emailLocalPart) {
+    const cleaned = emailLocalPart.replace(/[._-]+/gu, ' ').trim();
+    if (cleaned.length > 0) {
+      return toTitleCase(cleaned);
+    }
+  }
+
+  if (
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(normalized)
+  ) {
+    return `User ${normalized.slice(0, 8)}`;
+  }
+
+  const spaced = normalized
+    .replace(/([a-z])([A-Z])/gu, '$1 $2')
+    .replace(/[._-]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+
+  if (spaced.length > 0 && /[a-zA-Z]/u.test(spaced)) {
+    return toTitleCase(spaced);
+  }
+
+  return `User ${normalized.slice(0, 8)}`;
+}
+
+function formatAuthorForDisplay(author: {
+  userId: string;
+  userName?: string | null;
+  userHandle?: string | null;
+}): string {
+  const userName = author.userName?.trim();
+  if (userName) {
+    return userName;
+  }
+
+  const normalizedHandle = author.userHandle?.trim().replace(/^@+/u, '');
+  if (normalizedHandle) {
+    return `@${normalizedHandle}`;
+  }
+
+  return formatUserIdForDisplay(author.userId);
+}
 
 function normalizePostContentForDisplay(content: string): string {
   const lines = content.split(/\r?\n/u);
@@ -42,17 +107,122 @@ function normalizePostContentForDisplay(content: string): string {
 function formatPostMeta(post: PostType, showAuthorId: boolean): string {
   const timestamp = new Date(post.timestamp).toLocaleString();
   if (showAuthorId) {
-    return `${timestamp} · ${post.likes} likes · by ${post.userId}`;
+    return `${timestamp} · by ${formatAuthorForDisplay({
+      userId: post.userId,
+      userName: post.userName,
+      userHandle: post.userHandle,
+    })}`;
   }
 
-  return `${timestamp} · ${post.likes} likes`;
+  return timestamp;
 }
 
 const Post = ({ post, showAuthorId = false }: PostProps) => {
+  const queryClient = useQueryClient();
+  const [isCommentsExpanded, setIsCommentsExpanded] = useState(false);
+  const [commentContent, setCommentContent] = useState('');
+  const [commentError, setCommentError] = useState<string | null>(null);
+
+  const commentMutation = useMutation({
+    mutationFn: (content: string) => createComment(post.postId, content),
+    onSuccess: async () => {
+      setCommentContent('');
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['posts', 'feed'] }),
+        queryClient.invalidateQueries({ queryKey: ['posts', 'me'] }),
+        queryClient.invalidateQueries({ queryKey: ['profiles'] }),
+      ]);
+    },
+    onError: (error) => {
+      setCommentError(error instanceof Error ? error.message : 'Failed to create comment');
+    },
+  });
+
+  const handleSubmitComment = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setCommentError(null);
+
+    const content = commentContent.trim();
+    if (!content) {
+      return;
+    }
+
+    await commentMutation.mutateAsync(content);
+  };
+
   return (
     <article className="post">
       <p className="post__content">{normalizePostContentForDisplay(post.content)}</p>
       <p className="post__meta">{formatPostMeta(post, showAuthorId)}</p>
+      <div className="post-actions" aria-label="Post actions">
+        <button type="button" className="post-action-button" aria-label={`${post.likes} likes`}>
+          <span className="post-action-button__icon" aria-hidden>
+            ♡
+          </span>
+          <span className="post-action-button__count">{post.likes}</span>
+        </button>
+        <button
+          type="button"
+          className={`post-action-button ${isCommentsExpanded ? 'post-action-button--active' : ''}`}
+          onClick={() => setIsCommentsExpanded((expanded) => !expanded)}
+          aria-label={`${post.comments.length} comments`}
+          aria-expanded={isCommentsExpanded}
+        >
+          <span className="post-action-button__icon" aria-hidden>
+            💬
+          </span>
+          <span className="post-action-button__count">{post.comments.length}</span>
+        </button>
+      </div>
+      {isCommentsExpanded ? (
+        <section className="post-comments">
+          <h3 className="post-comments__title">Comments</h3>
+          {post.comments.length === 0 ? (
+            <p className="post-comments__empty">No comments yet.</p>
+          ) : (
+            <ul className="post-comments__list">
+              {post.comments.map((comment) => (
+                <li key={comment.commentId} className="post-comment">
+                  <p className="post-comment__content">{comment.content}</p>
+                  <p className="post-comment__meta">
+                    {new Date(comment.timestamp).toLocaleString()} · by{' '}
+                    {formatAuthorForDisplay({
+                      userId: comment.userId,
+                      userName: comment.userName,
+                      userHandle: comment.userHandle,
+                    })}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <form className="post-comment-form" onSubmit={handleSubmitComment}>
+            <label htmlFor={`post-comment-${post.postId}`} className="post-form__label">
+              Add a comment
+            </label>
+            <textarea
+              id={`post-comment-${post.postId}`}
+              className="post-form__textarea post-comment-form__textarea"
+              value={commentContent}
+              onChange={(event) => setCommentContent(event.target.value)}
+              placeholder="Write a comment..."
+              rows={3}
+              maxLength={2_000}
+              disabled={commentMutation.isPending}
+            />
+            {commentError ? <p className="post-form__error">{commentError}</p> : null}
+            <div className="post-form__actions">
+              <button
+                type="submit"
+                className="post-form__submit"
+                disabled={commentMutation.isPending || commentContent.trim().length === 0}
+              >
+                {commentMutation.isPending ? 'Commenting…' : 'Comment'}
+              </button>
+            </div>
+          </form>
+        </section>
+      ) : null}
     </article>
   );
 };

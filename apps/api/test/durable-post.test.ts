@@ -56,4 +56,21 @@ describe('DurablePost', () => {
     const aFeed2 = await userAStub.listFeed();
     expect(aFeed2).toHaveLength(0);
   });
+
+  it('should append comments to a post', async () => {
+    await createTestUser('comment-author-001', 'Comment Author');
+    const post = await create_post('comment-author-001', 'post with comments');
+
+    const postStub = env.DURABLE_POST.getByName(post.postId);
+    const createdComment = await postStub.addComment('commenter-001', 'first!');
+    expect(createdComment.commentId).toBeTruthy();
+    expect(createdComment.content).toBe('first!');
+    expect(createdComment.userId).toBe('commenter-001');
+    expect(createdComment.likes).toBe(0);
+
+    const storedPost = await postStub.getPost();
+    expect(storedPost).toBeDefined();
+    expect(storedPost?.comments).toHaveLength(1);
+    expect(storedPost?.comments[0]).toEqual(createdComment);
+  });
 });

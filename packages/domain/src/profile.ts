@@ -1,19 +1,34 @@
 import { z } from 'zod';
 
-export const postCommentSchema = z.object({
+export const commentSchema = z.object({
+  commentId: z.string(),
   content: z.string(),
   likes: z.number(),
   timestamp: z.number(),
   userId: z.string(),
+  userName: z.string().nullable().optional(),
+  userHandle: z.string().nullable().optional(),
 });
+
+export const postCommentSchema = commentSchema;
 
 export const postSchema = z.object({
   postId: z.string(),
   content: z.string(),
-  comments: z.array(postCommentSchema),
+  comments: z.array(commentSchema),
   likes: z.number(),
   timestamp: z.number(),
   userId: z.string(),
+  userName: z.string().nullable().optional(),
+  userHandle: z.string().nullable().optional(),
+});
+
+export const addCommentBodySchema = z.object({
+  content: z.string().trim().min(1).max(2_000),
+});
+
+export const addCommentResponseSchema = z.object({
+  comment: commentSchema,
 });
 
 export const publicProfileSchema = z.object({
@@ -41,3 +56,5 @@ export type Post = z.infer<typeof postSchema>;
 export type PublicProfile = z.infer<typeof publicProfileSchema>;
 export type PublicProfileResponse = z.infer<typeof publicProfileResponseSchema>;
 export type MyProfileStatsResponse = z.infer<typeof myProfileStatsSchema>;
+export type AddCommentBody = z.infer<typeof addCommentBodySchema>;
+export type AddCommentResponse = z.infer<typeof addCommentResponseSchema>;

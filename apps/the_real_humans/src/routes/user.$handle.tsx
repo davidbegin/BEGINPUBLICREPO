@@ -8,9 +8,15 @@ import ProfileCard from '../components/ProfileCard';
 import { myProfileStatsQueryOptions } from '../queries/me';
 import { publicProfileQueryOptions } from '../queries/profiles';
 
+function normalizeProfileHandle(handle: string) {
+  return handle.startsWith('@') ? handle.slice(1) : handle;
+}
+
 export const Route = createFileRoute('/user/$handle')({
-  loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(publicProfileQueryOptions(params.handle)),
+  loader: ({ context, params }) => {
+    const normalizedHandle = normalizeProfileHandle(params.handle);
+    return context.queryClient.ensureQueryData(publicProfileQueryOptions(normalizedHandle));
+  },
   pendingComponent: () => (
     <main className="page-main">
       <p className="page-text">Loading profile…</p>
@@ -45,7 +51,7 @@ function PublicProfileRouteError(props: { error: Error }) {
 function PublicProfile() {
   const { handle } = Route.useParams();
   const queryClient = useQueryClient();
-  const profileQueryOptions = publicProfileQueryOptions(handle);
+  const profileQueryOptions = publicProfileQueryOptions(normalizeProfileHandle(handle));
   const { data } = useSuspenseQuery(profileQueryOptions);
   const { data: session } = authClient.useSession();
   const isOwnProfile = session?.user?.id === data.profile.id;

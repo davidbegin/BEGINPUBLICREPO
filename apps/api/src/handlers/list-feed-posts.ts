@@ -1,30 +1,15 @@
 import type { Context } from 'hono';
 import { z } from 'zod';
+import { postSchema } from '@real-humans/domain/profile';
 import { createAuth } from '../auth';
 import { DurableUser } from '../do/user/durable-user';
-
-const postCommentSchema = z.object({
-  content: z.string(),
-  likes: z.number(),
-  timestamp: z.number(),
-  userId: z.string(),
-});
-
-const postSchema = z.object({
-  postId: z.string(),
-  content: z.string(),
-  comments: z.array(postCommentSchema),
-  likes: z.number(),
-  timestamp: z.number(),
-  userId: z.string(),
-});
+import { getUserDisplayById } from './user-display';
 
 const listFeedPostsResponseSchema = z.object({
   posts: z.array(postSchema),
 });
 
 type PostPayload = z.infer<typeof postSchema>;
-type PostCommentPayload = z.infer<typeof postCommentSchema>;
 
 export async function handleListFeedPosts(c: Context<{ Bindings: Env }>) {
   const auth = createAuth(c.env);
@@ -46,21 +31,35 @@ export async function handleListFeedPosts(c: Context<{ Bindings: Env }>) {
     }),
   );
 
+  const authorIds = resolvedPosts.flatMap((post) => {
+    if (!post) {
+      return [];
+    }
+
+    return [post.userId, ...post.comments.map((comment) => comment.userId)];
+  });
+  const userDisplayById = await getUserDisplayById(c, authorIds);
+
   const posts: PostPayload[] = [];
   for (const post of resolvedPosts) {
     if (!post) continue;
     posts.push({
       postId: post.postId,
       content: post.content,
-      comments: post.comments.map((comment: PostCommentPayload) => ({
+      comments: post.comments.map((comment: PostPayload['comments'][number]) => ({
+        commentId: comment.commentId,
         content: comment.content,
         likes: comment.likes,
         timestamp: comment.timestamp,
         userId: comment.userId,
+        userName: userDisplayById[comment.userId]?.userName ?? null,
+        userHandle: userDisplayById[comment.userId]?.userHandle ?? null,
       })),
       likes: post.likes,
       timestamp: post.timestamp,
       userId: post.userId,
+      userName: userDisplayById[post.userId]?.userName ?? null,
+      userHandle: userDisplayById[post.userId]?.userHandle ?? null,
     });
   }
   posts.sort((a, b) => b.timestamp - a.timestamp);

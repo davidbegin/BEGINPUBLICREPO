@@ -6,6 +6,7 @@ import type { PublicProfileResponse } from '@real-humans/domain/profile';
 import { postSchema, publicProfileResponseSchema } from '@real-humans/domain/profile';
 import { createAuth } from '../auth';
 import { user, xHandleMap } from '../db/schema';
+import { getUserDisplayById } from './user-display';
 
 const routeParamsSchema = z.object({
   handle: z
@@ -58,6 +59,15 @@ export async function handleGetPublicProfile(c: Context<{ Bindings: Env }>) {
     }),
   );
 
+  const authorIds = resolvedPosts.flatMap((post) => {
+    if (!post) {
+      return [];
+    }
+
+    return [post.userId, ...post.comments.map((comment) => comment.userId)];
+  });
+  const userDisplayById = await getUserDisplayById(c, authorIds);
+
   const posts: PublicProfileResponse['posts'] = [];
   for (const post of resolvedPosts) {
     if (!post) continue;
@@ -65,14 +75,19 @@ export async function handleGetPublicProfile(c: Context<{ Bindings: Env }>) {
       postId: post.postId,
       content: post.content,
       comments: post.comments.map((comment) => ({
+        commentId: comment.commentId,
         content: comment.content,
         likes: comment.likes,
         timestamp: comment.timestamp,
         userId: comment.userId,
+        userName: userDisplayById[comment.userId]?.userName ?? null,
+        userHandle: userDisplayById[comment.userId]?.userHandle ?? null,
       })),
       likes: post.likes,
       timestamp: post.timestamp,
       userId: post.userId,
+      userName: userDisplayById[post.userId]?.userName ?? null,
+      userHandle: userDisplayById[post.userId]?.userHandle ?? null,
     };
     const parsedPost = postSchema.safeParse(mappedPost);
     if (!parsedPost.success) {

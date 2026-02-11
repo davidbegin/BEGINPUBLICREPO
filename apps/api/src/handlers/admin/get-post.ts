@@ -21,6 +21,7 @@ export async function handleGetPost(c: AdminContext) {
       content: post.content,
       likes: post.likes,
       comments: post.comments.map((comment: Comment) => ({
+        commentId: comment.commentId,
         content: comment.content,
         likes: comment.likes,
         timestamp: comment.timestamp,
