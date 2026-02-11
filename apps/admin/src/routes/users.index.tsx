@@ -106,18 +106,30 @@ function UsersPage() {
                             {u.name}
                           </span>
                           {u.handle ? (
-                            <a
-                              href={`https://x.com/${u.handle}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                            <div
                               style={{
-                                display: "block",
+                                display: "flex",
+                                gap: "6px",
                                 fontSize: "11px",
-                                color: "var(--text-muted)",
                               }}
                             >
-                              @{u.handle}
-                            </a>
+                              <a
+                                href={`https://therealhumans.app/user/${u.handle}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{ color: "var(--text-muted)" }}
+                              >
+                                @{u.handle}
+                              </a>
+                              <a
+                                href={`https://x.com/${u.handle}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{ color: "var(--text-muted)" }}
+                              >
+                                X
+                              </a>
+                            </div>
                           ) : null}
                         </div>
                       </td>

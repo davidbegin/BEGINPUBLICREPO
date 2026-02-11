@@ -66,14 +66,24 @@ function UserDetailPage() {
             View Posts ({stats.postCount})
           </Link>
           {user.handle ? (
-            <a
-              href={`https://x.com/${user.handle}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn--ghost btn--sm"
-            >
-              @{user.handle} on X
-            </a>
+            <>
+              <a
+                href={`https://therealhumans.app/user/${user.handle}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn--ghost btn--sm"
+              >
+                Profile
+              </a>
+              <a
+                href={`https://x.com/${user.handle}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn--ghost btn--sm"
+              >
+                @{user.handle} on X
+              </a>
+            </>
           ) : null}
         </div>
       </div>
