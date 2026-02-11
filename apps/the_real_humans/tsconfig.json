@@ -3,8 +3,8 @@
   "compilerOptions": {
     "types": ["../api/worker-configuration.d.ts"],
     "paths": {
-        "*": ["./@mf_types/*"]
-       }
+      "*": ["./@mf-types/*"]
+    }
   },
-  "include": ["src", "../api/src/types/env.d.ts"]
+  "include": ["src", "./@mf-types/*", "../api/src/types/env.d.ts"]
 }

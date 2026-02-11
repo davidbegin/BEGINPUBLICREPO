@@ -22,7 +22,7 @@
     "zod": "^4.3.6"
   },
   "zephyr:dependencies": {
-    "the_number": "workspace:*"
+    "the_number": "*"
   },
   "devDependencies": {
     "@module-federation/rsbuild-plugin": "^2.0.0",

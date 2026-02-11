@@ -4,7 +4,7 @@ import { pluginReact } from '@rsbuild/plugin-react';
 import { withZephyr } from 'zephyr-rsbuild-plugin';
 
 const defaultRemotes = {
-  the_number: 'http://localhost:3001/mf-manifest.json',
+  the_number: '',
 } as const;
 
 // Docs: https://rsbuild.rs/config/
@@ -32,6 +32,9 @@ export default defineConfig({
         uniqueName: 'the_real_humans',
         publicPath: '/',
       },
+      watchOptions: {
+        ignored: ['**/node_modules/**', '**/@mf-types/**'],
+      },
     },
   },
   plugins: [
@@ -39,7 +42,11 @@ export default defineConfig({
     pluginModuleFederation({
       name: 'the_real_humans',
       remotes: defaultRemotes,
-      dts: true,
+      dts: {
+        consumeTypes: {
+          typesOnBuild: true,
+        },
+      },
       shared: {
         react: {
           singleton: true,
