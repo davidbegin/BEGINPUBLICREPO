@@ -18,7 +18,7 @@ import { Route as rootRoute } from './routes/__root';
 
 const IndexLazyImport = createFileRoute('/')();
 const ProfileLazyImport = createFileRoute('/profile')();
-const UserHandleLazyImport = createFileRoute('/user/$handle')();
+const AtHandleLazyImport = createFileRoute('/@{$handle}')();
 
 // Create/Update Routes
 
@@ -34,11 +34,11 @@ const ProfileLazyRoute = ProfileLazyImport.update({
   getParentRoute: () => rootRoute,
 } as any).lazy(() => import('./routes/profile').then((d) => d.Route));
 
-const UserHandleLazyRoute = UserHandleLazyImport.update({
-  id: '/user/$handle',
-  path: '/user/$handle',
+const AtHandleLazyRoute = AtHandleLazyImport.update({
+  id: '/@{$handle}',
+  path: '/@{$handle}',
   getParentRoute: () => rootRoute,
-} as any).lazy(() => import('./routes/user.$handle').then((d) => d.Route));
+} as any).lazy(() => import('./routes/@{$handle}').then((d) => d.Route));
 
 // Populate the FileRoutesByPath interface
 
@@ -58,11 +58,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileLazyImport;
       parentRoute: typeof rootRoute;
     };
-    '/user/$handle': {
-      id: '/user/$handle';
-      path: '/user/$handle';
-      fullPath: '/user/$handle';
-      preLoaderRoute: typeof UserHandleLazyImport;
+    '/@{$handle}': {
+      id: '/@{$handle}';
+      path: '/@{$handle}';
+      fullPath: '/@{$handle}';
+      preLoaderRoute: typeof AtHandleLazyImport;
       parentRoute: typeof rootRoute;
     };
   }
@@ -73,41 +73,41 @@ declare module '@tanstack/react-router' {
 export interface FileRoutesByFullPath {
   '/': typeof IndexLazyRoute;
   '/profile': typeof ProfileLazyRoute;
-  '/user/$handle': typeof UserHandleLazyRoute;
+  '/@{$handle}': typeof AtHandleLazyRoute;
 }
 
 export interface FileRoutesByTo {
   '/': typeof IndexLazyRoute;
   '/profile': typeof ProfileLazyRoute;
-  '/user/$handle': typeof UserHandleLazyRoute;
+  '/@{$handle}': typeof AtHandleLazyRoute;
 }
 
 export interface FileRoutesById {
   __root__: typeof rootRoute;
   '/': typeof IndexLazyRoute;
   '/profile': typeof ProfileLazyRoute;
-  '/user/$handle': typeof UserHandleLazyRoute;
+  '/@{$handle}': typeof AtHandleLazyRoute;
 }
 
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '/' | '/profile' | '/user/$handle';
+  fullPaths: '/' | '/profile' | '/@{$handle}';
   fileRoutesByTo: FileRoutesByTo;
-  to: '/' | '/profile' | '/user/$handle';
-  id: '__root__' | '/' | '/profile' | '/user/$handle';
+  to: '/' | '/profile' | '/@{$handle}';
+  id: '__root__' | '/' | '/profile' | '/@{$handle}';
   fileRoutesById: FileRoutesById;
 }
 
 export interface RootRouteChildren {
   IndexLazyRoute: typeof IndexLazyRoute;
   ProfileLazyRoute: typeof ProfileLazyRoute;
-  UserHandleLazyRoute: typeof UserHandleLazyRoute;
+  AtHandleLazyRoute: typeof AtHandleLazyRoute;
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexLazyRoute: IndexLazyRoute,
   ProfileLazyRoute: ProfileLazyRoute,
-  UserHandleLazyRoute: UserHandleLazyRoute,
+  AtHandleLazyRoute: AtHandleLazyRoute,
 };
 
 export const routeTree = rootRoute
@@ -122,7 +122,7 @@ export const routeTree = rootRoute
       "children": [
         "/",
         "/profile",
-        "/user/$handle"
+        "/@{$handle}"
       ]
     },
     "/": {
@@ -131,8 +131,8 @@ export const routeTree = rootRoute
     "/profile": {
       "filePath": "profile.tsx"
     },
-    "/user/$handle": {
-      "filePath": "user.$handle.tsx"
+    "/@{$handle}": {
+      "filePath": "@{$handle}.tsx"
     }
   }
 }

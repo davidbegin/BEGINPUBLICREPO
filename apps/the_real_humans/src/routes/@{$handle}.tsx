@@ -8,14 +8,17 @@ import ProfileCard from '../components/ProfileCard';
 import { myProfileStatsQueryOptions } from '../queries/me';
 import { publicProfileQueryOptions } from '../queries/profiles';
 
-function normalizeProfileHandle(handle: string) {
-  return handle.startsWith('@') ? handle.slice(1) : handle;
+function isValidProfileHandle(handle: string) {
+  return /^[a-z0-9_]{1,15}$/u.test(handle);
 }
 
-export const Route = createFileRoute('/user/$handle')({
+export const Route = createFileRoute('/@{$handle}')({
   loader: ({ context, params }) => {
-    const normalizedHandle = normalizeProfileHandle(params.handle);
-    return context.queryClient.ensureQueryData(publicProfileQueryOptions(normalizedHandle));
+    if (!isValidProfileHandle(params.handle)) {
+      throw new UserNotFoundError(params.handle, 'Profile not found');
+    }
+
+    return context.queryClient.ensureQueryData(publicProfileQueryOptions(params.handle));
   },
   pendingComponent: () => (
     <main className="page-main">
@@ -51,7 +54,7 @@ function PublicProfileRouteError(props: { error: Error }) {
 function PublicProfile() {
   const { handle } = Route.useParams();
   const queryClient = useQueryClient();
-  const profileQueryOptions = publicProfileQueryOptions(normalizeProfileHandle(handle));
+  const profileQueryOptions = publicProfileQueryOptions(handle);
   const { data } = useSuspenseQuery(profileQueryOptions);
   const { data: session } = authClient.useSession();
   const isOwnProfile = session?.user?.id === data.profile.id;
