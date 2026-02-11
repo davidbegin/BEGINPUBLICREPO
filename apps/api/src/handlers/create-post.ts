@@ -2,7 +2,6 @@ import type { Context } from 'hono';
 import { z } from 'zod';
 import { createAuth } from '../auth';
 import { DurablePost } from '../do/posts/durable-post';
-import { DurableUser } from '../do/user/durable-user';
 
 export async function handleCreatePost(c: Context<{ Bindings: Env }>) {
   const auth = createAuth(c.env);
