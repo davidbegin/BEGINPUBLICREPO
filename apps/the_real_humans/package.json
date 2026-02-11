@@ -9,8 +9,8 @@
     "preview": "rsbuild preview",
     "lint": "oxlint src",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,css}\"",
+    "format": "oxlint --fix src",
+    "format:check": "oxlint src",
     "test": "echo \"No tests yet\" && exit 0"
   },
   "dependencies": {
@@ -36,7 +36,6 @@
     "@types/react-dom": "^19.2.3",
     "api": "workspace:*",
     "oxlint": "^1.45.0",
-    "prettier": "^3.8.1",
     "repo-tsconfig": "workspace:*",
     "typescript": "^5.9.3",
     "zephyr-rsbuild-plugin": "^0.1.10"

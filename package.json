@@ -22,8 +22,5 @@
       "better-sqlite3",
       "esbuild"
     ]
-  },
-  "devDependencies": {
-    "prettier": "^3.8.1"
   }
 }

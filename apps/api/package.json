@@ -6,8 +6,8 @@
   "scripts": {
     "build": "wrangler deploy --dry-run",
     "dev": "wrangler dev",
-    "format": "prettier --write \"{src,test,scripts}/**/*.{ts,tsx,js,jsx,json}\"",
-    "format:check": "prettier --check \"{src,test,scripts}/**/*.{ts,tsx,js,jsx,json}\"",
+    "format": "oxlint --fix src test scripts",
+    "format:check": "oxlint src test scripts",
     "lint": "oxlint src",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
@@ -34,7 +34,6 @@
     "better-sqlite3": "^12.6.2",
     "drizzle-kit": "^0.31.9",
     "oxlint": "^1.45.0",
-    "prettier": "^3.8.1",
     "repo-tsconfig": "workspace:*",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
