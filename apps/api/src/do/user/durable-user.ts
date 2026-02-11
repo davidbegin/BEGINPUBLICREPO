@@ -214,7 +214,6 @@ export class DurableUser extends DurableObject {
     const currentUserId = this.getCurrentUserId();
 
     const workflowInstance = await this.env.FOLLOW_USER_WORKFLOW.create({
-      id: `follow-user-${currentUserId}-${followingId}-${crypto.randomUUID()}`,
       params: {
         followerId: currentUserId,
         followeeId: followingId,
@@ -228,7 +227,6 @@ export class DurableUser extends DurableObject {
     const currentUserId = this.getCurrentUserId();
 
     const workflowInstance = await this.env.UNFOLLOW_USER_WORKFLOW.create({
-      id: `unfollow-user-${currentUserId}-${followingId}-${crypto.randomUUID()}`,
       params: {
         followerId: currentUserId,
         followeeId: followingId,

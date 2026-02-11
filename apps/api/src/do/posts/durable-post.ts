@@ -100,7 +100,6 @@ export class DurablePost extends DurableObject<Env> {
     this.ctx.storage.kv.put('post', post);
 
     const instance = await this.env.CREATE_POST_WORKFLOW.create({
-      id: `post-${postId}`,
       params: { postId, userId },
     });
 
