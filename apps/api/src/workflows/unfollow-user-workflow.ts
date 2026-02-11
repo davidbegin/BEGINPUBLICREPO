@@ -49,7 +49,7 @@ export class UnfollowUserWorkflow extends WorkflowEntrypoint<Env, UnfollowUserPa
         },
         undo: async () => {
           const followerStub = this.env.DURABLE_USER.getByName(followerId);
-          await followerStub.addFollowing(followeeId);
+          await followerStub.followUserByID(followeeId);
         },
       });
     } catch (error) {

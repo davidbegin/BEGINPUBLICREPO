@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { UserNotFoundError } from '../client';
+import { authClient } from '../auth-client';
 import PostList from '../components/PostList';
 import ProfileCard from '../components/ProfileCard';
 import { publicProfileQueryOptions } from '../queries/profiles';
@@ -42,6 +43,8 @@ function PublicProfileRouteError(props: { error: Error }) {
 function PublicProfile() {
   const { handle } = Route.useParams();
   const { data } = useSuspenseQuery(publicProfileQueryOptions(handle));
+  const { data: session } = authClient.useSession();
+  const isOwnProfile = session?.user?.id === data.profile.id;
 
   return (
     <main className="page-main">
@@ -52,6 +55,13 @@ function PublicProfile() {
         image={data.profile.image}
         handle={data.profile.handle}
       />
+      {session?.user && !isOwnProfile ? (
+        <div className="post-form__actions">
+          <button type="button" className="post-form__submit">
+            Follow
+          </button>
+        </div>
+      ) : null}
       <PostList posts={data.posts} title="Posts" emptyMessage="No posts yet." />
     </main>
   );

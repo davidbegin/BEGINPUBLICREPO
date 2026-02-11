@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createTestUser } from './helpers';
+import { waitForFollowWorkflow } from './helpers/waitForWorkflow';
 
 describe('DurableUser', () => {
   it('should create a user and validate it exists', async () => {
@@ -16,19 +17,16 @@ describe('DurableUser', () => {
   it('should allow a user to follow another user', async () => {
     const aliceStub = await createTestUser('alice-id', 'Alice');
     const bobStub = await createTestUser('bob-id', 'Bob');
-    await bobStub.addFollowing('alice-id');
-
-    const aliceFollowing = await aliceStub.getFollowing();
-    expect(aliceFollowing).toHaveLength(1);
-    expect(aliceFollowing[0].followingId).toBe('bob-id');
-    const bobFollowers = await bobStub.getFollowers();
-    expect(bobFollowers).toHaveLength(1);
-    expect(bobFollowers[0].followerId).toBe('alice-id');
+    const { workflowInstanceId } = await bobStub.followUserByID('alice-id');
+    expect(workflowInstanceId).toBeDefined();
+    await waitForFollowWorkflow(workflowInstanceId);
 
     const aliceFollowers = await aliceStub.getFollowers();
-    expect(aliceFollowers).toHaveLength(0);
+    expect(aliceFollowers).toHaveLength(1);
+    expect(aliceFollowers[0].followerId).toBe('bob-id');
     const bobFollowing = await bobStub.getFollowing();
-    expect(bobFollowing).toHaveLength(0);
+    expect(bobFollowing).toHaveLength(1);
+    expect(bobFollowing[0].followingId).toBe('alice-id');
   });
 
   it('should be idempotent when following the same user twice', async () => {

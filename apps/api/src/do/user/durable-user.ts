@@ -95,13 +95,21 @@ export class DurableUser extends DurableObject {
   }
 
   /** Returns true if the following was newly inserted, false if already existed. */
-  async addFollowing(followingId: string): Promise<boolean> {
-    const result = await this.db
-      .insert(followingTable)
-      .values({ followingId })
-      .onConflictDoNothing()
-      .returning();
-    return result.length > 0;
+  async followUserByID(followingId: string) {
+    const userToFollow = this.env.DURABLE_USER.getByName(followingId);
+    if (!userToFollow) {
+      throw new Error(`User ${followingId} not found`);
+    }
+
+    const workflowInstance = await this.env.FOLLOW_USER_WORKFLOW.create({
+      id: `follow-user-${this.user!.id}-${followingId}`,
+      params: {
+        followerId: this.user!.id,
+        followeeId: followingId,
+      },
+    });
+
+    return { workflowInstanceId: workflowInstance.id };
   }
 
   async removeFollowing(followingId: string): Promise<void> {
