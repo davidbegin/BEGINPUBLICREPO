@@ -1,4 +1,3 @@
-import * as Sentry from "@sentry/cloudflare";
 export { DurableUser } from './do/user/durable-user';
 export { DurablePost } from './do/posts/durable-post';
 export { CreatePostWorkflow } from './workflows/create-post-workflow';

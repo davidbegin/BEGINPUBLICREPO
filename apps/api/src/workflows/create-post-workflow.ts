@@ -57,16 +57,12 @@ export class CreatePostWorkflow extends WorkflowEntrypoint<Env, CreatePostParams
         async () => {
           // The reason why we are doing this is that if a failure happens while inserting into a user, growl,
           // this should not prevent the post from happening.  that one user will miss the post and thats it
-          try {
-            await Promise.allSettled(
-              followerIds.map((followerId) => {
-                const userStub = this.env.DURABLE_USER.getByName(followerId);
-                return userStub.addToFeed({ postId });
-              }),
-            );
-          } catch (_) {
-            // technically this cannot fail...
-          }
+          await Promise.allSettled(
+            followerIds.map((followerId) => {
+              const userStub = this.env.DURABLE_USER.getByName(followerId);
+              return userStub.addToFeed({ postId });
+            }),
+          );
           return followerIds;
         },
       );

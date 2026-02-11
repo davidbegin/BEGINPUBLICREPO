@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/cloudflare';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { z } from 'zod';
@@ -63,5 +64,19 @@ if (shouldAttachDevRouter()) {
   app.route('/api/dev', createDevRouter());
 }
 
-export default app;
+type SentryEnv = {
+  ENVIRONMENT?: string;
+  SENTRY_DSN?: string;
+};
+
+const instrumentedApp = Sentry.withSentry(
+  (env: Env & SentryEnv) => ({
+    dsn: env.SENTRY_DSN,
+    environment: env.ENVIRONMENT ?? 'production',
+    tracesSampleRate: 1,
+  }),
+  app,
+);
+
+export default instrumentedApp;
 export type AppType = typeof app;
