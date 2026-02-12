@@ -5,14 +5,12 @@ import {
   devSeedResetResponseSchema,
 } from '../src/dev/seed-contract';
 
-const API_ORIGIN = 'http://127.0.0.1:8787';
+const API_ORIGIN = 'http://localhost:8787';
 const ACCOUNTS_PAGE_SIZE = 250;
 
 type ParsedAddCommand = {
   type: 'add';
-  userId: string;
   userCount: number;
-  connectionCount: number;
 };
 
 type ParsedFriendCommand = {
@@ -45,25 +43,20 @@ function printHelp(): void {
   console.log('');
   console.log('Commands:');
   console.log('  pnpm seed:local');
-  console.log('  pnpm seed:local add <id> --users <number> --connections <number>');
+  console.log('  pnpm seed:local add <number>');
   console.log('  pnpm seed:local friend <id> <count>');
   console.log('  pnpm seed:local reset');
   console.log('  pnpm seed:local list');
   console.log('');
-  console.log('Aliases:');
-  console.log('  --users, -u');
-  console.log('  --connections, -c');
-  console.log('');
   console.log('add behavior:');
   console.log('  - creates <number> fake users');
-  console.log('  - adds random graph edges equal to 3x users created');
-  console.log('  - adds requested follower connections to the target <id>');
+  console.log('  - automatically adds random graph edges equal to 3x users created');
   console.log('');
   console.log('friend behavior:');
   console.log('  - adds <count> mutual friends for <id> (both directions)');
   console.log('');
   console.log('reset behavior:');
-  console.log('  - hard-coded D1 DELETE operations against local DB tables');
+  console.log('  - clears seeded local data while preserving real auth accounts');
 }
 
 function parseInteger(value: string, label: string): number {
@@ -73,53 +66,6 @@ function parseInteger(value: string, label: string): number {
   }
 
   return parsed;
-}
-
-function parseAddOptions(tokens: string[]): { userCount: number; connectionCount: number } {
-  let userCount: number | null = null;
-  let connectionCount: number | null = null;
-
-  for (let index = 0; index < tokens.length; index += 1) {
-    const token = tokens[index];
-    if (token !== '--users' && token !== '-u' && token !== '--connections' && token !== '-c') {
-      continue;
-    }
-
-    const nextValue = tokens[index + 1];
-    if (!nextValue || nextValue.startsWith('-')) {
-      throw new Error(`Missing value for ${token}`);
-    }
-
-    if (token === '--users' || token === '-u') {
-      userCount = parseInteger(nextValue, 'users');
-      index += 1;
-      continue;
-    }
-
-    connectionCount = parseInteger(nextValue, 'connections');
-    index += 1;
-  }
-
-  if (userCount === null) {
-    throw new Error('Missing --users/-u option for add command');
-  }
-
-  if (connectionCount === null) {
-    throw new Error('Missing --connections/-c option for add command');
-  }
-
-  if (userCount <= 0) {
-    throw new Error('users must be greater than 0');
-  }
-
-  if (connectionCount < 0) {
-    throw new Error('connections must be 0 or greater');
-  }
-
-  return {
-    userCount,
-    connectionCount,
-  };
 }
 
 function parseCommand(argv: string[]): ParsedCommand {
@@ -141,17 +87,19 @@ function parseCommand(argv: string[]): ParsedCommand {
   }
 
   if (command === 'add') {
-    const userId = argv[1];
-    if (!userId) {
-      throw new Error('Missing <id> positional argument for add command');
+    const userCountRaw = argv[1];
+    if (!userCountRaw) {
+      throw new Error('Missing <number> positional argument for add command');
     }
 
-    const options = parseAddOptions(argv.slice(2));
+    const userCount = parseInteger(userCountRaw, 'number');
+    if (userCount <= 0) {
+      throw new Error('number must be greater than 0');
+    }
+
     return {
       type: 'add',
-      userId,
-      userCount: options.userCount,
-      connectionCount: options.connectionCount,
+      userCount,
     };
   }
 
@@ -214,7 +162,9 @@ async function ensureServerRunning(): Promise<void> {
 }
 
 async function requestJson(path: string, init: RequestInit): Promise<unknown> {
-  const response = await fetch(`${API_ORIGIN}${path}`, init);
+    const url = `${API_ORIGIN}${path}`
+    console.log("requesting json: ", url)
+  const response = await fetch(url, init);
   if (!response.ok) {
     const details = await response.text();
     throw new Error(`Request failed (${response.status}): ${details}`);
@@ -230,9 +180,7 @@ async function runAdd(command: ParsedAddCommand): Promise<void> {
       'content-type': 'application/json',
     },
     body: JSON.stringify({
-      userId: command.userId,
       userCount: command.userCount,
-      connectionCount: command.connectionCount,
     }),
   });
 
@@ -242,18 +190,12 @@ async function runAdd(command: ParsedAddCommand): Promise<void> {
   }
 
   const data = parsed.data;
-  console.log(`Added fake network for ${data.target.userId}.`);
+  console.log(`Added ${String(data.summary.usersCreated)} fake users to local graph.`);
   console.log(
     `Created users: ${String(data.summary.usersCreated)} | initialized in DO: ${String(data.summary.usersInitializedInDo)}`,
   );
   console.log(
     `Random connections requested: ${String(data.summary.randomConnectionsRequested)} | created: ${String(data.summary.randomConnectionsCreated)} | healed: ${String(data.summary.randomConnectionsHealed)} | skipped: ${String(data.summary.randomConnectionsSkipped)}`,
-  );
-  console.log(
-    `Target connections requested: ${String(data.summary.targetConnectionsRequested)} | created: ${String(data.summary.targetConnectionsCreated)} | healed: ${String(data.summary.targetConnectionsHealed)} | skipped: ${String(data.summary.targetConnectionsSkipped)}`,
-  );
-  console.log(
-    `Target now has followers=${String(data.summary.targetFollowerCount)} and following=${String(data.summary.targetFollowingCount)}.`,
   );
 }
 
@@ -427,8 +369,7 @@ async function run(): Promise<void> {
   }
 
   if (command.type === 'reset') {
-    await runReset();
-    return;
+    return runReset();
   }
 
   await runList();

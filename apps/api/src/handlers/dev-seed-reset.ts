@@ -4,36 +4,7 @@ import {
   type DevSeedResetResponse,
 } from '../dev/seed-contract';
 
-const RESET_TABLES = [
-  {
-    table: 'group_member_index',
-    sql: 'DELETE FROM group_member_index',
-  },
-  {
-    table: 'group',
-    sql: 'DELETE FROM "group"',
-  },
-  {
-    table: 'x_handle_map',
-    sql: 'DELETE FROM x_handle_map',
-  },
-  {
-    table: 'session',
-    sql: 'DELETE FROM session',
-  },
-  {
-    table: 'account',
-    sql: 'DELETE FROM account',
-  },
-  {
-    table: 'verification',
-    sql: 'DELETE FROM verification',
-  },
-  {
-    table: 'user',
-    sql: 'DELETE FROM user',
-  },
-];
+const DELETE_USER_BATCH_SIZE = 50;
 
 function readStringField(row: unknown, key: string): string | undefined {
   if (typeof row !== 'object' || row === null) {
@@ -42,6 +13,28 @@ function readStringField(row: unknown, key: string): string | undefined {
 
   const value = Reflect.get(row, key);
   return typeof value === 'string' ? value : undefined;
+}
+
+async function deleteRowsByUserIds(
+  db: D1Database,
+  table: 'x_handle_map' | 'user',
+  userIdColumn: 'user_id' | 'id',
+  userIds: string[],
+): Promise<number> {
+  if (userIds.length === 0) {
+    return 0;
+  }
+
+  let deletedRows = 0;
+  for (let index = 0; index < userIds.length; index += DELETE_USER_BATCH_SIZE) {
+    const batch = userIds.slice(index, index + DELETE_USER_BATCH_SIZE);
+    const placeholders = batch.map(() => '?').join(', ');
+    const statement = `DELETE FROM ${table} WHERE ${userIdColumn} IN (${placeholders})`;
+    const result = await db.prepare(statement).bind(...batch).run();
+    deletedRows += Number(result.meta.changes ?? 0);
+  }
+
+  return deletedRows;
 }
 
 export async function handleDevSeedReset(c: Context<{ Bindings: Env }>) {
@@ -57,21 +50,34 @@ export async function handleDevSeedReset(c: Context<{ Bindings: Env }>) {
     existingTables.add(name);
   }
 
-  const userIds: string[] = [];
+  const realUserIds = new Set<string>();
+  if (existingTables.has('account')) {
+    const realUserIdResult = await c.env.DB.prepare('SELECT DISTINCT user_id FROM account').all();
+    for (const row of realUserIdResult.results) {
+      const userId = readStringField(row, 'user_id');
+      if (!userId) {
+        continue;
+      }
+
+      realUserIds.add(userId);
+    }
+  }
+
+  const seedUserIds: string[] = [];
   if (existingTables.has('user')) {
     const userIdResult = await c.env.DB.prepare('SELECT id FROM user').all();
     for (const row of userIdResult.results) {
       const id = readStringField(row, 'id');
-      if (!id) {
+      if (!id || realUserIds.has(id)) {
         continue;
       }
 
-      userIds.push(id);
+      seedUserIds.push(id);
     }
   }
 
   const postIds = new Set<string>();
-  for (const userId of userIds) {
+  for (const userId of seedUserIds) {
     const userStub = c.env.DURABLE_USER.getByName(userId);
     const result = await userStub.resetForDev();
     for (const postId of result.postIds) {
@@ -85,15 +91,35 @@ export async function handleDevSeedReset(c: Context<{ Bindings: Env }>) {
   }
 
   const tablesCleared: Array<{ table: string; deletedRows: number }> = [];
-  for (const table of RESET_TABLES) {
-    if (!existingTables.has(table.table)) {
-      continue;
-    }
-
-    const result = await c.env.DB.prepare(table.sql).run();
+  if (existingTables.has('group_member_index')) {
+    const result = await c.env.DB.prepare('DELETE FROM group_member_index').run();
     tablesCleared.push({
-      table: table.table,
+      table: 'group_member_index',
       deletedRows: Number(result.meta.changes ?? 0),
+    });
+  }
+
+  if (existingTables.has('group')) {
+    const result = await c.env.DB.prepare('DELETE FROM "group"').run();
+    tablesCleared.push({
+      table: 'group',
+      deletedRows: Number(result.meta.changes ?? 0),
+    });
+  }
+
+  if (existingTables.has('x_handle_map')) {
+    const result = await c.env.DB.prepare('DELETE FROM x_handle_map').run();
+    tablesCleared.push({
+      table: 'x_handle_map',
+      deletedRows: Number(result.meta.changes ?? 0),
+    });
+  }
+
+  if (existingTables.has('user')) {
+    const deletedRows = await deleteRowsByUserIds(c.env.DB, 'user', 'id', seedUserIds);
+    tablesCleared.push({
+      table: 'user',
+      deletedRows,
     });
   }
 

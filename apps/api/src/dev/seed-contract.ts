@@ -177,9 +177,7 @@ export const devSeedAttachUserResponseSchema = z.object({
 export type DevSeedAttachUserResponse = z.infer<typeof devSeedAttachUserResponseSchema>;
 
 export const devSeedAddRequestSchema = z.object({
-  userId: z.string().trim().min(1),
   userCount: z.number().int().min(1).max(MAX_SEED_USERS),
-  connectionCount: z.number().int().min(0).max(MAX_ATTACH_FOLLOWERS),
   randomSeed: z.number().int().min(0).max(MAX_RANDOM_SEED).optional(),
 });
 
@@ -188,17 +186,9 @@ export type DevSeedAddRequest = z.infer<typeof devSeedAddRequestSchema>;
 export const devSeedAddResponseSchema = z.object({
   ok: z.literal(true),
   config: z.object({
-    userId: z.string().min(1),
     userCount: z.number().int().min(1),
-    connectionCount: z.number().int().min(0),
     randomSeed: z.number().int().min(0),
     randomGraphConnectionCount: z.number().int().min(0),
-  }),
-  target: z.object({
-    userId: z.string().min(1),
-    handle: z.string().nullable(),
-    name: z.string().nullable(),
-    email: z.string().email(),
   }),
   summary: z.object({
     usersCreated: z.number().int().min(0),
@@ -207,12 +197,6 @@ export const devSeedAddResponseSchema = z.object({
     randomConnectionsCreated: z.number().int().min(0),
     randomConnectionsHealed: z.number().int().min(0),
     randomConnectionsSkipped: z.number().int().min(0),
-    targetConnectionsRequested: z.number().int().min(0),
-    targetConnectionsCreated: z.number().int().min(0),
-    targetConnectionsHealed: z.number().int().min(0),
-    targetConnectionsSkipped: z.number().int().min(0),
-    targetFollowerCount: z.number().int().min(0),
-    targetFollowingCount: z.number().int().min(0),
   }),
 });
 

@@ -17,15 +17,14 @@ pnpm seed:local
 - Endpoints are accepted only on loopback hosts (`localhost`, `127.0.0.1`, `::1`).
 - `pnpm seed:local` prints command help and checks whether API is reachable on `localhost:8787`.
 
-Create fake users + random graph and attach a target local user:
+Create fake users + random graph:
 
 ```txt
-pnpm seed:local add <id> --users <number> --connections <number>
+pnpm seed:local add <number>
 ```
 
-- `--users`/`-u`: how many fake users to add
-- `--connections`/`-c`: how many follower connections to add to `<id>`
-- Also adds random graph edges equal to `3 x users`
+- `<number>`: how many fake users to add
+- Automatically adds random graph edges equal to `3 x users` (30% fill)
 
 Add mutual friends to an existing local user:
 
@@ -41,7 +40,7 @@ List all local users and connection counts:
 pnpm seed:local list
 ```
 
-Reset local D1 tables using hard-coded SQL delete operations:
+Reset local data while preserving real auth accounts:
 
 ```txt
 pnpm seed:local reset

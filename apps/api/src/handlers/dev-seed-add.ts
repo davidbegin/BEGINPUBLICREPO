@@ -7,11 +7,9 @@ import {
 import {
   createAdditionalSeedUsers,
   createSeededRng,
-  pickUnique,
 } from '../dev/seed-fixtures';
 import {
   ensureFollowEdge,
-  getUserWithHandleById,
   initializeSeedUsersInDo,
   listAllSeedUserIds,
   upsertSeedUsers,
@@ -100,31 +98,8 @@ export async function handleDevSeedAdd(c: Context<{ Bindings: Env }>) {
     randomSeed: parsedBody.data.randomSeed ?? DEFAULT_RANDOM_SEED,
   };
 
-  const targetUser = await getUserWithHandleById(c.env, config.userId);
-  if (!targetUser) {
-    return c.json(
-      {
-        error:
-          'Target user was not found. Sign in once locally first, then rerun this command with your user id.',
-      },
-      404,
-    );
-  }
-
-  const targetStub = c.env.DURABLE_USER.getByName(targetUser.userId);
-  await targetStub.createUser({
-    id: targetUser.userId,
-    name: targetUser.name,
-    email: targetUser.email,
-    emailVerified: true,
-    image: targetUser.image,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  });
-
   const existingSeedUserIds = await listAllSeedUserIds(c.env);
   const occupiedIds = new Set(existingSeedUserIds);
-  occupiedIds.add(targetUser.userId);
 
   const addedSeedUsers = createAdditionalSeedUsers(occupiedIds, config.userCount);
   const usersCreated = await upsertSeedUsers(c.env, addedSeedUsers);
@@ -137,41 +112,12 @@ export async function handleDevSeedAdd(c: Context<{ Bindings: Env }>) {
   const randomEdges = buildRandomFollowEdges(allSeedUserIds, randomGraphConnectionCount, rng);
   const randomSummary = await applyEdges(c.env, randomEdges);
 
-  let candidateFollowerIds = allSeedUserIds.filter((seedUserId) => seedUserId !== targetUser.userId);
-  const missingFollowers = Math.max(config.connectionCount - candidateFollowerIds.length, 0);
-  if (missingFollowers > 0) {
-    const expandedOccupiedIds = new Set(candidateFollowerIds);
-    expandedOccupiedIds.add(targetUser.userId);
-
-    const extraSeedUsers = createAdditionalSeedUsers(expandedOccupiedIds, missingFollowers);
-    await upsertSeedUsers(c.env, extraSeedUsers);
-    await initializeSeedUsersInDo(c.env, extraSeedUsers);
-
-    candidateFollowerIds = [...candidateFollowerIds, ...extraSeedUsers.map((user) => user.id)];
-  }
-
-  const selectedConnectionFollowerIds = pickUnique(candidateFollowerIds, config.connectionCount, rng);
-  const targetEdges: Edge[] = selectedConnectionFollowerIds.map((followerId) => ({
-    followerId,
-    followeeId: targetUser.userId,
-  }));
-  const targetSummary = await applyEdges(c.env, targetEdges);
-
-  const targetStats = await targetStub.getFollowerStats();
   const payload = {
     ok: true,
     config: {
-      userId: targetUser.userId,
       userCount: config.userCount,
-      connectionCount: config.connectionCount,
       randomSeed: config.randomSeed,
       randomGraphConnectionCount,
-    },
-    target: {
-      userId: targetUser.userId,
-      handle: targetUser.handle,
-      name: targetUser.name,
-      email: targetUser.email,
     },
     summary: {
       usersCreated,
@@ -180,12 +126,6 @@ export async function handleDevSeedAdd(c: Context<{ Bindings: Env }>) {
       randomConnectionsCreated: randomSummary.created,
       randomConnectionsHealed: randomSummary.healed,
       randomConnectionsSkipped: randomSummary.skipped,
-      targetConnectionsRequested: targetEdges.length,
-      targetConnectionsCreated: targetSummary.created,
-      targetConnectionsHealed: targetSummary.healed,
-      targetConnectionsSkipped: targetSummary.skipped,
-      targetFollowerCount: targetStats.followerCount,
-      targetFollowingCount: targetStats.followingCount,
     },
   } satisfies DevSeedAddResponse;
 
