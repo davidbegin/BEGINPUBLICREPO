@@ -34,18 +34,20 @@ describe('groups API', () => {
     await expect(response.json()).resolves.toEqual({ error: 'Group not found' });
   });
 
-  it('should reject unauthenticated open group creation', async () => {
+  it('should disable open group creation', async () => {
     const response = await SELF.fetch('https://fake-host/api/groups/open', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ name: 'Open Group', description: 'A basic open group' }),
     });
 
-    expect(response.status).toBe(401);
-    await expect(response.json()).resolves.toEqual({ error: 'Unauthorized' });
+    expect(response.status).toBe(403);
+    await expect(response.json()).resolves.toEqual({
+      error: 'User-created groups are temporarily disabled',
+    });
   });
 
-  it('should reject unauthenticated exclusive group creation', async () => {
+  it('should disable exclusive group creation', async () => {
     const response = await SELF.fetch('https://fake-host/api/groups/exclusive', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -55,8 +57,10 @@ describe('groups API', () => {
       }),
     });
 
-    expect(response.status).toBe(401);
-    await expect(response.json()).resolves.toEqual({ error: 'Unauthorized' });
+    expect(response.status).toBe(403);
+    await expect(response.json()).resolves.toEqual({
+      error: 'User-created groups are temporarily disabled',
+    });
   });
 
   it('should reject unauthenticated invitation listing', async () => {

@@ -111,7 +111,7 @@ export const xHandleMap = sqliteTable(
 );
 
 export const group = sqliteTable(
-  "group",
+  "user_groups",
   {
     id: text("id").primaryKey(),
     type: text("type", {
@@ -140,7 +140,7 @@ export const group = sqliteTable(
 );
 
 export const groupMemberIndex = sqliteTable(
-  "group_member_index",
+  "user_groups_member_index",
   {
     groupId: text("group_id")
       .notNull()

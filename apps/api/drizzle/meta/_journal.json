@@ -36,6 +36,13 @@
       "when": 1770941000000,
       "tag": "0004_create_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1770922876271,
+      "tag": "0005_equal_sumo",
+      "breakpoints": true
     }
   ]
 }

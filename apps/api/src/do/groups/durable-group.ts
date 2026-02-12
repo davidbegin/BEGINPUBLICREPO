@@ -378,6 +378,11 @@ export class DurableGroup extends DurableObject<Env> {
     return rows[0]?.cursorValue ?? null;
   }
 
+  async clearAllGroupStorage(): Promise<void> {
+    await this.ctx.storage.deleteAll();
+    await this.migrate();
+  }
+
   private async migrate() {
     await migrate(this.db, migrations);
   }

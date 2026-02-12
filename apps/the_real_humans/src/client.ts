@@ -11,7 +11,6 @@ import type {
 } from '@real-humans/domain/friends';
 import type {
   AcceptGroupInvitationResponse,
-  CreateGroupResponse,
   GroupDetailResponse,
   GroupMembersResponse,
   JoinGroupResponse,
@@ -307,39 +306,23 @@ export async function reorderTopFriends(userIds: string[]): Promise<UpdateTopFri
 export async function createOpenGroup(input: {
   name: string;
   description?: string;
-}): Promise<CreateGroupResponse> {
+}): Promise<never> {
   const res = await client.api.groups.open.$post({
     json: input,
   });
 
-  if (res.status === 401) {
-    throw new ApiError(401, 'Sign in to create groups');
-  }
-
-  if (!res.ok) {
-    return parseApiError(res, 'Failed to create group');
-  }
-
-  return res.json();
+  return parseApiError(res, 'User-created groups are temporarily disabled');
 }
 
 export async function createExclusiveGroup(input: {
   name: string;
   description?: string;
-}): Promise<CreateGroupResponse> {
+}): Promise<never> {
   const res = await client.api.groups.exclusive.$post({
     json: input,
   });
 
-  if (res.status === 401) {
-    throw new ApiError(401, 'Sign in to create groups');
-  }
-
-  if (!res.ok) {
-    return parseApiError(res, 'Failed to create group');
-  }
-
-  return res.json();
+  return parseApiError(res, 'User-created groups are temporarily disabled');
 }
 
 export async function getGroups({

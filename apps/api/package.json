@@ -36,7 +36,7 @@
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^24.6.1",
     "better-sqlite3": "^12.6.2",
-    "drizzle-kit": "^0.31.9",
+    "drizzle-kit": "*",
     "oxlint": "^1.45.0",
     "repo-tsconfig": "workspace:*",
     "tsx": "^4.20.6",
