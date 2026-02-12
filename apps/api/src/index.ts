@@ -34,15 +34,6 @@ import { createDevRouter, shouldAttachDevRouter } from './routes/dev-router';
 import { parseOrigins } from './utils/parse-origins';
 
 const app = new Hono<{ Bindings: Env; }>()
-  // Keep healthcheck at the top so we can always hit it without auth
-  .get('/healthcheck', (c) => {
-    const payload = {
-      ok: true,
-      version: 2,
-    };
-
-    return c.json(payload);
-  })
   .use('*', async (c, next) => {
     const origins = parseOrigins(c.env.ALLOWED_ORIGINS);
     const handler = cors({
@@ -55,6 +46,14 @@ const app = new Hono<{ Bindings: Env; }>()
     return handler(c, next);
   })
   .use('*', tooLargeRequestBodyGuard(1024))
+  .get('/healthcheck', (c) => {
+    const payload = {
+      ok: true,
+      version: 2,
+    };
+
+    return c.json(payload);
+  })
   .all('/api/auth/*', async (c) => {
     const auth = createAuth(c.env);
     const authResponse = await auth.handler(c.req.raw);
