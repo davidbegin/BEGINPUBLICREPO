@@ -10,18 +10,18 @@
   },
   "durable_objects": {
     "bindings": [
-      // {
-      //   "name": "DURABLE_USER",
-      //   "class_name": "DurableUser"
-      // },
-      // {
-      //   "name": "DURABLE_POST",
-      //   "class_name": "DurablePost"
-      // },
-      // {
-      //   "name": "DURABLE_GROUP",
-      //   "class_name": "DurableGroup"
-      // }
+      {
+        "name": "DURABLE_USER",
+        "class_name": "DurableUser"
+      },
+      {
+        "name": "DURABLE_POST",
+        "class_name": "DurablePost"
+      },
+      {
+        "name": "DURABLE_GROUP",
+        "class_name": "DurableGroup"
+      }
     ]
   },
   "migrations": [

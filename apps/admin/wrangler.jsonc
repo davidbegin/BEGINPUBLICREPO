@@ -1,12 +1,17 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "trh-admin",
+  "name": "real-humans-admin",
   "compatibility_date": "2026-02-10",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
   "routes": [{ "pattern": "admin.realhumans.app", "custom_domain": true }],
   "observability": {
     "enabled": true,
+	"head_sampling_rate": 0.01,
+	"traces": {
+		"enabled": true,
+		"head_sampling_rate": 0.01,
+	},
   },
   "vars": {
     "API_URL": "https://api.realhumans.app",

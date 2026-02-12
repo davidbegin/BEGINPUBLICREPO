@@ -12,3 +12,6 @@ for CONFIG in "${CONFIGS[@]}"; do
 	echo "Generating migrations for $CONFIG"
 	pnpm --filter api exec drizzle-kit generate --config "$CONFIG"
 done
+
+echo "Generating Durable Object migrations.ts files"
+node ./scripts/generate-do-migrations.mjs

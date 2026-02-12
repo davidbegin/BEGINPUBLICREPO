@@ -571,5 +571,19 @@ describe('API integration', () => {
 <Rule>Never write raw SQL strings in test files for schema/migrations (no inline `CREATE TABLE`, `ALTER TABLE`, etc.). Use migration files/utilities only.</Rule>
 
 # Migrations
-- Use `pnpm run migrate:gen` to generate drizzle migrations for each DO and the base api. 
+- Use `pnpm run migrate:gen` to generate drizzle migrations for each DO and the base api.
 - IT IS IMPORTANT TO NEVER EVER EVER EVER TRY TO MAKE MIGRATIONS YOURSELF.
+- `pnpm run migrate:gen` now does two things automatically:
+  1. runs `drizzle-kit generate` for each configured schema
+  2. regenerates each DO `drizzle/migrations.ts` from `drizzle/migrations/meta/_journal.json`
+- Durable Object drizzle configs should use sqlite + durable sqlite driver:
+  - `dialect: "sqlite"`
+  - `driver: "durable-sqlite"`
+  - `schema: "./src/do/<name>/drizzle/schema.ts"`
+  - `out: "./src/do/<name>/drizzle/migrations"`
+- DO SQL migrations are imported as text modules; wrangler must include a text rule for SQL files.
+  - In `apps/api/wrangler.jsonc`, keep a `rules` entry with `type: "Text"` and SQL globs that cover DO migration files.
+- Durable Object constructors must run DB migrations inside `ctx.blockConcurrencyWhile(...)` before serving requests:
+  - initialize drizzle with DO storage
+  - call `await migrate(db, migrations)` inside the block
+- Cloudflare `migrations` in wrangler are for Durable Object class lifecycle (new class/rename/delete), NOT drizzle SQL schema migrations. Keep these concerns separate.
