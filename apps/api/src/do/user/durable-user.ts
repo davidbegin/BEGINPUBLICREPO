@@ -8,10 +8,6 @@ import {
 import { migrate } from "drizzle-orm/durable-sqlite/migrator";
 import type { GroupType } from "@real-humans/domain/groups";
 import type { ProfileTheme } from "@real-humans/domain/theme";
-import {
-  isDevEnvironment,
-  isRuntimeDevEnabled,
-} from "../../utils/dev-environment";
 import migrations from "./drizzle/migrations";
 import {
   feedTable,
