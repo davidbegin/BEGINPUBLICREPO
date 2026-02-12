@@ -564,6 +564,8 @@ describe('API integration', () => {
 - Each test file gets an isolated miniflare environment by default, so DOs do not leak state between files.
 - Apply checked-in migrations in test setup (`beforeAll`) so schema matches production.
 - Do not create tables inline in tests. Test schema must come from repo migrations.
+- For test schema setup, use the migration runner/pipeline (same migration path used by the app), not ad-hoc SQL execution in test code.
+- Prefer shared migration helpers/scripts for tests; do not duplicate migration application logic per test file.
 - Auth-dependent routes require seeding a session in D1 or bypassing auth in tests.
 
 <Rule>The test script for all apps must be `vitest run`. Do not use `tsx --test` or `node --test`.</Rule>
