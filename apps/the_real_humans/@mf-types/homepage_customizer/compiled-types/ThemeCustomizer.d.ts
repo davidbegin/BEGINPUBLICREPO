@@ -1,11 +1,10 @@
-import type { ProfileTheme } from '@real-humans/domain/theme';
-
+import { type ProfileTheme } from './presets';
+import './ThemeCustomizer.css';
 interface ThemeCustomizerProps {
-  currentTheme: ProfileTheme | null;
-  onPreview: (theme: ProfileTheme) => void;
-  onApply: (theme: ProfileTheme) => void;
-  onReset: () => void;
+    currentTheme: ProfileTheme | null;
+    onPreview: (theme: ProfileTheme) => void;
+    onApply: (theme: ProfileTheme) => void;
+    onReset: () => void;
 }
-
-declare const ThemeCustomizer: (props: ThemeCustomizerProps) => import("react/jsx-runtime").JSX.Element;
-export default ThemeCustomizer;
+export default function ThemeCustomizer({ currentTheme, onPreview, onApply, onReset, }: ThemeCustomizerProps): import("react/jsx-runtime").JSX.Element;
+export {};
