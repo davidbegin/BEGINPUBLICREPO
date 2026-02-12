@@ -2,7 +2,6 @@ import type { QueryClient } from '@tanstack/react-query';
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/router-devtools';
 import { useCallback } from 'react';
-import confetti from 'canvas-confetti';
 import Header from '../components/Header';
 import { useKonamiCode } from '../hooks/use-konami-code';
 
@@ -11,29 +10,14 @@ const showRouterDevtools =
 
 function RootComponent() {
   const fireConfetti = useCallback(() => {
-    const duration = 3000;
-    const end = Date.now() + duration;
-
-    const frame = () => {
+    import('canvas-confetti').then(({ default: confetti }) => {
       confetti({
-        particleCount: 4,
-        angle: 60,
-        spread: 55,
-        origin: { x: 0, y: 0.6 },
+        particleCount: 100,
+        spread: 70,
+        origin: { x: 0.5, y: 0.6 },
+        useWorker: true,
       });
-      confetti({
-        particleCount: 4,
-        angle: 120,
-        spread: 55,
-        origin: { x: 1, y: 0.6 },
-      });
-
-      if (Date.now() < end) {
-        requestAnimationFrame(frame);
-      }
-    };
-
-    frame();
+    });
   }, []);
 
   useKonamiCode(fireConfetti);
