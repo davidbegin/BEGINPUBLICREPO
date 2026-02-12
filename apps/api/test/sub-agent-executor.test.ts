@@ -1,13 +1,15 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { Hono } from 'hono';
 import { subAgentExecutor } from '../src/middleware/sub-agent-executor';
-import { cfAccessGuard } from '../src/middleware/cf-access';
+import { cfAccessGuard, type CfAccessEnv, type CfAccessVariables } from '../src/middleware/cf-access';
+import type { SubAgentVariables } from '../src/middleware/sub-agent-executor';
 
 describe('SubAgent Executor Middleware', () => {
-  let testApp: Hono<{ Bindings: Env }>;
+  type TestEnv = { Bindings: Env & CfAccessEnv; Variables: CfAccessVariables & SubAgentVariables };
+  let testApp: Hono<TestEnv>;
 
   beforeAll(() => {
-    testApp = new Hono<{ Bindings: Env }>()
+    testApp = new Hono<TestEnv>()
       .use('*', cfAccessGuard())
       .use('*', subAgentExecutor())
       .get('/test/success', (c) => {
@@ -26,6 +28,7 @@ describe('SubAgent Executor Middleware', () => {
     const res = await testApp.fetch(req, {
       CF_ACCESS_AUD: undefined, // Dev mode bypass
       CF_ACCESS_TEAM_DOMAIN: undefined,
+      ENVIRONMENT: 'development',
     } as Env);
 
     expect(res.status).toBe(200);

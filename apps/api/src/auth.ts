@@ -13,6 +13,7 @@ export interface AuthEnv {
   ALLOWED_ORIGINS?: string;
   TWITTER_CLIENT_ID: string;
   TWITTER_CLIENT_SECRET: string;
+  ENVIRONMENT?: string;
 }
 
 function isSecureContext(apiUrl: string): boolean {
@@ -52,11 +53,22 @@ export function createAuth(env: AuthEnv) {
   if (!env.API_URL) {
     throw new Error('API_URL environment variable is required');
   }
+
+  // Enforce required secrets in production
+  if (env.ENVIRONMENT === 'production') {
+    if (!env.BETTER_AUTH_SECRET) {
+      throw new Error('BETTER_AUTH_SECRET is required in production');
+    }
+    if (!env.TWITTER_CLIENT_SECRET) {
+      throw new Error('TWITTER_CLIENT_SECRET is required in production');
+    }
+  }
+
   const db = drizzle(env.DB);
   const apiUrl = env.API_URL;
   const secret = env.BETTER_AUTH_SECRET ?? 'dev-only-auth-secret-change-in-production';
   const secure = isSecureContext(apiUrl);
-  const trustedOrigins = parseOrigins(env.ALLOWED_ORIGINS);
+  const trustedOrigins = parseOrigins(env.ALLOWED_ORIGINS, env.ENVIRONMENT);
   const twitterHandlesByAccountId = new Map<string, string>();
 
   async function syncTwitterHandleMapping(account: {

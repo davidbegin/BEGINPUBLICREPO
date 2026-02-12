@@ -6,9 +6,14 @@ const ALWAYS_ALLOWED_ORIGINS = [
 
 /**
  * Parses a comma-separated origins string into an array of normalized origins.
- * Falls back to http://localhost:3000 when the input is empty/undefined.
+ * Falls back to http://localhost:3000 when the input is empty/undefined in development.
+ * Throws an error in production if ALLOWED_ORIGINS is not set.
  */
-export function parseOrigins(raw: string | undefined): string[] {
+export function parseOrigins(raw: string | undefined, environment?: string): string[] {
+  if (!raw && environment === 'production') {
+    throw new Error('ALLOWED_ORIGINS must be set in production');
+  }
+
   const configuredOrigins = raw
     ? raw
       .split(',')

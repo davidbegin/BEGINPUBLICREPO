@@ -15,12 +15,24 @@ function readStringField(row: unknown, key: string): string | undefined {
   return typeof value === 'string' ? value : undefined;
 }
 
+// Security: Allowlist of valid tables and columns for dynamic SQL
+const ALLOWED_TABLES = ['x_handle_map', 'user'] as const;
+const ALLOWED_COLUMNS = ['user_id', 'id'] as const;
+
 async function deleteRowsByUserIds(
   db: D1Database,
   table: 'x_handle_map' | 'user',
   userIdColumn: 'user_id' | 'id',
   userIds: string[],
 ): Promise<number> {
+  // Security: Validate table and column against allowlist
+  if (!ALLOWED_TABLES.includes(table)) {
+    throw new Error(`Invalid table: ${table}`);
+  }
+  if (!ALLOWED_COLUMNS.includes(userIdColumn)) {
+    throw new Error(`Invalid column: ${userIdColumn}`);
+  }
+
   if (userIds.length === 0) {
     return 0;
   }

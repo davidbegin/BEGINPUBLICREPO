@@ -5,8 +5,7 @@
   "compatibility_date": "2026-02-10",
   "compatibility_flags": ["nodejs_compat", "nodejs_als"],
   "vars": {
-    "ENVIRONMENT": "production",
-    "LOCAL_USER": "i8r2UbgbD1E5WPqln1zXJf13s5FBnlsZ"
+    "ENVIRONMENT": "production"
   },
   "durable_objects": {
     "bindings": [

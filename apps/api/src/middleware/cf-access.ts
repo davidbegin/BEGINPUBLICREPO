@@ -4,6 +4,7 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 export type CfAccessEnv = {
   CF_ACCESS_TEAM_DOMAIN?: string;
   CF_ACCESS_AUD?: string;
+  ENVIRONMENT?: string;
 };
 
 export type CfAccessIdentity = {
@@ -35,6 +36,9 @@ export function cfAccessGuard() {
 
     // Dev bypass: skip validation when CF_ACCESS_AUD is not configured
     if (!aud) {
+      if (c.env.ENVIRONMENT === 'production') {
+        return c.json({ error: 'CF Access not configured for production' }, 500);
+      }
       console.warn('[cf-access] CF_ACCESS_AUD not set — skipping JWT validation (dev mode)');
       c.set('cfAccessIdentity', { email: 'dev@localhost', sub: 'dev' });
       return next();
