@@ -317,6 +317,15 @@ export class DurableUser extends DurableObject {
     return result.length > 0;
   }
 
+  async hasFollower(userId: string): Promise<boolean> {
+    const result = await this.db
+      .select()
+      .from(followerTable)
+      .where(eq(followerTable.followerId, userId))
+      .limit(1);
+    return result.length > 0;
+  }
+
   async getFollowing(): Promise<SelectFollowing[]> {
     return this.db.select().from(followingTable);
   }
@@ -420,26 +429,14 @@ export class DurableUser extends DurableObject {
       };
     }
 
-    const [currentFollowing, targetFollowing] = await Promise.all([
-      this.getFollowing(),
-      this.env.DURABLE_USER.getByName(userId).getFollowing(),
-    ]);
-
-    const currentFollowsTarget = currentFollowing.some(
-      (entry) => entry.followingId === userId,
-    );
-    const targetFollowsCurrent = targetFollowing.some(
-      (entry) => entry.followingId === currentUserId,
-    );
-
-    if (!currentFollowsTarget || !targetFollowsCurrent) {
+    const topFriends = this.readTopFriends();
+    if (topFriends.length >= TOP_FRIENDS_MAX_COUNT) {
       return {
         ok: false,
-        error: "must_be_mutual_followers",
+        error: "top_friends_list_full",
       };
     }
 
-    const topFriends = this.readTopFriends();
     if (topFriends.some((topFriend) => topFriend.userId === userId)) {
       return {
         ok: false,
@@ -447,10 +444,15 @@ export class DurableUser extends DurableObject {
       };
     }
 
-    if (topFriends.length >= TOP_FRIENDS_MAX_COUNT) {
+    const [currentHas, targetHas] = await Promise.all([
+      this.hasFollower(userId),
+      this.env.DURABLE_USER.getByName(userId).hasFollower(currentUserId),
+    ]);
+
+    if (!currentHas || !targetHas) {
       return {
         ok: false,
-        error: "top_friends_list_full",
+        error: "must_be_mutual_followers",
       };
     }
 
@@ -506,17 +508,15 @@ export class DurableUser extends DurableObject {
       };
     }
 
-    const reordered = this.normalizeTopFriends(
-      userIds.map((userId, index) => ({
-        rank: this.toTopFriendRank(index + 1),
-        userId,
-      })),
-    );
-    this.writeTopFriends(reordered);
+    const newTop = userIds.map((userId, index) => ({
+      rank: this.toTopFriendRank(index + 1),
+      userId,
+    }));
+    this.writeTopFriends(newTop);
 
     return {
       ok: true,
-      topFriends: reordered,
+      topFriends: newTop,
     };
   }
 
@@ -559,8 +559,7 @@ export class DurableUser extends DurableObject {
     if (!storedTopFriends) {
       return [];
     }
-
-    return this.normalizeTopFriends(storedTopFriends);
+    return storedTopFriends;
   }
 
   private writeTopFriends(topFriends: TopFriend[]): void {
