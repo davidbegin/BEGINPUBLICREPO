@@ -27,6 +27,29 @@ type DurableUserNamespaceEnv = {
 
 const POST_COOLDOWN_MS = 5_000;
 const THEME_COOLDOWN_MS = 900_000;
+const TOP_FRIENDS_MAX_COUNT = 4;
+const TOP_FRIENDS_KV_KEY = 'top_friends';
+
+type TopFriendRank = 1 | 2 | 3 | 4;
+
+export type TopFriend = {
+  rank: TopFriendRank;
+  userId: string;
+};
+
+export type AddTopFriendResult =
+  | {
+      ok: true;
+      topFriends: TopFriend[];
+    }
+  | {
+      ok: false;
+      error:
+        | 'cannot_add_self'
+        | 'must_be_mutual_followers'
+        | 'already_top_friend'
+        | 'top_friends_list_full';
+    };
 
 type DurableStoredUser = User & {
   lastPostTime?: number;
@@ -347,6 +370,71 @@ export class DurableUser extends DurableObject {
     this.ctx.storage.kv.put('theme', theme);
   }
 
+  async getTopFriends(): Promise<TopFriend[]> {
+    return this.readTopFriends();
+  }
+
+  async addTopFriend(userId: string): Promise<AddTopFriendResult> {
+    const currentUserId = this.getCurrentUserId();
+    if (userId === currentUserId) {
+      return {
+        ok: false,
+        error: 'cannot_add_self',
+      };
+    }
+
+    const [currentFollowing, targetFollowing] = await Promise.all([
+      this.getFollowing(),
+      this.env.DURABLE_USER.getByName(userId).getFollowing(),
+    ]);
+
+    const currentFollowsTarget = currentFollowing.some((entry) => entry.followingId === userId);
+    const targetFollowsCurrent = targetFollowing.some(
+      (entry) => entry.followingId === currentUserId,
+    );
+
+    if (!currentFollowsTarget || !targetFollowsCurrent) {
+      return {
+        ok: false,
+        error: 'must_be_mutual_followers',
+      };
+    }
+
+    const topFriends = this.readTopFriends();
+    if (topFriends.some((topFriend) => topFriend.userId === userId)) {
+      return {
+        ok: false,
+        error: 'already_top_friend',
+      };
+    }
+
+    if (topFriends.length >= TOP_FRIENDS_MAX_COUNT) {
+      return {
+        ok: false,
+        error: 'top_friends_list_full',
+      };
+    }
+
+    topFriends.push({
+      rank: this.toTopFriendRank(topFriends.length + 1),
+      userId,
+    });
+    this.writeTopFriends(topFriends);
+
+    return {
+      ok: true,
+      topFriends,
+    };
+  }
+
+  async removeTopFriend(userId: string): Promise<TopFriend[]> {
+    const topFriends = this.readTopFriends();
+    const filtered = topFriends.filter((topFriend) => topFriend.userId !== userId);
+    const normalized = this.normalizeTopFriends(filtered);
+    this.writeTopFriends(normalized);
+    return normalized;
+  }
+
   async getStoredUser(): Promise<DurableStoredUser | undefined> {
     if (!this.user) {
       this.user = this.ctx.storage.kv.get('user');
@@ -357,6 +445,50 @@ export class DurableUser extends DurableObject {
 
   private async migrate() {
     await migrate(this.db, migrations);
+  }
+
+  private readTopFriends(): TopFriend[] {
+    const storedTopFriends = this.ctx.storage.kv.get<TopFriend[]>(TOP_FRIENDS_KV_KEY);
+    if (!storedTopFriends) {
+      return [];
+    }
+
+    return this.normalizeTopFriends(storedTopFriends);
+  }
+
+  private writeTopFriends(topFriends: TopFriend[]): void {
+    this.ctx.storage.kv.put(TOP_FRIENDS_KV_KEY, this.normalizeTopFriends(topFriends));
+  }
+
+  private normalizeTopFriends(topFriends: TopFriend[]): TopFriend[] {
+    return topFriends
+      .slice(0, TOP_FRIENDS_MAX_COUNT)
+      .map((topFriend) => topFriend.userId)
+      .filter((userId, index, userIds) => userIds.indexOf(userId) === index)
+      .map((userId, index) => ({
+        rank: this.toTopFriendRank(index + 1),
+        userId,
+      }));
+  }
+
+  private toTopFriendRank(value: number): TopFriendRank {
+    if (value === 1) {
+      return 1;
+    }
+
+    if (value === 2) {
+      return 2;
+    }
+
+    if (value === 3) {
+      return 3;
+    }
+
+    if (value === 4) {
+      return 4;
+    }
+
+    throw new Error(`Invalid top friend rank: ${value}`);
   }
 
   private getCurrentUserId(): string {
