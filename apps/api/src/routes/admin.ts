@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { cfAccessGuard } from "../middleware/cf-access";
+import { subAgentExecutor } from "../middleware/sub-agent-executor";
 import { handleBanUser } from "../handlers/admin/ban-user";
 import { handleDashboardOverview } from "../handlers/admin/dashboard-overview";
 import { handleDeletePost } from "../handlers/admin/delete-post";
@@ -38,6 +39,7 @@ const deletePostBody = z.object({
 
 export const adminApp = new Hono<{ Bindings: Env }>()
   .use("*", cfAccessGuard())
+  .use("*", subAgentExecutor())
   .get("/users", zValidator("query", listUsersQuery), (c) =>
     handleListUsers(c, c.req.valid("query")),
   )

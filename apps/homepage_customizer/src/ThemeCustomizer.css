@@ -241,3 +241,81 @@
   color: hsl(3 73% 63%);
   font-size: 0.85rem;
 }
+
+.theme-confirmation-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: hsl(220 13% 5% / 0.8);
+  backdrop-filter: blur(4px);
+}
+
+.theme-confirmation-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 51;
+  width: 90%;
+  max-width: 400px;
+  padding: 1.5rem;
+  background: hsl(220 13% 11%);
+  border: 1px solid hsl(220 10% 23%);
+  border-radius: 0.5rem;
+  box-shadow: 0 20px 40px hsl(220 13% 5% / 0.6);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: hsl(24 15% 90%);
+}
+
+.theme-confirmation-title {
+  margin: 0 0 0.75rem;
+  font-family: 'Berkeley Mono', 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: hsl(24 15% 90%);
+}
+
+.theme-confirmation-message {
+  margin: 0 0 1.5rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: hsl(220 9% 66%);
+}
+
+.theme-confirmation-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
+
+.theme-confirmation-btn {
+  appearance: none;
+  padding: 0.5rem 1rem;
+  border-radius: 0.3rem;
+  font-family: 'Berkeley Mono', 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.theme-confirmation-btn--confirm {
+  border: 1px solid hsl(29 94% 56% / 0.45);
+  background: hsl(29 94% 56% / 0.2);
+  color: hsl(24 15% 90%);
+}
+
+.theme-confirmation-btn--confirm:hover {
+  background: hsl(29 94% 56% / 0.3);
+}
+
+.theme-confirmation-btn--cancel {
+  border: 1px solid hsl(220 10% 23%);
+  background: transparent;
+  color: hsl(220 9% 66%);
+}
+
+.theme-confirmation-btn--cancel:hover {
+  color: hsl(24 15% 90%);
+  border-color: hsl(220 10% 30%);
+}

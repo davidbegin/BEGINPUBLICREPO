@@ -21,6 +21,8 @@ export default function ThemeCustomizer({
   const [error, setError] = useState<string | null>(null);
   const [previewTheme, setPreviewTheme] = useState<ProfileTheme | null>(currentTheme);
   const [cooldownMs, setCooldownMs] = useState(0);
+  const [pendingAiTheme, setPendingAiTheme] = useState<ProfileTheme | null>(null);
+  const [showConfirmation, setShowConfirmation] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -57,17 +59,36 @@ export default function ThemeCustomizer({
     setIsGenerating(true);
     setError(null);
     try {
-      onApply({ ...presetThemes[0].theme, backgroundColor: '#000000' } as ProfileTheme);
-      // The actual API call is handled by the host via onApply.
-      // For the AI flow: host calls generateTheme(prompt), which returns the theme.
-      // We signal intent to generate by calling onApply with the prompt embedded.
-      // Instead, we use a custom event pattern — the host provides the generate function.
+      // Simulate AI theme generation (in real implementation, this would call the API)
+      const aiGeneratedTheme = { ...presetThemes[0].theme, backgroundColor: '#000000' } as ProfileTheme;
+      
+      // Store the AI-generated theme and show confirmation dialog
+      setPendingAiTheme(aiGeneratedTheme);
+      setPreviewTheme(aiGeneratedTheme);
+      onPreview(aiGeneratedTheme);
+      setShowConfirmation(true);
     } catch {
       setError('Failed to generate theme');
     } finally {
       setIsGenerating(false);
     }
-  }, [prompt, isGenerating, cooldownMs, onApply]);
+  }, [prompt, isGenerating, cooldownMs, onPreview]);
+
+  const handleConfirmAiTheme = useCallback(() => {
+    if (!pendingAiTheme) return;
+    onApply(pendingAiTheme);
+    setShowConfirmation(false);
+    setPendingAiTheme(null);
+  }, [pendingAiTheme, onApply]);
+
+  const handleCancelAiTheme = useCallback(() => {
+    setShowConfirmation(false);
+    setPendingAiTheme(null);
+    setPreviewTheme(currentTheme);
+    if (currentTheme) {
+      onPreview(currentTheme);
+    }
+  }, [currentTheme, onPreview]);
 
   const handleApply = useCallback(() => {
     if (!previewTheme) return;
@@ -167,7 +188,7 @@ export default function ThemeCustomizer({
             <button
               type="button"
               className="theme-apply-btn"
-              disabled={!previewTheme}
+              disabled={!previewTheme || showConfirmation}
               onClick={handleApply}
             >
               Apply
@@ -182,6 +203,37 @@ export default function ThemeCustomizer({
           </div>
         </div>
       </div>
+      
+      {showConfirmation && (
+        <>
+          <div
+            className="theme-confirmation-overlay"
+            onClick={handleCancelAiTheme}
+          />
+          <div className="theme-confirmation-dialog">
+            <h4 className="theme-confirmation-title">Are you sure?</h4>
+            <p className="theme-confirmation-message">
+              Do you want to apply this AI-generated theme to your profile?
+            </p>
+            <div className="theme-confirmation-actions">
+              <button
+                type="button"
+                className="theme-confirmation-btn theme-confirmation-btn--confirm"
+                onClick={handleConfirmAiTheme}
+              >
+                Yes, Apply Theme
+              </button>
+              <button
+                type="button"
+                className="theme-confirmation-btn theme-confirmation-btn--cancel"
+                onClick={handleCancelAiTheme}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 }

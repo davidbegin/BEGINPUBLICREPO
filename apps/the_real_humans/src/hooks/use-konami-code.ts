@@ -19,6 +19,16 @@ export function useKonamiCode(onActivate: () => void): void {
   onActivateRef.current = onActivate;
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    // Ignore keypresses when user is typing in input fields
+    const target = e.target as HTMLElement;
+    if (
+      target.tagName === 'INPUT' ||
+      target.tagName === 'TEXTAREA' ||
+      target.isContentEditable
+    ) {
+      return;
+    }
+
     const expected = KONAMI_SEQUENCE[indexRef.current];
     if (e.key === expected || e.key === expected?.toUpperCase()) {
       indexRef.current += 1;
