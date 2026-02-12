@@ -48,12 +48,6 @@
 - Set `CF_ACCESS_TEAM_DOMAIN` to your team's CF Access domain (e.g., `yourteam.cloudflareaccess.com`)
 - Add `https://admin.realhumans.app` to `ALLOWED_ORIGINS` (defense-in-depth)
 
-### Deploy Admin Worker
-
-- From `apps/admin/`: `pnpm deploy` (runs `vite build && wrangler deploy`)
-- The admin worker is deployed as `trh-admin` with custom domain `admin.realhumans.app`
-- Ensure the custom domain DNS record exists in Cloudflare
-
 ### Admin Environment
 
 - Set `API_URL` as an environment variable on the admin worker pointing to `https://api.realhumans.app`

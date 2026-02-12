@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "deploy": "vite build && wrangler deploy",
     "lint": "oxlint src",
     "typecheck": "tsc --noEmit",
     "format": "oxlint --fix src",
