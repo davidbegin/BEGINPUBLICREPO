@@ -9,7 +9,6 @@ import {
 } from "@real-humans/domain/profile";
 import { createAuth } from "../auth";
 import { user, xHandleMap } from "../db/schema";
-import { emitPlatformEvent } from "../utils/analytics";
 import { getUserDisplayById } from "./user-display";
 
 const routeParamsSchema = z.object({
@@ -126,14 +125,6 @@ export async function handleGetPublicProfile(c: Context<{ Bindings: Env }>) {
   if (!parsedPayload.success) {
     return c.json({ error: "Invalid profile response shape" }, 500);
   }
-
-  const analyticsActorId = session?.user?.id ?? "anonymous";
-  emitPlatformEvent(
-    c.env.PLATFORM_EVENTS,
-    "profile_viewed",
-    analyticsActorId,
-    handle,
-  );
 
   return c.json(parsedPayload.data);
 }

@@ -5,7 +5,6 @@ import {
 } from "cloudflare:workers";
 import { NonRetryableError } from "cloudflare:workflows";
 import { withRollback } from "cf-workflow-rollback";
-import { emitPlatformEvent } from "../utils/analytics";
 
 export type UnfollowUserParams = {
   /** The user initiating the unfollow (A unfollows B) */
@@ -63,13 +62,6 @@ export class UnfollowUserWorkflow extends WorkflowEntrypoint<
           await followerStub.insertFollowingUserId(followeeId);
         },
       });
-      // Emit analytics event after both sides are removed
-      emitPlatformEvent(
-        this.env.PLATFORM_EVENTS,
-        "unfollow",
-        followerId,
-        followeeId,
-      );
     } catch (error) {
       await step.rollbackAll(error);
 

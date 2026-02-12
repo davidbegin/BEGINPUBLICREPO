@@ -5,7 +5,6 @@ import {
 } from "cloudflare:workers";
 import { NonRetryableError } from "cloudflare:workflows";
 import { withRollback } from "cf-workflow-rollback";
-import { emitPlatformEvent } from "../utils/analytics";
 
 export type FollowUserParams = {
   /** The user initiating the follow (A follows B) */
@@ -64,13 +63,6 @@ export class FollowUserWorkflow extends WorkflowEntrypoint<
           await followerStub.removeFollowing(followeeId);
         },
       });
-      // Emit analytics event after both sides are written
-      emitPlatformEvent(
-        this.env.PLATFORM_EVENTS,
-        "follow",
-        followerId,
-        followeeId,
-      );
     } catch (error) {
       await step.rollbackAll(error);
 

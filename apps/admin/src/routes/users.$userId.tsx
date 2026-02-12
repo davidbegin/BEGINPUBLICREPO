@@ -23,7 +23,6 @@ function UserDetailPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "users", userId] });
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
-      queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] });
     },
   });
 
@@ -32,7 +31,6 @@ function UserDetailPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "users", userId] });
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
-      queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] });
     },
   });
 

@@ -5,7 +5,6 @@ import {
 } from "cloudflare:workers";
 import { NonRetryableError } from "cloudflare:workflows";
 import { withRollback } from "cf-workflow-rollback";
-import { emitPlatformEvent } from "../utils/analytics";
 
 export type DeletePostParams = {
   postId: string;
@@ -93,13 +92,6 @@ export class DeletePostWorkflow extends WorkflowEntrypoint<
           await postStub.restorePost(snapshot.post);
         },
       });
-      // Emit analytics event after post is fully deleted
-      emitPlatformEvent(
-        this.env.PLATFORM_EVENTS,
-        "post_deleted",
-        userId,
-        postId,
-      );
     } catch (error) {
       await step.rollbackAll(error);
 

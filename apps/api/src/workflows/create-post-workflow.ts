@@ -5,7 +5,6 @@ import {
 } from "cloudflare:workers";
 import { NonRetryableError } from "cloudflare:workflows";
 import { withRollback } from "cf-workflow-rollback";
-import { emitPlatformEvent } from "../utils/analytics";
 
 export type CreatePostParams = {
   postId: string;
@@ -49,14 +48,6 @@ export class CreatePostWorkflow extends WorkflowEntrypoint<
           await authorStub.removePost(postId);
         },
       });
-
-      // Emit analytics event after post is committed to author's tables
-      emitPlatformEvent(
-        this.env.PLATFORM_EVENTS,
-        "post_created",
-        userId,
-        postId,
-      );
 
       // Step 3: Fetch follower IDs from author's DurableUser
       const followerIds = await step.do(

@@ -92,13 +92,6 @@
     "enabled": true,
   },
 
-  "analytics_engine_datasets": [
-    {
-      "binding": "PLATFORM_EVENTS",
-      "dataset": "platform_events_v2",
-    },
-  ],
-
   "d1_databases": [
     {
       "binding": "DB",

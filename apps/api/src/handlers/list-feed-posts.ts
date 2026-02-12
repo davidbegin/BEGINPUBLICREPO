@@ -3,7 +3,6 @@ import { z } from "zod";
 import { postSchema } from "@real-humans/domain/profile";
 import { createAuth } from "../auth";
 import { DurableUser } from "../do/user/durable-user";
-import { emitPlatformEvent } from "../utils/analytics";
 import { getUserDisplayById } from "./user-display";
 
 const listFeedPostsResponseSchema = z.object({
@@ -66,13 +65,6 @@ export async function handleListFeedPosts(c: Context<{ Bindings: Env }>) {
     });
   }
   posts.sort((a, b) => b.timestamp - a.timestamp);
-
-  emitPlatformEvent(
-    c.env.PLATFORM_EVENTS,
-    "feed_viewed",
-    session.user.id,
-    "feed",
-  );
 
   const payload = {
     posts,

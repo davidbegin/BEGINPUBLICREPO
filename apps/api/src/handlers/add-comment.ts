@@ -5,7 +5,6 @@ import {
   type AddCommentResponse,
 } from "@real-humans/domain/profile";
 import { createAuth } from "../auth";
-import { emitPlatformEvent } from "../utils/analytics";
 
 export async function handleAddComment(c: Context<{ Bindings: Env }>) {
   const auth = createAuth(c.env);
@@ -48,13 +47,6 @@ export async function handleAddComment(c: Context<{ Bindings: Env }>) {
   if (!parsedPayload.success) {
     return c.json({ error: "Invalid comment response shape" }, 500);
   }
-
-  emitPlatformEvent(
-    c.env.PLATFORM_EVENTS,
-    "comment_created",
-    session.user.id,
-    postId,
-  );
 
   return c.json(parsedPayload.data, 201);
 }
