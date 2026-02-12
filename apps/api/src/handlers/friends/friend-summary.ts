@@ -1,12 +1,9 @@
-import { inArray } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/d1';
 import type { Context } from 'hono';
 import type { FriendListItem } from '@real-humans/domain/friends';
-import { xHandleMap } from '../../db/schema';
 import { DurableUser } from '../../do/user/durable-user';
 
 export async function getFriendSummariesById(
-  c: Context<{ Bindings: Env }>,
+  c: Context<{ Bindings: Env; }>,
   userIds: string[],
 ): Promise<Record<string, FriendListItem>> {
   const uniqueIds = [...new Set(userIds.map((id) => id.trim()).filter(Boolean))];

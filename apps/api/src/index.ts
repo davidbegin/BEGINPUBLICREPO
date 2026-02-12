@@ -1,7 +1,6 @@
 import * as Sentry from '@sentry/cloudflare';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { z } from 'zod';
 import { createAuth } from './auth';
 import { handleAddComment } from './handlers/add-comment';
 import { handleCreatePost } from './handlers/create-post';
