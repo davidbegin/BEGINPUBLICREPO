@@ -223,7 +223,7 @@ async function runFriend(command: ParsedFriendCommand): Promise<void> {
     `Followers created/healed/skipped: ${String(data.summary.followersCreated)}/${String(data.summary.followersHealed)}/${String(data.summary.followersSkipped)}`,
   );
   console.log(
-    `Mutual edges created/healed/skipped: ${String(data.summary.mutualsCreated)}/${String(data.summary.mutualsHealed)}/${String(data.summary.mutualsSkipped)}`,
+    `Mutual edges created/healed/skipped: ${String(data.summary.mutualsCreated)}/${String(data.summary.mutualsHealed)}/${String(data.summary.mutualsSkipped)} (bidirectional)`,
   );
   console.log(
     `Target now has followers=${String(data.summary.followerCount)} and following=${String(data.summary.followingCount)}.`,

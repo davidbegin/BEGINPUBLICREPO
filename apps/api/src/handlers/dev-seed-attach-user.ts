@@ -7,6 +7,7 @@ import {
 } from '../dev/seed-contract';
 import { createAdditionalSeedUsers, createSeededRng, pickUnique } from '../dev/seed-fixtures';
 import {
+  ensureBidirectionalFollowEdge,
   ensureFollowEdge,
   getUserWithHandleById,
   initializeSeedUsersInDo,
@@ -38,6 +39,43 @@ async function applyFollowEdges(
     }
 
     if (result.followingInserted || result.followerInserted) {
+      summary.healed += 1;
+      continue;
+    }
+
+    summary.skipped += 1;
+  }
+
+  return summary;
+}
+
+/**
+ * Applies bidirectional (mutual) follow edges between user pairs.
+ * Each edge creates BOTH directions: userA -> userB AND userB -> userA.
+ */
+async function applyBidirectionalFollowEdges(
+  env: Env,
+  pairs: Array<[string, string]>,
+): Promise<FollowApplicationSummary> {
+  const summary: FollowApplicationSummary = {
+    created: 0,
+    healed: 0,
+    skipped: 0,
+  };
+
+  for (const [userA, userB] of pairs) {
+    const result = await ensureBidirectionalFollowEdge(env, userA, userB);
+
+    // A bidirectional edge is "created" only if BOTH directions are new
+    if (result.forward.followingInserted && result.forward.followerInserted &&
+        result.reverse.followingInserted && result.reverse.followerInserted) {
+      summary.created += 1;
+      continue;
+    }
+
+    // "healed" if at least one direction is new (partially existed before)
+    if (result.forward.followingInserted || result.forward.followerInserted ||
+        result.reverse.followingInserted || result.reverse.followerInserted) {
       summary.healed += 1;
       continue;
     }
@@ -105,6 +143,7 @@ export async function handleDevSeedAttachUser(c: Context<{ Bindings: Env }>) {
   const selectedFollowerIds = pickUnique(candidateSeedUserIds, config.followerCount, rng);
   const selectedMutualIds = pickUnique(selectedFollowerIds, config.mutualCount, rng);
 
+  // Create follower edges: selected followers -> target (one-way)
   const followerSummary = await applyFollowEdges(
     c.env,
     selectedFollowerIds.map((followerId) => ({
@@ -112,13 +151,14 @@ export async function handleDevSeedAttachUser(c: Context<{ Bindings: Env }>) {
       followeeId: targetUser.userId,
     })),
   );
-  const mutualSummary = await applyFollowEdges(
-    c.env,
-    selectedMutualIds.map((seedUserId) => ({
-      followerId: targetUser.userId,
-      followeeId: seedUserId,
-    })),
-  );
+
+  // Create mutual edges: bidirectional relationships between target and selected mutuals
+  // This ensures BOTH: target follows mutual AND mutual follows target
+  const mutualPairs: Array<[string, string]> = selectedMutualIds.map((seedUserId) => [
+    targetUser.userId,
+    seedUserId,
+  ]);
+  const mutualSummary = await applyBidirectionalFollowEdges(c.env, mutualPairs);
 
   const stats = await targetStub.getFollowerStats();
 

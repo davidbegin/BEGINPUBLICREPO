@@ -16,7 +16,7 @@ const routeParamsSchema = z.object({
     .string()
     .transform((value) => value.trim().toLowerCase())
     .refine((value) => value.length > 0, "Handle is required")
-    .refine((value) => /^[a-z0-9_]{1,15}$/.test(value), "Invalid handle"),
+    .refine((value) => /^[a-z0-9_-]{1,25}$/.test(value), "Invalid handle"),
 });
 
 async function findUserByHandle(c: Context<{ Bindings: Env }>, handle: string) {

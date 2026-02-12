@@ -131,6 +131,7 @@ export async function ensureFollowEdge(
   const followerStub = env.DURABLE_USER.getByName(followerId);
   const followeeStub = env.DURABLE_USER.getByName(followeeId);
 
+  // Direction 1: follower -> followee
   const [followingInserted, followerInserted] = await Promise.all([
     followerStub.insertFollowingUserId(followeeId),
     followeeStub.insertFollowerUserId(followerId),
@@ -140,6 +141,23 @@ export async function ensureFollowEdge(
     followingInserted,
     followerInserted,
   };
+}
+
+/**
+ * Ensures a bidirectional (mutual) follow relationship exists between two users.
+ * This creates BOTH edges: userA follows userB AND userB follows userA.
+ */
+export async function ensureBidirectionalFollowEdge(
+  env: Env,
+  userA: string,
+  userB: string,
+): Promise<{ forward: FollowEdgeResult; reverse: FollowEdgeResult }> {
+  const [forward, reverse] = await Promise.all([
+    ensureFollowEdge(env, userA, userB),
+    ensureFollowEdge(env, userB, userA),
+  ]);
+
+  return { forward, reverse };
 }
 
 export async function applyFollowGraph(

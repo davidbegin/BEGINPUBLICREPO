@@ -37,10 +37,10 @@ export type SeedGraphFixtures = {
 
 export function createSeedUserFixture(index: number): SeedUserFixture {
   const padded = String(index).padStart(ID_WIDTH, '0');
-  const handle = `seed${padded}`;
+  const handle = `seed_user_${padded}`;
 
   return {
-    id: `seed-user-${padded}`,
+    id: `seed_user_${padded}`,
     handle,
     name: `Seed User ${padded}`,
     email: `${handle}@seed.local`,
@@ -156,7 +156,7 @@ function createSeedPosts(users: SeedUserFixture[], postsPerUser: number): SeedPo
       const template = seedPostTemplates[(userIndex + postIndex) % seedPostTemplates.length];
 
       posts.push({
-        postId: `seed-post-${userNumber}-${postNumber}`,
+        postId: `seed_post_${userNumber}_${postNumber}`,
         userId: user.id,
         content: `${template} (@${user.handle})`,
       });
