@@ -59,12 +59,6 @@ function Profile() {
   const { data: friendsOverview } = useSuspenseQuery(friendsOverviewQueryOptions);
   const [previewTheme, setPreviewTheme] = useState<ProfileTheme | null>(null);
   const [connectionsPanelOpen, setConnectionsPanelOpen] = useState(false);
-  const [connectionsPanelMode, setConnectionsPanelMode] = useState<'browse' | 'pick-top-friend'>(
-    'browse',
-  );
-  const [connectionsTab, setConnectionsTab] = useState<'mutuals' | 'followers' | 'following'>(
-    'mutuals',
-  );
   const viewer = session?.user;
 
   const activeTheme = previewTheme ?? themeData.theme ?? null;
@@ -196,12 +190,7 @@ function Profile() {
     },
   });
 
-  const openConnectionsPanel = (
-    mode: 'browse' | 'pick-top-friend',
-    tab: 'mutuals' | 'followers' | 'following',
-  ) => {
-    setConnectionsPanelMode(mode);
-    setConnectionsTab(tab);
+  const openTopFriendPicker = () => {
     setConnectionsPanelOpen(true);
   };
 
@@ -244,9 +233,6 @@ function Profile() {
     friendsOverview ??
     {
       topFriends: [],
-      mutuals: [],
-      followers: [],
-      following: [],
     } satisfies FriendsOverviewResponse;
 
   const topFriendErrorMessage =
@@ -268,31 +254,16 @@ function Profile() {
           followingCount={myProfileStats.followingCount}
         />
         <div className="profile-connections-actions">
-          <button
-            type="button"
-            className="top-friends__button"
-            onClick={() => openConnectionsPanel('browse', 'mutuals')}
-          >
-            View mutuals
-          </button>
-          <button
-            type="button"
-            className="top-friends__button"
-            onClick={() => openConnectionsPanel('browse', 'followers')}
-          >
+          <a href="/profile/followers" className="top-friends__button">
             View followers
-          </button>
-          <button
-            type="button"
-            className="top-friends__button"
-            onClick={() => openConnectionsPanel('browse', 'following')}
-          >
+          </a>
+          <a href="/profile/following" className="top-friends__button">
             View following
-          </button>
+          </a>
         </div>
         <TopFriendsSection
           topFriends={resolvedOverview.topFriends}
-          onOpenAddPanel={() => openConnectionsPanel('pick-top-friend', 'mutuals')}
+          onOpenAddPanel={openTopFriendPicker}
           onRemove={async (userId) => {
             await topFriendMutations.mutateAsync({ type: 'remove', userId });
           }}
@@ -306,11 +277,11 @@ function Profile() {
       </div>
       <ConnectionsPanel
         open={connectionsPanelOpen}
-        initialTab={connectionsTab}
-        mode={connectionsPanelMode}
-        mutuals={resolvedOverview.mutuals}
-        followers={resolvedOverview.followers}
-        following={resolvedOverview.following}
+        initialTab="mutuals"
+        mode="pick-top-friend"
+        mutuals={[]}
+        followers={[]}
+        following={[]}
         topFriendIds={resolvedOverview.topFriends.map((entry) => entry.userId)}
         topFriendsFull={resolvedOverview.topFriends.length >= 4}
         onClose={() => setConnectionsPanelOpen(false)}

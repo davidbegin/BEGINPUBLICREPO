@@ -20,9 +20,6 @@ export const topFriendListItemSchema = topFriendSchema.extend({
 
 export const friendsOverviewResponseSchema = z.object({
   topFriends: z.array(topFriendListItemSchema),
-  mutuals: z.array(friendListItemSchema),
-  followers: z.array(friendListItemSchema),
-  following: z.array(friendListItemSchema),
 });
 
 export const addTopFriendBodySchema = z.object({

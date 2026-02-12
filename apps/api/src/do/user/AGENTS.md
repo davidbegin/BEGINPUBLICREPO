@@ -63,3 +63,5 @@ One instance per post, keyed by `postId`. Sync KV only (no drizzle). Stores full
 - `createPost` — writes KV + kicks off `CREATE_POST_WORKFLOW`. Throws if called twice (single-post-per-DO).
 - `restorePost` — writes KV without triggering workflow. **Only for rollback.** Using `createPost` in rollback causes infinite workflow loop.
 - `deletePost` / `getPost` — simple KV operations.
+
+* Do not normalize top friends except when deleting one of the top friends.

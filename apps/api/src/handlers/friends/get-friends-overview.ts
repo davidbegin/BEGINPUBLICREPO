@@ -7,7 +7,7 @@ import {
   type TopFriendListItem,
 } from '@real-humans/domain/friends';
 import { createAuth } from '../../auth';
-import { getFriendSummariesById, mapIdsToFriendSummaries, uniqueInOrder } from './friend-summary';
+import { getFriendSummariesById, uniqueInOrder } from './friend-summary';
 
 type FriendsOverviewContext = Context<{ Bindings: Env }>;
 
@@ -32,30 +32,13 @@ export async function buildFriendsOverview(
   viewerId: string,
 ): Promise<FriendsOverviewResponse> {
   const userStub = c.env.DURABLE_USER.getByName(viewerId);
-  const [topFriends, followers, following] = await Promise.all([
-    userStub.getTopFriends(),
-    userStub.getFollowers(),
-    userStub.getFollowing(),
-  ]);
+  const topFriends = await userStub.getTopFriends();
 
-  const followerIds = uniqueInOrder(followers.map((entry) => entry.followerId));
-  const followingIds = uniqueInOrder(following.map((entry) => entry.followingId));
-  const followingSet = new Set(followingIds);
-  const mutualIds = followerIds.filter((followerId) => followingSet.has(followerId));
-
-  const summaryIds = uniqueInOrder([
-    ...topFriends.map((entry) => entry.userId),
-    ...mutualIds,
-    ...followerIds,
-    ...followingIds,
-  ]);
+  const summaryIds = uniqueInOrder(topFriends.map((entry) => entry.userId));
   const summariesById = await getFriendSummariesById(c, summaryIds);
 
   const payload = {
     topFriends: mapTopFriends(topFriends, summariesById),
-    mutuals: mapIdsToFriendSummaries(mutualIds, summariesById),
-    followers: mapIdsToFriendSummaries(followerIds, summariesById),
-    following: mapIdsToFriendSummaries(followingIds, summariesById),
   } satisfies FriendsOverviewResponse;
 
   const parsedPayload = friendsOverviewResponseSchema.safeParse(payload);
