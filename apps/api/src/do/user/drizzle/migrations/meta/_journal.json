@@ -5,36 +5,8 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1770758343522,
-      "tag": "0000_wealthy_felicia_hardy",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1770763123612,
-      "tag": "0001_thin_epoch",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1770763242746,
-      "tag": "0002_vengeful_mordo",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "6",
-      "when": 1770854400000,
-      "tag": "0003_feed_table",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "6",
-      "when": 1771111000000,
-      "tag": "0004_pending_group_invitation",
+      "when": 1770925982343,
+      "tag": "0000_fixed_ma_gnuci",
       "breakpoints": true
     }
   ]

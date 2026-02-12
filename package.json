@@ -8,7 +8,7 @@
     "dev:client": "pnpm -r --parallel --filter \"./apps/*\" --filter \"!api\" dev",
     "dev:server": "DEV=true pnpm --filter api dev",
     "build": "pnpm -r build",
-    "migrate": "pnpm -r --if-present migrate",
+    "migrate:gen": "bash scripts/drizzle-migrations.sh",
     "refresh": "bash scripts/refresh.sh",
     "seed:local": "pnpm --filter api seed:local",
     "lint": "pnpm -r lint",

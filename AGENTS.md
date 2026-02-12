@@ -362,7 +362,6 @@ const showRouterDevtools =
 - drizzle instance must be created per-request from `c.env.DB` binding, never at module scope
 - use a factory function that takes the D1 binding and returns a betterAuth instance with drizzleAdapter
 - generate the drizzle schema with `pnpm dlx @better-auth/cli@latest generate`
-- run migrations with `pnpm dlx drizzle-kit generate` then `wrangler d1 migrations apply <db-name>`
 - mount auth on `/api/auth/*` in Hono, forwarding `c.req.raw` to the auth handler
 - drizzle.config.ts must specify dialect "sqlite" and point to the schema file
 - all auth tables (user, session, account, verification) come from better-auth's CLI — never define them manually
@@ -384,7 +383,6 @@ const showRouterDevtools =
 * drizzle instance must be created per-request from `c.env.DB` binding, never at module scope
 * use a factory function that takes the D1 binding and returns a betterAuth instance with drizzleAdapter
 * generate the drizzle schema with `pnpm dlx @better-auth/cli@latest generate`
-* run migrations with `pnpm dlx drizzle-kit generate` then `wrangler d1 migrations apply <db-name>`
 * mount auth on `/api/auth/*` in Hono, forwarding `c.req.raw` to the auth handler
 * drizzle.config.ts must specify dialect "sqlite" and point to the schema file
 * all auth tables (user, session, account, verification) come from better-auth's CLI — never define them manually
@@ -571,3 +569,7 @@ describe('API integration', () => {
 <Rule>The test script for all apps must be `vitest run`. Do not use `tsx --test` or `node --test`.</Rule>
 <Rule>Never mock Cloudflare bindings. Tests run inside `workerd` with real simulated bindings via `@cloudflare/vitest-pool-workers`.</Rule>
 <Rule>Never write raw SQL strings in test files for schema/migrations (no inline `CREATE TABLE`, `ALTER TABLE`, etc.). Use migration files/utilities only.</Rule>
+
+# Migrations
+- Use `pnpm run migrate:gen` to generate drizzle migrations for each DO and the base api. 
+- IT IS IMPORTANT TO NEVER EVER EVER EVER TRY TO MAKE MIGRATIONS YOURSELF.

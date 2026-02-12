@@ -6,108 +6,98 @@
   "compatibility_flags": ["nodejs_compat", "nodejs_als"],
   "vars": {
     "ENVIRONMENT": "production",
-    "LOCAL_USER": "i8r2UbgbD1E5WPqln1zXJf13s5FBnlsZ",
-    "DEV": "false",
+    "LOCAL_USER": "i8r2UbgbD1E5WPqln1zXJf13s5FBnlsZ"
   },
-
   "durable_objects": {
     "bindings": [
       {
         "name": "DURABLE_USER",
-        "class_name": "DurableUser",
+        "class_name": "DurableUser"
       },
       {
         "name": "DURABLE_POST",
-        "class_name": "DurablePost",
+        "class_name": "DurablePost"
       },
       {
         "name": "DURABLE_GROUP",
-        "class_name": "DurableGroup",
-      },
-    ],
+        "class_name": "DurableGroup"
+      }
+    ]
   },
-
   "migrations": [
     {
       "tag": "v1",
-      "new_sqlite_classes": ["DurableUser"],
+      "new_sqlite_classes": ["DurableUser"]
     },
     {
       "tag": "v2",
-      "new_sqlite_classes": ["DurablePost"],
+      "new_sqlite_classes": ["DurablePost"]
     },
     {
       "tag": "v3",
-      "new_sqlite_classes": ["DurableGroup"],
-    },
+      "new_sqlite_classes": ["DurableGroup"]
+    }
   ],
-
   "rules": [
     {
       "type": "Text",
       "globs": ["src/do/user/**/*.sql", "src/do/posts/**/*.sql", "src/do/groups/**/*.sql"],
-      "fallthrough": true,
-    },
+      "fallthrough": true
+    }
   ],
-
   "routes": [
     {
       "pattern": "api.realhumans.app",
-      "custom_domain": true,
-    },
+      "custom_domain": true
+    }
   ],
-
   "workflows": [
     {
       "name": "create-post-workflow",
       "binding": "CREATE_POST_WORKFLOW",
-      "class_name": "CreatePostWorkflow",
+      "class_name": "CreatePostWorkflow"
     },
     {
       "name": "follow-user-workflow",
       "binding": "FOLLOW_USER_WORKFLOW",
-      "class_name": "FollowUserWorkflow",
+      "class_name": "FollowUserWorkflow"
     },
     {
       "name": "delete-post-workflow",
       "binding": "DELETE_POST_WORKFLOW",
-      "class_name": "DeletePostWorkflow",
+      "class_name": "DeletePostWorkflow"
     },
     {
       "name": "unfollow-user-workflow",
       "binding": "UNFOLLOW_USER_WORKFLOW",
-      "class_name": "UnfollowUserWorkflow",
+      "class_name": "UnfollowUserWorkflow"
     },
     {
       "name": "recompute-group-membership-workflow",
       "binding": "RECOMPUTE_GROUP_MEMBERSHIP_WORKFLOW",
-      "class_name": "RecomputeGroupMembershipWorkflow",
+      "class_name": "RecomputeGroupMembershipWorkflow"
     },
     {
       "name": "reconcile-user-groups-workflow",
       "binding": "RECONCILE_USER_GROUPS_WORKFLOW",
-      "class_name": "ReconcileUserGroupsWorkflow",
-    },
+      "class_name": "ReconcileUserGroupsWorkflow"
+    }
   ],
-
   "observability": {
-    "enabled": true,
+    "enabled": true
   },
-
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "the-real-humans",
+      "database_name": "real-humans",
       "migrations_dir": "drizzle",
-      "database_id": "4714c3d1-8362-4ec5-bab2-1d1087473622",
-    },
+      "database_id": "4f43ad45-acbf-4400-a739-8acab874c0be"
+    }
   ],
-
   "ai": {
-    "binding": "AI",
+    "binding": "AI"
   },
-
   "version_metadata": {
-    "binding": "CF_VERSION_METADATA",
-  },
+    "binding": "CF_VERSION_METADATA"
+  }
 }

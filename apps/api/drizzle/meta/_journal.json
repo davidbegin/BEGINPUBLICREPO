@@ -5,43 +5,8 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1770751156956,
-      "tag": "0000_mean_kid_colt",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1770769942292,
-      "tag": "0001_useful_wolfsbane",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1770852354706,
-      "tag": "0002_unknown_expediter",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "6",
-      "when": 1770940800000,
-      "tag": "0003_drop_analytics_backfill",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "6",
-      "when": 1770941000000,
-      "tag": "0004_create_groups",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "6",
-      "when": 1770922876271,
-      "tag": "0005_equal_sumo",
+      "when": 1770924986700,
+      "tag": "0000_gray_agent_brand",
       "breakpoints": true
     }
   ]
