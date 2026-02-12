@@ -1,12 +1,12 @@
-name: Build
+name: Deploy UI to Zephyr Cloud
 
 on:
   push:
     branches:
-      - master
+      - prod
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -26,5 +26,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
-        run: pnpm build
+      - name: Build MFEs
+        run: pnpm -r --filter "!api" --filter "!the_real_humans" build
+        env:
+          ZE_SECRET_TOKEN: ${{ secrets.ZE_SECRET_TOKEN }}
+
+      - name: Build Host
+        run: pnpm --filter the_real_humans build
+        env:
+          ZE_SECRET_TOKEN: ${{ secrets.ZE_SECRET_TOKEN }}
