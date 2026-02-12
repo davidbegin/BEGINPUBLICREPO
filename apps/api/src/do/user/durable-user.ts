@@ -51,6 +51,16 @@ export type AddTopFriendResult =
         | 'top_friends_list_full';
     };
 
+export type ReorderTopFriendsResult =
+  | {
+      ok: true;
+      topFriends: TopFriend[];
+    }
+  | {
+      ok: false;
+      error: 'invalid_rank_count' | 'duplicate_user_ids' | 'contains_unknown_user';
+    };
+
 type DurableStoredUser = User & {
   lastPostTime?: number;
   lastThemeTime?: number;
@@ -433,6 +443,48 @@ export class DurableUser extends DurableObject {
     const normalized = this.normalizeTopFriends(filtered);
     this.writeTopFriends(normalized);
     return normalized;
+  }
+
+  async reorderTopFriends(userIds: string[]): Promise<ReorderTopFriendsResult> {
+    const currentTopFriends = this.readTopFriends();
+    const currentUserIds = currentTopFriends.map((topFriend) => topFriend.userId);
+
+    if (userIds.length !== currentUserIds.length) {
+      return {
+        ok: false,
+        error: 'invalid_rank_count',
+      };
+    }
+
+    const uniqueIds = [...new Set(userIds)];
+    if (uniqueIds.length !== userIds.length) {
+      return {
+        ok: false,
+        error: 'duplicate_user_ids',
+      };
+    }
+
+    const currentSet = new Set(currentUserIds);
+    const hasUnknownUser = userIds.some((userId) => !currentSet.has(userId));
+    if (hasUnknownUser) {
+      return {
+        ok: false,
+        error: 'contains_unknown_user',
+      };
+    }
+
+    const reordered = this.normalizeTopFriends(
+      userIds.map((userId, index) => ({
+        rank: this.toTopFriendRank(index + 1),
+        userId,
+      })),
+    );
+    this.writeTopFriends(reordered);
+
+    return {
+      ok: true,
+      topFriends: reordered,
+    };
   }
 
   async getStoredUser(): Promise<DurableStoredUser | undefined> {

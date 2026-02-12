@@ -6,6 +6,7 @@
   "compatibility_flags": ["nodejs_compat", "nodejs_als"],
   "vars": {
     "ENVIRONMENT": "production",
+    "LOCAL_USER": "i8r2UbgbD1E5WPqln1zXJf13s5FBnlsZ",
   },
 
   "durable_objects": {

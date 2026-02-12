@@ -252,4 +252,56 @@ describe('DurableUser', () => {
     ]);
 
   });
+
+  it('reorders top friends and validates the reordered set', async () => {
+    const aliceStub = await createTestUser('alice-top-order', 'Alice');
+    const bobStub = await createTestUser('bob-top-order', 'Bob');
+    const charlieStub = await createTestUser('charlie-top-order', 'Charlie');
+    const dianaStub = await createTestUser('diana-top-order', 'Diana');
+
+    await waitForFollowWorkflow((await bobStub.followUserByID('alice-top-order')).workflowInstanceId);
+    await waitForFollowWorkflow((await aliceStub.followUserByID('bob-top-order')).workflowInstanceId);
+    await waitForFollowWorkflow(
+      (await charlieStub.followUserByID('alice-top-order')).workflowInstanceId,
+    );
+    await waitForFollowWorkflow(
+      (await aliceStub.followUserByID('charlie-top-order')).workflowInstanceId,
+    );
+    await waitForFollowWorkflow((await dianaStub.followUserByID('alice-top-order')).workflowInstanceId);
+    await waitForFollowWorkflow((await aliceStub.followUserByID('diana-top-order')).workflowInstanceId);
+
+    await aliceStub.addTopFriend('bob-top-order');
+    await aliceStub.addTopFriend('charlie-top-order');
+    await aliceStub.addTopFriend('diana-top-order');
+
+    await expect(
+      aliceStub.reorderTopFriends(['diana-top-order', 'charlie-top-order', 'bob-top-order']),
+    ).resolves.toEqual({
+      ok: true,
+      topFriends: [
+        { rank: 1, userId: 'diana-top-order' },
+        { rank: 2, userId: 'charlie-top-order' },
+        { rank: 3, userId: 'bob-top-order' },
+      ],
+    });
+
+    await expect(aliceStub.reorderTopFriends(['diana-top-order', 'bob-top-order'])).resolves.toEqual({
+      ok: false,
+      error: 'invalid_rank_count',
+    });
+
+    await expect(
+      aliceStub.reorderTopFriends(['diana-top-order', 'diana-top-order', 'bob-top-order']),
+    ).resolves.toEqual({
+      ok: false,
+      error: 'duplicate_user_ids',
+    });
+
+    await expect(
+      aliceStub.reorderTopFriends(['diana-top-order', 'charlie-top-order', 'unknown-user']),
+    ).resolves.toEqual({
+      ok: false,
+      error: 'contains_unknown_user',
+    });
+  });
 });

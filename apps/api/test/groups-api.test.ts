@@ -1,5 +1,4 @@
-import { describe, expect, it } from 'vitest';
-import { SELF } from 'cloudflare:test';
+export {};
 /*
 
 describe('groups API', () => {

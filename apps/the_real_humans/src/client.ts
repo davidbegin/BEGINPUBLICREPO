@@ -6,6 +6,10 @@ import { hc } from 'hono/client';
 import type { AppType } from 'api/src/contract';
 import type { FollowUserResponse, UnfollowUserResponse } from '@real-humans/domain/follow';
 import type {
+  FriendsOverviewResponse,
+  UpdateTopFriendsResponse,
+} from '@real-humans/domain/friends';
+import type {
   AcceptGroupInvitationResponse,
   CreateGroupResponse,
   GroupDetailResponse,
@@ -227,6 +231,74 @@ export async function unfollowUser(followeeId: string): Promise<UnfollowUserResp
 
   if (!res.ok) {
     return parseApiError(res, 'Failed to unfollow user');
+  }
+
+  return res.json();
+}
+
+export async function getFriendsOverview({
+  signal,
+}: {
+  signal?: AbortSignal;
+} = {}): Promise<FriendsOverviewResponse | null> {
+  const res = await client.api.friends.overview.$get(undefined, {
+    init: { signal },
+  });
+
+  if (res.status === 401) {
+    return null;
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to load friends overview');
+  }
+
+  return res.json();
+}
+
+export async function addTopFriend(userId: string): Promise<UpdateTopFriendsResponse> {
+  const res = await client.api.friends.top.$post({
+    json: { userId },
+  });
+
+  if (res.status === 401) {
+    throw new ApiError(401, 'Sign in to add top friends');
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to add top friend');
+  }
+
+  return res.json();
+}
+
+export async function removeTopFriend(userId: string): Promise<UpdateTopFriendsResponse> {
+  const res = await client.api.friends.top.$delete({
+    json: { userId },
+  });
+
+  if (res.status === 401) {
+    throw new ApiError(401, 'Sign in to update top friends');
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to remove top friend');
+  }
+
+  return res.json();
+}
+
+export async function reorderTopFriends(userIds: string[]): Promise<UpdateTopFriendsResponse> {
+  const res = await client.api.friends.top.order.$put({
+    json: { userIds },
+  });
+
+  if (res.status === 401) {
+    throw new ApiError(401, 'Sign in to reorder top friends');
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to reorder top friends');
   }
 
   return res.json();
