@@ -6,6 +6,7 @@ import { hc } from 'hono/client';
 import type { AppType } from 'api/src/contract';
 import type { FollowUserResponse, UnfollowUserResponse } from '@real-humans/domain/follow';
 import type {
+  FollowersResponse,
   FriendsOverviewResponse,
   UpdateTopFriendsResponse,
 } from '@real-humans/domain/friends';
@@ -252,6 +253,23 @@ export async function getFriendsOverview({
     return parseApiError(res, 'Failed to load friends overview');
   }
 
+  return res.json();
+}
+
+export async function getFollowers({
+  cursor,
+  signal,
+}: {
+  cursor?: string;
+  signal?: AbortSignal;
+} = {}): Promise<FollowersResponse | null> {
+  const res = await client.api.friends.followers.$get(
+    { query: cursor ? { cursor } : {} },
+    { init: { signal } },
+  );
+
+  if (res.status === 401) return null;
+  if (!res.ok) return parseApiError(res, 'Failed to load followers');
   return res.json();
 }
 

@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { User } from "better-auth";
-import { eq, sql } from "drizzle-orm";
+import { and, desc, eq, lt, or, sql } from "drizzle-orm";
 import {
   drizzle,
   type DrizzleSqliteDODatabase,
@@ -232,6 +232,37 @@ export class DurableUser extends DurableObject {
 
   async getFollowers(): Promise<SelectFollower[]> {
     return this.db.select().from(followerTable);
+  }
+
+  async getFollowersPaginated(
+    cursor: { timestamp: number; id: string } | null,
+    limit: number = 20,
+  ): Promise<SelectFollower[]> {
+    const safeLimit = Math.min(limit, 1000);
+
+    if (!cursor) {
+      return this.db
+        .select()
+        .from(followerTable)
+        .orderBy(desc(followerTable.timestamp), desc(followerTable.followerId))
+        .limit(safeLimit);
+    }
+
+    const cursorDate = new Date(cursor.timestamp * 1000);
+    return this.db
+      .select()
+      .from(followerTable)
+      .where(
+        or(
+          lt(followerTable.timestamp, cursorDate),
+          and(
+            eq(followerTable.timestamp, cursorDate),
+            lt(followerTable.followerId, cursor.id),
+          ),
+        ),
+      )
+      .orderBy(desc(followerTable.timestamp), desc(followerTable.followerId))
+      .limit(safeLimit);
   }
 
   async getFollowerStats(viewerId?: string): Promise<{

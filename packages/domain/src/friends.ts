@@ -46,3 +46,13 @@ export type AddTopFriendBody = z.infer<typeof addTopFriendBodySchema>;
 export type RemoveTopFriendBody = z.infer<typeof removeTopFriendBodySchema>;
 export type ReorderTopFriendsBody = z.infer<typeof reorderTopFriendsBodySchema>;
 export type UpdateTopFriendsResponse = z.infer<typeof updateTopFriendsResponseSchema>;
+
+export const paginatedFriendListSchema = z.object({
+  nextCursor: z.string().nullable(),
+});
+
+export const followersResponseSchema = paginatedFriendListSchema.extend({
+  followers: z.array(friendListItemSchema),
+});
+
+export type FollowersResponse = z.infer<typeof followersResponseSchema>;

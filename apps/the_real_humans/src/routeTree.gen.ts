@@ -20,6 +20,7 @@ const IndexLazyImport = createFileRoute('/')();
 const GroupsLazyImport = createFileRoute('/groups')();
 const GroupGroupIdLazyImport = createFileRoute('/group/$groupId')();
 const ProfileLazyImport = createFileRoute('/profile')();
+const ProfileFollowersLazyImport = createFileRoute('/profile/followers')();
 const AtHandleLazyImport = createFileRoute('/@{$handle}')();
 
 // Create/Update Routes
@@ -48,6 +49,12 @@ const ProfileLazyRoute = ProfileLazyImport.update({
   getParentRoute: () => rootRoute,
 } as any).lazy(() => import('./routes/profile').then((d) => d.Route));
 
+const ProfileFollowersLazyRoute = ProfileFollowersLazyImport.update({
+  id: '/profile/followers',
+  path: '/profile/followers',
+  getParentRoute: () => rootRoute,
+} as any).lazy(() => import('./routes/profile.followers').then((d) => d.Route));
+
 const AtHandleLazyRoute = AtHandleLazyImport.update({
   id: '/@{$handle}',
   path: '/@{$handle}',
@@ -70,6 +77,13 @@ declare module '@tanstack/react-router' {
       path: '/profile';
       fullPath: '/profile';
       preLoaderRoute: typeof ProfileLazyImport;
+      parentRoute: typeof rootRoute;
+    };
+    '/profile/followers': {
+      id: '/profile/followers';
+      path: '/profile/followers';
+      fullPath: '/profile/followers';
+      preLoaderRoute: typeof ProfileFollowersLazyImport;
       parentRoute: typeof rootRoute;
     };
     '/groups': {
@@ -103,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/group/$groupId': typeof GroupGroupIdLazyRoute;
   '/groups': typeof GroupsLazyRoute;
   '/profile': typeof ProfileLazyRoute;
+  '/profile/followers': typeof ProfileFollowersLazyRoute;
   '/@{$handle}': typeof AtHandleLazyRoute;
 }
 
@@ -111,6 +126,7 @@ export interface FileRoutesByTo {
   '/group/$groupId': typeof GroupGroupIdLazyRoute;
   '/groups': typeof GroupsLazyRoute;
   '/profile': typeof ProfileLazyRoute;
+  '/profile/followers': typeof ProfileFollowersLazyRoute;
   '/@{$handle}': typeof AtHandleLazyRoute;
 }
 
@@ -120,15 +136,16 @@ export interface FileRoutesById {
   '/group/$groupId': typeof GroupGroupIdLazyRoute;
   '/groups': typeof GroupsLazyRoute;
   '/profile': typeof ProfileLazyRoute;
+  '/profile/followers': typeof ProfileFollowersLazyRoute;
   '/@{$handle}': typeof AtHandleLazyRoute;
 }
 
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '/' | '/group/$groupId' | '/groups' | '/profile' | '/@{$handle}';
+  fullPaths: '/' | '/group/$groupId' | '/groups' | '/profile' | '/profile/followers' | '/@{$handle}';
   fileRoutesByTo: FileRoutesByTo;
-  to: '/' | '/group/$groupId' | '/groups' | '/profile' | '/@{$handle}';
-  id: '__root__' | '/' | '/group/$groupId' | '/groups' | '/profile' | '/@{$handle}';
+  to: '/' | '/group/$groupId' | '/groups' | '/profile' | '/profile/followers' | '/@{$handle}';
+  id: '__root__' | '/' | '/group/$groupId' | '/groups' | '/profile' | '/profile/followers' | '/@{$handle}';
   fileRoutesById: FileRoutesById;
 }
 
@@ -137,6 +154,7 @@ export interface RootRouteChildren {
   GroupGroupIdLazyRoute: typeof GroupGroupIdLazyRoute;
   GroupsLazyRoute: typeof GroupsLazyRoute;
   ProfileLazyRoute: typeof ProfileLazyRoute;
+  ProfileFollowersLazyRoute: typeof ProfileFollowersLazyRoute;
   AtHandleLazyRoute: typeof AtHandleLazyRoute;
 }
 
@@ -145,6 +163,7 @@ const rootRouteChildren: RootRouteChildren = {
   GroupGroupIdLazyRoute: GroupGroupIdLazyRoute,
   GroupsLazyRoute: GroupsLazyRoute,
   ProfileLazyRoute: ProfileLazyRoute,
+  ProfileFollowersLazyRoute: ProfileFollowersLazyRoute,
   AtHandleLazyRoute: AtHandleLazyRoute,
 };
 
@@ -162,6 +181,7 @@ export const routeTree = rootRoute
         "/group/$groupId",
         "/groups",
         "/profile",
+        "/profile/followers",
         "/@{$handle}"
       ]
     },
@@ -170,6 +190,9 @@ export const routeTree = rootRoute
     },
     "/profile": {
       "filePath": "profile.tsx"
+    },
+    "/profile/followers": {
+      "filePath": "profile.followers.tsx"
     },
     "/group/$groupId": {
       "filePath": "group.$groupId.tsx"
