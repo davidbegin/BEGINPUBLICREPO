@@ -79,7 +79,15 @@ export async function handleDevSeedReset(c: Context<{ Bindings: Env }>) {
   const postIds = new Set<string>();
   for (const userId of seedUserIds) {
     const userStub = c.env.DURABLE_USER.getByName(userId);
-    const result = await userStub.resetForDev();
+    const result = await userStub.resetForDev(c.env);
+    for (const postId of result.postIds) {
+      postIds.add(postId);
+    }
+  }
+
+  for (const userId of realUserIds) {
+    const userStub = c.env.DURABLE_USER.getByName(userId);
+    const result = await userStub.resetRelationshipsForDev();
     for (const postId of result.postIds) {
       postIds.add(postId);
     }
@@ -108,10 +116,10 @@ export async function handleDevSeedReset(c: Context<{ Bindings: Env }>) {
   }
 
   if (existingTables.has('x_handle_map')) {
-    const result = await c.env.DB.prepare('DELETE FROM x_handle_map').run();
+    const deletedRows = await deleteRowsByUserIds(c.env.DB, 'x_handle_map', 'user_id', seedUserIds);
     tablesCleared.push({
       table: 'x_handle_map',
-      deletedRows: Number(result.meta.changes ?? 0),
+      deletedRows,
     });
   }
 

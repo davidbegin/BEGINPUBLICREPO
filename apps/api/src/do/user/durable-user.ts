@@ -8,6 +8,10 @@ import {
 import { migrate } from "drizzle-orm/durable-sqlite/migrator";
 import type { GroupType } from "@real-humans/domain/groups";
 import type { ProfileTheme } from "@real-humans/domain/theme";
+import {
+  isDevEnvironment,
+  isRuntimeDevEnabled,
+} from "../../utils/dev-environment";
 import migrations from "./drizzle/migrations";
 import {
   feedTable,
@@ -543,6 +547,23 @@ export class DurableUser extends DurableObject {
     this.ctx.storage.kv.delete(TOP_FRIENDS_KV_KEY);
     this.ctx.storage.kv.delete("user");
     this.user = undefined;
+
+    return {
+      postIds: posts.map((post) => post.postId),
+    };
+  }
+
+  async resetRelationshipsForDev(): Promise<{ postIds: string[] }> {
+    const posts = await this.listPosts();
+    await Promise.all([
+      this.db.delete(postTable),
+      this.db.delete(feedTable),
+      this.db.delete(followerTable),
+      this.db.delete(followingTable),
+      this.db.delete(pendingGroupInvitationTable),
+    ]);
+
+    this.ctx.storage.kv.delete(TOP_FRIENDS_KV_KEY);
 
     return {
       postIds: posts.map((post) => post.postId),
