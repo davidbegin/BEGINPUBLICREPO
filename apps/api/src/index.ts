@@ -6,8 +6,11 @@ import { createAuth } from './auth';
 import { handleAddComment } from './handlers/add-comment';
 import { handleCreatePost } from './handlers/create-post';
 import { handleFollowUser } from './handlers/follow-user';
+import { handleGenerateTheme } from './handlers/generate-theme';
 import { handleGetMyProfileStats } from './handlers/get-my-profile-stats';
+import { handleGetMyTheme } from './handlers/get-my-theme';
 import { handleGetPublicProfile } from './handlers/get-public-profile';
+import { handleGetPublicTheme } from './handlers/get-public-theme';
 import { handleListFeedPosts } from './handlers/list-feed-posts';
 import { handleListMyPosts } from './handlers/list-my-posts';
 import { handleUnfollowUser } from './handlers/unfollow-user';
@@ -67,6 +70,8 @@ const app = new Hono<{ Bindings: Env }>()
   .get('/api/posts/feed', handleListFeedPosts)
   .get('/api/posts/me', handleListMyPosts)
   .get('/api/profile/stats', handleGetMyProfileStats)
+  .get('/api/profile/theme', handleGetMyTheme)
+  .post('/api/profile/theme', handleGenerateTheme)
   .post('/api/follow', handleFollowUser)
   .post('/api/unfollow', handleUnfollowUser)
   .post('/api/groups/open', handleCreateOpenGroup)
@@ -79,6 +84,7 @@ const app = new Hono<{ Bindings: Env }>()
   .post('/api/groups/:groupId/invitations/accept', handleAcceptGroupInvitation)
   .post('/api/groups/:groupId/invitations/reject', handleRejectGroupInvitation)
   .get('/api/groups/:groupId/members', handleListGroupMembers)
+  .get('/api/profiles/:handle/theme', handleGetPublicTheme)
   .get('/api/profiles/:handle', handleGetPublicProfile)
   .post('/api/posts', handleCreatePost)
   .post('/api/posts/:postId/comments', handleAddComment)

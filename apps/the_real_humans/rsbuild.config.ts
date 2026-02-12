@@ -5,6 +5,7 @@ import { withZephyr } from 'zephyr-rsbuild-plugin';
 
 const defaultRemotes = {
   the_number: '',
+  homepage_customizer: '',
 } as const;
 
 // Docs: https://rsbuild.rs/config/

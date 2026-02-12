@@ -1,0 +1,27 @@
+{
+  "name": "homepage_customizer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rsbuild build",
+    "dev": "rsbuild build --watch",
+    "lint": "oxlint src",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
+  "devDependencies": {
+    "@module-federation/rsbuild-plugin": "^2.0.0",
+    "@rsbuild/core": "^1.7.1",
+    "@rsbuild/plugin-react": "^1.4.2",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "oxlint": "^1.45.0",
+    "repo-tsconfig": "workspace:*",
+    "typescript": "^5.9.3",
+    "zephyr-rsbuild-plugin": "^0.1.10"
+  }
+}

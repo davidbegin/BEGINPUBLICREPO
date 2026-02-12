@@ -715,6 +715,54 @@
     cursor: not-allowed;
   }
 
+  .profile-themed {
+    border-radius: inherit;
+    transition: all 300ms ease;
+  }
+
+  @keyframes sparkle {
+    0%,
+    100% {
+      filter: brightness(1);
+    }
+    50% {
+      filter: brightness(1.15) contrast(1.05);
+    }
+  }
+
+  @keyframes rainbow {
+    0% {
+      filter: hue-rotate(0deg);
+    }
+    100% {
+      filter: hue-rotate(360deg);
+    }
+  }
+
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.92;
+      transform: scale(1.005);
+    }
+  }
+
+  @keyframes marquee {
+    0% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(-4px);
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+
   @media (max-width: 52rem) {
     .site-header {
       align-items: start;

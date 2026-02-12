@@ -1,19 +1,26 @@
+import React, { Suspense, useState } from 'react';
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import type { ProfileTheme } from '@real-humans/domain/theme';
 import { authClient } from '../auth-client';
-import { createPost } from '../client';
+import { createPost, generateTheme } from '../client';
 import CreatePostForm from '../components/CreatePostForm';
 import PostList from '../components/PostList';
 import ProfileCard from '../components/ProfileCard';
 import { myProfileStatsQueryOptions } from '../queries/me';
 import { feedPostsQueryOptions, myPostsQueryOptions } from '../queries/posts';
+import { myThemeQueryOptions } from '../queries/theme';
+import { themeToStyle } from '../utils/theme-to-style';
 import type { Post } from '../types/post';
+
+const ThemeCustomizer = React.lazy(() => import('homepage_customizer/ThemeCustomizer'));
 
 export const Route = createFileRoute('/profile')({
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(myPostsQueryOptions),
       context.queryClient.ensureQueryData(myProfileStatsQueryOptions),
+      context.queryClient.ensureQueryData(myThemeQueryOptions),
     ]);
   },
   pendingComponent: () => (
@@ -43,7 +50,11 @@ function Profile() {
   const queryClient = useQueryClient();
   const { data: posts } = useSuspenseQuery(myPostsQueryOptions);
   const { data: myProfileStats } = useSuspenseQuery(myProfileStatsQueryOptions);
+  const { data: themeData } = useSuspenseQuery(myThemeQueryOptions);
+  const [previewTheme, setPreviewTheme] = useState<ProfileTheme | null>(null);
   const viewer = session?.user;
+
+  const activeTheme = previewTheme ?? themeData.theme ?? null;
 
   const createPostMutation = useMutation({
     mutationKey: ['posts', 'create'],
@@ -119,6 +130,20 @@ function Profile() {
     },
   });
 
+  const handleApply = async (theme: ProfileTheme) => {
+    try {
+      await generateTheme(`Apply this exact theme: ${JSON.stringify(theme)}`);
+    } catch {
+      // Silently fail — the preview is still shown
+    }
+    setPreviewTheme(null);
+    queryClient.invalidateQueries({ queryKey: myThemeQueryOptions.queryKey });
+  };
+
+  const handleReset = () => {
+    setPreviewTheme(null);
+  };
+
   if (isPending) {
     return (
       <main className="page-main">
@@ -142,15 +167,25 @@ function Profile() {
   return (
     <main className="page-main">
       <h1 className="page-title">Profile</h1>
-      <ProfileCard
-        name={viewer.name}
-        id={viewer.id}
-        image={viewer.image}
-        followerCount={myProfileStats.followerCount}
-        followingCount={myProfileStats.followingCount}
-      />
-      <CreatePostForm onSubmit={(content) => createPostMutation.mutateAsync(content)} />
-      <PostList posts={posts} title="Posts" emptyMessage="No posts yet." />
+      <div className="profile-themed" style={themeToStyle(activeTheme)}>
+        <ProfileCard
+          name={viewer.name}
+          id={viewer.id}
+          image={viewer.image}
+          followerCount={myProfileStats.followerCount}
+          followingCount={myProfileStats.followingCount}
+        />
+        <CreatePostForm onSubmit={(content) => createPostMutation.mutateAsync(content)} />
+        <PostList posts={posts} title="Posts" emptyMessage="No posts yet." />
+      </div>
+      <Suspense fallback={null}>
+        <ThemeCustomizer
+          currentTheme={themeData.theme ?? null}
+          onPreview={setPreviewTheme}
+          onApply={handleApply}
+          onReset={handleReset}
+        />
+      </Suspense>
     </main>
   );
 }

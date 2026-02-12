@@ -20,8 +20,12 @@
   },
   "pnpm": {
     "onlyBuiltDependencies": [
+      "@sentry/cli",
       "better-sqlite3",
-      "esbuild"
+      "core-js",
+      "esbuild",
+      "sharp",
+      "workerd"
     ]
   }
 }

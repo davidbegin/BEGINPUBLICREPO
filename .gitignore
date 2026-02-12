@@ -4,4 +4,4 @@ tmp
 .dev.vars
 dist
 .dev.vars.prod
-
+.idea/
