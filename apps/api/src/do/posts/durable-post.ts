@@ -1,4 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
+import { MAX_COMMENTS_PER_POST } from '@real-humans/domain/profile';
 
 export type Comment = {
   commentId: string;
@@ -58,6 +59,12 @@ export class DurablePost extends DurableObject<Env> {
   async addComment(userId: string, content: string): Promise<Readonly<Comment>> {
     if (!this.post) {
       throw new Error('Post not found');
+    }
+
+    if (this.post.comments.length >= MAX_COMMENTS_PER_POST) {
+      throw new Error(
+        `Comment limit reached: posts cannot have more than ${String(MAX_COMMENTS_PER_POST)} comments`,
+      );
     }
 
     const comment: Comment = {

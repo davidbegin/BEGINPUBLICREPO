@@ -2,6 +2,7 @@ import type { Context } from "hono";
 import {
   addCommentBodySchema,
   addCommentResponseSchema,
+  MAX_COMMENTS_PER_POST,
   type AddCommentResponse,
 } from "@real-humans/domain/profile";
 import { createAuth } from "../auth";
@@ -33,6 +34,15 @@ export async function handleAddComment(c: Context<{ Bindings: Env }>) {
   const post = await stub.getPost();
   if (!post) {
     return c.json({ error: "Post not found" }, 404);
+  }
+
+  if (post.comments.length >= MAX_COMMENTS_PER_POST) {
+    return c.json(
+      {
+        error: `Comment limit reached: posts cannot have more than ${String(MAX_COMMENTS_PER_POST)} comments`,
+      },
+      403,
+    );
   }
 
   const comment = await stub.addComment(

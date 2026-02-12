@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { MAX_COMMENTS_PER_POST } from '@real-humans/domain/profile';
 import { createComment } from '../client';
 import type { Post as PostType } from '../types/post';
 
@@ -226,31 +227,37 @@ const Post = ({ post, showAuthorId = false }: PostProps) => {
               ))}
             </ul>
           )}
-          <form className="post-comment-form" onSubmit={handleSubmitComment}>
-            <label htmlFor={`post-comment-${post.postId}`} className="post-form__label">
-              Add a comment
-            </label>
-            <textarea
-              id={`post-comment-${post.postId}`}
-              className="post-form__textarea post-comment-form__textarea"
-              value={commentContent}
-              onChange={(event) => setCommentContent(event.target.value)}
-              placeholder="Write a comment..."
-              rows={3}
-              maxLength={2_000}
-              disabled={commentMutation.isPending}
-            />
-            {commentError ? <p className="post-form__error">{commentError}</p> : null}
-            <div className="post-form__actions">
-              <button
-                type="submit"
-                className="post-form__submit"
-                disabled={commentMutation.isPending || commentContent.trim().length === 0}
-              >
-                {commentMutation.isPending ? 'Commenting…' : 'Comment'}
-              </button>
-            </div>
-          </form>
+          {post.comments.length >= MAX_COMMENTS_PER_POST ? (
+            <p className="post-comments__limit-reached">
+              This post has reached the maximum of {MAX_COMMENTS_PER_POST} comments.
+            </p>
+          ) : (
+            <form className="post-comment-form" onSubmit={handleSubmitComment}>
+              <label htmlFor={`post-comment-${post.postId}`} className="post-form__label">
+                Add a comment
+              </label>
+              <textarea
+                id={`post-comment-${post.postId}`}
+                className="post-form__textarea post-comment-form__textarea"
+                value={commentContent}
+                onChange={(event) => setCommentContent(event.target.value)}
+                placeholder="Write a comment..."
+                rows={3}
+                maxLength={2_000}
+                disabled={commentMutation.isPending}
+              />
+              {commentError ? <p className="post-form__error">{commentError}</p> : null}
+              <div className="post-form__actions">
+                <button
+                  type="submit"
+                  className="post-form__submit"
+                  disabled={commentMutation.isPending || commentContent.trim().length === 0}
+                >
+                  {commentMutation.isPending ? 'Commenting…' : 'Comment'}
+                </button>
+              </div>
+            </form>
+          )}
         </section>
       ) : null}
     </article>

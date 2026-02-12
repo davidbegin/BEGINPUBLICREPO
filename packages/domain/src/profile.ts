@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** Hard cap on the number of comments allowed per post. */
+export const MAX_COMMENTS_PER_POST = 100;
+
 export const commentSchema = z.object({
   commentId: z.string(),
   content: z.string(),
