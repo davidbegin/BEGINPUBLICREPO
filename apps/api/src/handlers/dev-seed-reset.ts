@@ -79,7 +79,7 @@ export async function handleDevSeedReset(c: Context<{ Bindings: Env }>) {
   const postIds = new Set<string>();
   for (const userId of seedUserIds) {
     const userStub = c.env.DURABLE_USER.getByName(userId);
-    const result = await userStub.resetForDev(c.env);
+    const result = await userStub.resetForDev();
     for (const postId of result.postIds) {
       postIds.add(postId);
     }
