@@ -132,7 +132,7 @@ function parseCommand(argv: string[]): ParsedCommand {
 
 async function isServerRunningOn8787(): Promise<boolean> {
   try {
-    const response = await fetch(`${API_ORIGIN}/healthcheck`, {
+    const response = await fetch(`${API_ORIGIN}/health`, {
       method: 'GET',
     });
 
@@ -162,8 +162,8 @@ async function ensureServerRunning(): Promise<void> {
 }
 
 async function requestJson(path: string, init: RequestInit): Promise<unknown> {
-    const url = `${API_ORIGIN}${path}`
-    console.log("requesting json: ", url)
+  const url = `${API_ORIGIN}${path}`;
+  console.log("requesting json: ", url);
   const response = await fetch(url, init);
   if (!response.ok) {
     const details = await response.text();
@@ -320,10 +320,10 @@ async function runList(): Promise<void> {
   console.log('');
   console.log(
     'USER ID'.padEnd(28) +
-      'HANDLE'.padEnd(16) +
-      'CONNECTIONS'.padEnd(14) +
-      'FOLLOWERS'.padEnd(12) +
-      'FOLLOWING',
+    'HANDLE'.padEnd(16) +
+    'CONNECTIONS'.padEnd(14) +
+    'FOLLOWERS'.padEnd(12) +
+    'FOLLOWING',
   );
   console.log('-'.repeat(82));
 

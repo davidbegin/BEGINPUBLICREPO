@@ -542,8 +542,8 @@ import { SELF } from 'cloudflare:test';
 import { describe, it, expect } from 'vitest';
 
 describe('API integration', () => {
-  it('should return 200 from healthcheck', async () => {
-    const res = await SELF.fetch('https://fake-host/healthcheck');
+  it('should return 200 from health', async () => {
+    const res = await SELF.fetch('https://fake-host/health');
     expect(res.status).toBe(200);
   });
 });

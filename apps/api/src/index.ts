@@ -32,7 +32,7 @@ import { adminApp } from "./routes/admin";
 import { createDevRouter } from "./routes/dev-router";
 import { parseOrigins } from "./utils/parse-origins";
 
-const app = new Hono<{ Bindings: Env }>()
+const app = new Hono<{ Bindings: Env; }>()
   .use("*", async (c, next) => {
     const origins = parseOrigins(c.env.ALLOWED_ORIGINS);
     const handler = cors({
@@ -45,7 +45,7 @@ const app = new Hono<{ Bindings: Env }>()
     return handler(c, next);
   })
   .use("*", tooLargeRequestBodyGuard(1024))
-  .get("/healthcheck", (c) => {
+  .get("/health", (c) => {
     const payload = {
       ok: true,
       version: 2,
