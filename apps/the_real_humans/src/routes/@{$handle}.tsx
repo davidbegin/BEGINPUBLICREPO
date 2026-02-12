@@ -2,7 +2,7 @@ import React, { Suspense, useState } from 'react';
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import type { MyProfileStatsResponse, PublicProfileResponse } from '@real-humans/domain/profile';
-import type { ProfileTheme } from '@real-humans/domain/theme';
+import { profileThemeSchema, type ProfileTheme } from '@real-humans/domain/theme';
 import { ApiError, UserNotFoundError, followUser, generateTheme, unfollowUser } from '../client';
 import { authClient } from '../auth-client';
 import PostList from '../components/PostList';
@@ -71,15 +71,33 @@ function PublicProfile() {
 
   const activeTheme = previewTheme ?? themeData.theme ?? null;
 
-  const handleApply = async (theme: ProfileTheme) => {
+  const handleApply = async (theme: unknown) => {
+    const parsedTheme = profileThemeSchema.safeParse(theme);
+    if (!parsedTheme.success) {
+      return;
+    }
+
     try {
-      await generateTheme(`Apply this exact theme: ${JSON.stringify(theme)}`);
+      await generateTheme(`Apply this exact theme: ${JSON.stringify(parsedTheme.data)}`);
     } catch {
       // Silently fail
     }
     setPreviewTheme(null);
     queryClient.invalidateQueries({ queryKey: themeQueryOpts.queryKey });
     queryClient.invalidateQueries({ queryKey: myThemeQueryOptions.queryKey });
+  };
+
+  const handlePreview = (theme: unknown) => {
+    const parsedTheme = profileThemeSchema.safeParse(theme);
+    if (!parsedTheme.success) {
+      return;
+    }
+
+    setPreviewTheme(parsedTheme.data);
+  };
+
+  const handleApplyFromCustomizer = (theme: unknown) => {
+    void handleApply(theme);
   };
 
   const handleReset = () => {
@@ -182,8 +200,8 @@ function PublicProfile() {
         <Suspense fallback={null}>
           <ThemeCustomizer
             currentTheme={themeData.theme ?? null}
-            onPreview={setPreviewTheme}
-            onApply={handleApply}
+            onPreview={handlePreview}
+            onApply={handleApplyFromCustomizer}
             onReset={handleReset}
           />
         </Suspense>

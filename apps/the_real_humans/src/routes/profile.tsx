@@ -2,7 +2,7 @@ import React, { Suspense, useState } from 'react';
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import type { FriendsOverviewResponse } from '@real-humans/domain/friends';
-import type { ProfileTheme } from '@real-humans/domain/theme';
+import { profileThemeSchema, type ProfileTheme } from '@real-humans/domain/theme';
 import { authClient } from '../auth-client';
 import { addTopFriend, createPost, generateTheme, removeTopFriend, reorderTopFriends } from '../client';
 import ConnectionsPanel from '../components/ConnectionsPanel';
@@ -143,14 +143,32 @@ function Profile() {
     },
   });
 
-  const handleApply = async (theme: ProfileTheme) => {
+  const handleApply = async (theme: unknown) => {
+    const parsedTheme = profileThemeSchema.safeParse(theme);
+    if (!parsedTheme.success) {
+      return;
+    }
+
     try {
-      await generateTheme(`Apply this exact theme: ${JSON.stringify(theme)}`);
+      await generateTheme(`Apply this exact theme: ${JSON.stringify(parsedTheme.data)}`);
     } catch {
       // Silently fail — the preview is still shown
     }
     setPreviewTheme(null);
     queryClient.invalidateQueries({ queryKey: myThemeQueryOptions.queryKey });
+  };
+
+  const handlePreview = (theme: unknown) => {
+    const parsedTheme = profileThemeSchema.safeParse(theme);
+    if (!parsedTheme.success) {
+      return;
+    }
+
+    setPreviewTheme(parsedTheme.data);
+  };
+
+  const handleApplyFromCustomizer = (theme: unknown) => {
+    void handleApply(theme);
   };
 
   const handleReset = () => {
@@ -305,8 +323,8 @@ function Profile() {
       <Suspense fallback={null}>
         <ThemeCustomizer
           currentTheme={themeData.theme ?? null}
-          onPreview={setPreviewTheme}
-          onApply={handleApply}
+          onPreview={handlePreview}
+          onApply={handleApplyFromCustomizer}
           onReset={handleReset}
         />
       </Suspense>
