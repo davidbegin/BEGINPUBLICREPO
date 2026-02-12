@@ -231,18 +231,25 @@ describe('DurableUser', () => {
 
     const frankFollowsAliceBack = await aliceStub.followUserByID('frank-top');
     await waitForFollowWorkflow(frankFollowsAliceBack.workflowInstanceId);
-
     await expect(aliceStub.addTopFriend('frank-top')).resolves.toEqual({
       ok: false,
       error: 'top_friends_list_full',
     });
 
     await aliceStub.removeTopFriend('charlie-top');
-
     expect(await aliceStub.getTopFriends()).toEqual([
       { rank: 1, userId: 'bob-top' },
       { rank: 2, userId: 'diana-top' },
       { rank: 3, userId: 'evan-top' },
     ]);
+
+    await aliceStub.addTopFriend('frank-top')
+    expect(await aliceStub.getTopFriends()).toEqual([
+      { rank: 1, userId: 'bob-top' },
+      { rank: 2, userId: 'diana-top' },
+      { rank: 3, userId: 'evan-top' },
+      { rank: 4, userId: 'frank-top' },
+    ]);
+
   });
 });
