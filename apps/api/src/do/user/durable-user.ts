@@ -361,6 +361,37 @@ export class DurableUser extends DurableObject {
     return this.db.select().from(followingTable);
   }
 
+  async getFollowingPaginated(
+    cursor: { timestamp: number; id: string } | null,
+    limit: number = 20,
+  ): Promise<SelectFollowing[]> {
+    const safeLimit = Math.min(limit, 1000);
+
+    if (!cursor) {
+      return this.db
+        .select()
+        .from(followingTable)
+        .orderBy(desc(followingTable.timestamp), desc(followingTable.followingId))
+        .limit(safeLimit);
+    }
+
+    const cursorDate = new Date(cursor.timestamp * 1000);
+    return this.db
+      .select()
+      .from(followingTable)
+      .where(
+        or(
+          lt(followingTable.timestamp, cursorDate),
+          and(
+            eq(followingTable.timestamp, cursorDate),
+            lt(followingTable.followingId, cursor.id),
+          ),
+        ),
+      )
+      .orderBy(desc(followingTable.timestamp), desc(followingTable.followingId))
+      .limit(safeLimit);
+  }
+
   async upsertPendingGroupInvitation(input: {
     groupId: string;
     groupName: string;

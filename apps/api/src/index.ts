@@ -15,6 +15,7 @@ import { handleListMyPosts } from "./handlers/list-my-posts";
 import { handleUnfollowUser } from "./handlers/unfollow-user";
 import { handleAddTopFriend } from "./handlers/friends/add-top-friend";
 import { handleGetFollowers } from "./handlers/friends/get-followers";
+import { handleGetFollowing } from "./handlers/friends/get-following";
 import { handleGetFriendsOverview } from "./handlers/friends/get-friends-overview";
 import { handleRemoveTopFriend } from "./handlers/friends/remove-top-friend";
 import { handleReorderTopFriends } from "./handlers/friends/reorder-top-friends";
@@ -76,6 +77,7 @@ const app = new Hono<{ Bindings: Env; }>()
   .post("/api/follow", handleFollowUser)
   .post("/api/unfollow", handleUnfollowUser)
   .get("/api/friends/followers", handleGetFollowers)
+  .get("/api/friends/following", handleGetFollowing)
   .get("/api/friends/overview", handleGetFriendsOverview)
   .post("/api/friends/top", handleAddTopFriend)
   .delete("/api/friends/top", handleRemoveTopFriend)

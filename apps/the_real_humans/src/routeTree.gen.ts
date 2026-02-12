@@ -21,6 +21,7 @@ const GroupsLazyImport = createFileRoute('/groups')();
 const GroupGroupIdLazyImport = createFileRoute('/group/$groupId')();
 const ProfileLazyImport = createFileRoute('/profile')();
 const ProfileFollowersLazyImport = createFileRoute('/profile/followers')();
+const ProfileFollowingLazyImport = createFileRoute('/profile/following')();
 const AtHandleLazyImport = createFileRoute('/@{$handle}')();
 
 // Create/Update Routes
@@ -55,6 +56,12 @@ const ProfileFollowersLazyRoute = ProfileFollowersLazyImport.update({
   getParentRoute: () => rootRoute,
 } as any).lazy(() => import('./routes/profile.followers').then((d) => d.Route));
 
+const ProfileFollowingLazyRoute = ProfileFollowingLazyImport.update({
+  id: '/profile/following',
+  path: '/profile/following',
+  getParentRoute: () => rootRoute,
+} as any).lazy(() => import('./routes/profile.following').then((d) => d.Route));
+
 const AtHandleLazyRoute = AtHandleLazyImport.update({
   id: '/@{$handle}',
   path: '/@{$handle}',
@@ -84,6 +91,13 @@ declare module '@tanstack/react-router' {
       path: '/profile/followers';
       fullPath: '/profile/followers';
       preLoaderRoute: typeof ProfileFollowersLazyImport;
+      parentRoute: typeof rootRoute;
+    };
+    '/profile/following': {
+      id: '/profile/following';
+      path: '/profile/following';
+      fullPath: '/profile/following';
+      preLoaderRoute: typeof ProfileFollowingLazyImport;
       parentRoute: typeof rootRoute;
     };
     '/groups': {
@@ -118,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/groups': typeof GroupsLazyRoute;
   '/profile': typeof ProfileLazyRoute;
   '/profile/followers': typeof ProfileFollowersLazyRoute;
+  '/profile/following': typeof ProfileFollowingLazyRoute;
   '/@{$handle}': typeof AtHandleLazyRoute;
 }
 
@@ -127,6 +142,7 @@ export interface FileRoutesByTo {
   '/groups': typeof GroupsLazyRoute;
   '/profile': typeof ProfileLazyRoute;
   '/profile/followers': typeof ProfileFollowersLazyRoute;
+  '/profile/following': typeof ProfileFollowingLazyRoute;
   '/@{$handle}': typeof AtHandleLazyRoute;
 }
 
@@ -137,15 +153,16 @@ export interface FileRoutesById {
   '/groups': typeof GroupsLazyRoute;
   '/profile': typeof ProfileLazyRoute;
   '/profile/followers': typeof ProfileFollowersLazyRoute;
+  '/profile/following': typeof ProfileFollowingLazyRoute;
   '/@{$handle}': typeof AtHandleLazyRoute;
 }
 
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '/' | '/group/$groupId' | '/groups' | '/profile' | '/profile/followers' | '/@{$handle}';
+  fullPaths: '/' | '/group/$groupId' | '/groups' | '/profile' | '/profile/followers' | '/profile/following' | '/@{$handle}';
   fileRoutesByTo: FileRoutesByTo;
-  to: '/' | '/group/$groupId' | '/groups' | '/profile' | '/profile/followers' | '/@{$handle}';
-  id: '__root__' | '/' | '/group/$groupId' | '/groups' | '/profile' | '/profile/followers' | '/@{$handle}';
+  to: '/' | '/group/$groupId' | '/groups' | '/profile' | '/profile/followers' | '/profile/following' | '/@{$handle}';
+  id: '__root__' | '/' | '/group/$groupId' | '/groups' | '/profile' | '/profile/followers' | '/profile/following' | '/@{$handle}';
   fileRoutesById: FileRoutesById;
 }
 
@@ -155,6 +172,7 @@ export interface RootRouteChildren {
   GroupsLazyRoute: typeof GroupsLazyRoute;
   ProfileLazyRoute: typeof ProfileLazyRoute;
   ProfileFollowersLazyRoute: typeof ProfileFollowersLazyRoute;
+  ProfileFollowingLazyRoute: typeof ProfileFollowingLazyRoute;
   AtHandleLazyRoute: typeof AtHandleLazyRoute;
 }
 
@@ -164,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   GroupsLazyRoute: GroupsLazyRoute,
   ProfileLazyRoute: ProfileLazyRoute,
   ProfileFollowersLazyRoute: ProfileFollowersLazyRoute,
+  ProfileFollowingLazyRoute: ProfileFollowingLazyRoute,
   AtHandleLazyRoute: AtHandleLazyRoute,
 };
 
@@ -182,6 +201,7 @@ export const routeTree = rootRoute
         "/groups",
         "/profile",
         "/profile/followers",
+        "/profile/following",
         "/@{$handle}"
       ]
     },
@@ -193,6 +213,9 @@ export const routeTree = rootRoute
     },
     "/profile/followers": {
       "filePath": "profile.followers.tsx"
+    },
+    "/profile/following": {
+      "filePath": "profile.following.tsx"
     },
     "/group/$groupId": {
       "filePath": "group.$groupId.tsx"

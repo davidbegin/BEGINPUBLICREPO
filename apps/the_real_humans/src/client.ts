@@ -7,6 +7,7 @@ import type { AppType } from 'api/src/contract';
 import type { FollowUserResponse, UnfollowUserResponse } from '@real-humans/domain/follow';
 import type {
   FollowersResponse,
+  FollowingResponse,
   FriendsOverviewResponse,
   UpdateTopFriendsResponse,
 } from '@real-humans/domain/friends';
@@ -270,6 +271,23 @@ export async function getFollowers({
 
   if (res.status === 401) return null;
   if (!res.ok) return parseApiError(res, 'Failed to load followers');
+  return res.json();
+}
+
+export async function getFollowing({
+  cursor,
+  signal,
+}: {
+  cursor?: string;
+  signal?: AbortSignal;
+} = {}): Promise<FollowingResponse | null> {
+  const res = await client.api.friends.following.$get(
+    { query: cursor ? { cursor } : {} },
+    { init: { signal } },
+  );
+
+  if (res.status === 401) return null;
+  if (!res.ok) return parseApiError(res, 'Failed to load following');
   return res.json();
 }
 

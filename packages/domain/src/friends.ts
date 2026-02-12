@@ -56,3 +56,9 @@ export const followersResponseSchema = paginatedFriendListSchema.extend({
 });
 
 export type FollowersResponse = z.infer<typeof followersResponseSchema>;
+
+export const followingResponseSchema = paginatedFriendListSchema.extend({
+  following: z.array(friendListItemSchema),
+});
+
+export type FollowingResponse = z.infer<typeof followingResponseSchema>;

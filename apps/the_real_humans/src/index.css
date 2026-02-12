@@ -1099,20 +1099,20 @@
     padding: 0;
     list-style: none;
     display: grid;
-    gap: var(--space-4);
-    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    gap: var(--space-6);
+    grid-template-columns: repeat(5, 1fr);
   }
 
   .follower-grid__item {
     display: grid;
     justify-items: center;
-    gap: var(--space-2);
+    gap: var(--space-3);
     text-align: center;
   }
 
   .follower-grid__avatar {
-    inline-size: 4.5rem;
-    block-size: 4.5rem;
+    inline-size: 6rem;
+    block-size: 6rem;
     border-radius: var(--radius-pill);
     overflow: hidden;
     border: var(--line);
@@ -1134,13 +1134,13 @@
     color: var(--color-accent);
     font-family: var(--font-mono);
     font-weight: 700;
-    font-size: 1.4rem;
+    font-size: 1.8rem;
   }
 
   .follower-grid__name {
     margin: 0;
     color: var(--color-text);
-    font-size: 0.85rem;
+    font-size: 0.95rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1150,7 +1150,7 @@
   .follower-grid__handle {
     margin: 0;
     color: var(--color-text-muted);
-    font-size: 0.78rem;
+    font-size: 0.85rem;
     font-family: var(--font-mono);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1159,6 +1159,10 @@
   }
 
   @media (max-width: 52rem) {
+    .follower-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
     .site-header {
       align-items: start;
       flex-wrap: wrap;
