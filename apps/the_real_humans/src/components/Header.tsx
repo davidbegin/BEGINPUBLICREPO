@@ -1,20 +1,10 @@
 import { Link } from '@tanstack/react-router';
-import { client } from '../client';
 import { authClient } from '../auth-client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 const Header = () => {
-  const [healthy, setHealthy] = useState<boolean | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { data: session } = authClient.useSession();
-
-  useEffect(() => {
-    client.healthcheck
-      .$get()
-      .then((res) => res.json())
-      .then((data) => setHealthy(data.ok))
-      .catch(() => setHealthy(false));
-  }, []);
 
   const handleTwitterLogin = async () => {
     await authClient.signIn.social({
@@ -43,9 +33,6 @@ const Header = () => {
           <Link to="/groups">Groups</Link>
           <Link to="/profile">Profile</Link>
         </nav>
-        <span className="header-health">
-          {healthy === null ? '(checking API...)' : healthy ? '(API healthy)' : '(API unreachable)'}
-        </span>
       </div>
       <div className="header-right">
         {session?.user ? (
