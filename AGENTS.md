@@ -286,6 +286,7 @@ const showRouterDevtools =
 - both KV APIs share the same `SqliteKv` instance and `_cf_KV` table in the workerd runtime (confirmed via workerd source: `src/workerd/util/sqlite-kv.c++`)
 - prefer **sync KV** (`ctx.storage.kv`) over async KV (`ctx.storage.get/put`) — simpler, no `await`, same SQLite backing. Use for simple key-value state (e.g. caching a user object).
 - drizzle-orm `durable-sqlite` wraps the sync SQL API; its methods return promises but execute synchronously under the hood
+- every Durable Object constructor MUST call `ctx.blockConcurrencyWhile(...)` for startup initialization. If a DO has SQL schema migrations (Drizzle or raw SQL), run them inside that block (`await this.migrate()`) before serving any RPC/fetch calls. Do not create dummy migrations for KV-only DOs.
 
 #### DurableUser
 
