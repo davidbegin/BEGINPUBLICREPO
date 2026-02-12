@@ -1,9 +1,7 @@
 const ALWAYS_ALLOWED_ORIGINS = [
   'https://realhumans.app',
   'https://www.realhumans.app',
-  'https://therealhumans.app',
-  'https://www.therealhumans.app',
-  'https://api.therealhumans.app',
+  'https://api.realhumans.app',
 ];
 
 /**
@@ -13,15 +11,15 @@ const ALWAYS_ALLOWED_ORIGINS = [
 export function parseOrigins(raw: string | undefined): string[] {
   const configuredOrigins = raw
     ? raw
-        .split(',')
-        .map((origin) => {
-          try {
-            return new URL(origin.trim()).origin;
-          } catch {
-            return origin.trim();
-          }
-        })
-        .filter(Boolean)
+      .split(',')
+      .map((origin) => {
+        try {
+          return new URL(origin.trim()).origin;
+        } catch {
+          return origin.trim();
+        }
+      })
+      .filter(Boolean)
     : ['http://localhost:3000'];
 
   return [...new Set([...ALWAYS_ALLOWED_ORIGINS, ...configuredOrigins])];

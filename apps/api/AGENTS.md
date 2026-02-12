@@ -5,7 +5,7 @@
 
 ## Overview
 
-Cloudflare Workers API (Hono + better-auth + Durable Objects + Workflows). Worker name: `trhapi`. Custom domain: `api.therealhumans.app`.
+Cloudflare Workers API (Hono + better-auth + Durable Objects + Workflows). Worker name: `trhapi`. Custom domain: `api.realhumans.app`.
 
 ## Structure
 

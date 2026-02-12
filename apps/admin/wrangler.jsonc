@@ -4,11 +4,11 @@
   "compatibility_date": "2026-02-10",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
-  "routes": [{ "pattern": "admin.therealhumans.app", "custom_domain": true }],
+  "routes": [{ "pattern": "admin.realhumans.app", "custom_domain": true }],
   "observability": {
     "enabled": true,
   },
   "vars": {
-    "API_URL": "https://api.therealhumans.app",
+    "API_URL": "https://api.realhumans.app",
   },
 }

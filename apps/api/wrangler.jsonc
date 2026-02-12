@@ -51,7 +51,7 @@
 
   "routes": [
     {
-      "pattern": "api.therealhumans.app",
+      "pattern": "api.realhumans.app",
       "custom_domain": true,
     },
   ],

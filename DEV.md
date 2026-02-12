@@ -17,7 +17,7 @@ ZE_PUBLIC_PUBLIC_API_URL=http://localhost:8787
 
 ### prod
 * ci
-* therealhumans.app setup
+* realhumans.app setup
  * zephyr dev and prod envs
 
 ### profile page
