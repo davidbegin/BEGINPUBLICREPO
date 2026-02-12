@@ -13,7 +13,8 @@ CREATE TABLE `group` (
 	FOREIGN KEY (`owner_user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE set null
 );
 --> statement-breakpoint
-CREATE INDEX `group_owner_user_id_idx` ON `group` (`owner_user_id`);--> statement-breakpoint
+CREATE INDEX `group_owner_user_id_idx` ON `group` (`owner_user_id`);
+--> statement-breakpoint
 CREATE TABLE `group_member_index` (
 	`group_id` text NOT NULL,
 	`user_id` text NOT NULL,
@@ -24,6 +25,6 @@ CREATE TABLE `group_member_index` (
 	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE INDEX `group_member_index_group_id_idx` ON `group_member_index` (`group_id`);--> statement-breakpoint
-CREATE INDEX `group_member_index_user_id_idx` ON `group_member_index` (`user_id`);--> statement-breakpoint
-ALTER TABLE `user` ADD `banned` integer DEFAULT false NOT NULL;
+CREATE INDEX `group_member_index_group_id_idx` ON `group_member_index` (`group_id`);
+--> statement-breakpoint
+CREATE INDEX `group_member_index_user_id_idx` ON `group_member_index` (`user_id`);
