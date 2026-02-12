@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+		"build": "wrangler deploy --dry-run",
     "clean:local:cf-state": "bash ./scripts/clean-local-cf-state.sh",
     "clean:local:cf-state:force": "bash ./scripts/clean-local-cf-state.sh --force",
     "dev": "wrangler dev",
