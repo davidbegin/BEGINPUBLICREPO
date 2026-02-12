@@ -452,13 +452,6 @@
     inline-size: 100%;
   }
 
-  .profile-connections-actions {
-    margin-block-start: var(--space-4);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
   .profile-details {
     margin: 0;
     display: flex;
@@ -490,6 +483,17 @@
     font-size: 0.84rem;
     color: color-mix(in oklab, var(--color-text) 86%, var(--color-accent) 14%);
     word-break: break-all;
+  }
+
+  .profile-detail__link {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+  }
+
+  .profile-detail__link:hover {
+    color: var(--color-text);
   }
 
   .top-friends {

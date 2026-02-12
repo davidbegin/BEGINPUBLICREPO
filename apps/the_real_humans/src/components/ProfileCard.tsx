@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from '@tanstack/react-router';
 
 type ProfileCardProps = {
   name: string | null | undefined;
@@ -7,6 +8,9 @@ type ProfileCardProps = {
   handle?: string;
   followerCount?: number;
   followingCount?: number;
+  /** When set, follower/following counts become links to these paths */
+  followersHref?: string;
+  followingHref?: string;
   action?: ReactNode;
 };
 
@@ -17,6 +21,8 @@ const ProfileCard = ({
   handle,
   followerCount,
   followingCount,
+  followersHref,
+  followingHref,
   action,
 }: ProfileCardProps) => {
   return (
@@ -51,13 +57,29 @@ const ProfileCard = ({
         {typeof followerCount === 'number' ? (
           <div className="profile-detail">
             <dt>Followers</dt>
-            <dd>{followerCount}</dd>
+            <dd>
+              {followersHref ? (
+                <Link to={followersHref} className="profile-detail__link">
+                  {followerCount}
+                </Link>
+              ) : (
+                followerCount
+              )}
+            </dd>
           </div>
         ) : null}
         {typeof followingCount === 'number' ? (
           <div className="profile-detail">
             <dt>Following</dt>
-            <dd>{followingCount}</dd>
+            <dd>
+              {followingHref ? (
+                <Link to={followingHref} className="profile-detail__link">
+                  {followingCount}
+                </Link>
+              ) : (
+                followingCount
+              )}
+            </dd>
           </div>
         ) : null}
       </dl>

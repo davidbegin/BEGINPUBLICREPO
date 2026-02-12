@@ -252,15 +252,9 @@ function Profile() {
           image={viewer.image}
           followerCount={myProfileStats.followerCount}
           followingCount={myProfileStats.followingCount}
+          followersHref="/profile/followers"
+          followingHref="/profile/following"
         />
-        <div className="profile-connections-actions">
-          <a href="/profile/followers" className="top-friends__button">
-            View followers
-          </a>
-          <a href="/profile/following" className="top-friends__button">
-            View following
-          </a>
-        </div>
         <TopFriendsSection
           topFriends={resolvedOverview.topFriends}
           onOpenAddPanel={openTopFriendPicker}
