@@ -5,8 +5,11 @@
   "type": "module",
   "scripts": {
     "build": "wrangler deploy --dry-run",
+    "clean:local:cf-state": "bash ./scripts/clean-local-cf-state.sh",
+    "clean:local:cf-state:force": "bash ./scripts/clean-local-cf-state.sh --force",
     "dev": "wrangler dev",
     "migrate": "wrangler d1 migrations apply the-real-humans",
+    "refresh": "bash ./scripts/clean-local-cf-state.sh --force --include-miniflare",
     "format": "oxlint --fix src test scripts",
     "format:check": "oxlint src test scripts",
     "lint": "oxlint src",

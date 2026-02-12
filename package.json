@@ -9,6 +9,7 @@
     "dev:server": "DEV=true pnpm --filter api dev",
     "build": "pnpm -r build",
     "migrate": "pnpm -r --if-present migrate",
+    "refresh": "bash scripts/refresh.sh",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
