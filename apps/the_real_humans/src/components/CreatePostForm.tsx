@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { createPost } from '../client';
 
 type CreatePostFormProps = {
-  onCreated?: () => void | Promise<void>;
+  onSubmit: (content: string) => Promise<void>;
 };
 
-const CreatePostForm = ({ onCreated }: CreatePostFormProps) => {
+const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
   const [content, setContent] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -16,9 +15,13 @@ const CreatePostForm = ({ onCreated }: CreatePostFormProps) => {
     setIsSubmitting(true);
 
     try {
-      await createPost(content);
+      const trimmedContent = content.trim();
+      if (!trimmedContent) {
+        return;
+      }
+
+      await onSubmit(trimmedContent);
       setContent('');
-      await onCreated?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create post');
     } finally {
