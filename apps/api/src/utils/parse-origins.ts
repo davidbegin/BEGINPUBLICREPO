@@ -1,4 +1,6 @@
 const ALWAYS_ALLOWED_ORIGINS = [
+  'https://realhumans.app',
+  'https://www.realhumans.app',
   'https://therealhumans.app',
   'https://www.therealhumans.app',
   'https://api.therealhumans.app',
