@@ -11,11 +11,17 @@ const showRouterDevtools =
 function RootComponent() {
   const fireConfetti = useCallback(() => {
     import('canvas-confetti').then(({ default: confetti }) => {
+      const eggplant = confetti.shapeFromText({ text: '\u{1F346}', scalar: 2 });
       confetti({
-        particleCount: 100,
-        spread: 70,
-        origin: { x: 0.5, y: 0.6 },
-        useWorker: true,
+        particleCount: 50,
+        spread: 100,
+        origin: { x: 0.5, y: 0.5 },
+        gravity: 5,
+        ticks: 50,
+        decay: 0.85,
+        scalar: 2,
+        shapes: [eggplant],
+        flat: true,
       });
     });
   }, []);
