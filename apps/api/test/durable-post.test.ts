@@ -38,7 +38,7 @@ describe('DurablePost', () => {
     expect(dPosts).toHaveLength(1);
     expect(dPosts[0].postId).toBe(post.postId);
 
-    // Step 4: Verify the post appears in D==8's feed (author sees their own post)
+    // Step 4: Verify the author does NOT see their own post in feed
     const dFeed = await userDStub.listFeed();
     expect(dFeed).toHaveLength(0);
 

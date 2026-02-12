@@ -44,16 +44,11 @@ async function ensureAuthorRefs(
   authorStub: ReturnType<Env['DURABLE_USER']['getByName']>,
   postId: string,
 ): Promise<void> {
-  const [postRefs, feedRefs] = await Promise.all([authorStub.listPosts(), authorStub.listFeed()]);
+  const postRefs = await authorStub.listPosts();
   const hasPostRef = postRefs.some((item) => item.postId === postId);
-  const hasFeedRef = feedRefs.some((item) => item.postId === postId);
 
   if (!hasPostRef) {
     await authorStub.createPost({ postId });
-  }
-
-  if (!hasFeedRef) {
-    await authorStub.addToFeed({ postId });
   }
 }
 
@@ -176,11 +171,6 @@ export async function handleDevSeed(c: Context<{ Bindings: Env }>) {
     await waitFor(`author post ref ${seededPost.postId}`, async () => {
       const postRefs = await authorStub.listPosts();
       return postRefs.some((item) => item.postId === seededPost.postId);
-    });
-
-    await waitFor(`author feed ref ${seededPost.postId}`, async () => {
-      const feedRefs = await authorStub.listFeed();
-      return feedRefs.some((item) => item.postId === seededPost.postId);
     });
 
     const followers = await authorStub.getFollowers();

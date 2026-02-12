@@ -18,7 +18,7 @@ Both APIs share the same underlying SQLite database in the DO instance.
 | Table       | PK             | Represents                                              |
 | ----------- | -------------- | ------------------------------------------------------- |
 | `post`      | `post_id`      | Posts this user authored (references, not full content) |
-| `feed`      | `post_id`      | Posts this user should see (own + followed users')      |
+| `feed`      | `post_id`      | Posts this user should see (followed users')             |
 | `follower`  | `follower_id`  | Who follows this user                                   |
 | `following` | `following_id` | Who this user follows                                   |
 
@@ -45,7 +45,7 @@ To add a migration: edit `drizzle/schema.ts` -> `pnpm dlx drizzle-kit generate -
 | `createPost`      | `post` table      | CreatePostWorkflow step 2, handler                      |
 | `removePost`      | `post` table      | DeletePostWorkflow, CreatePostWorkflow rollback         |
 | `listPosts`       | —                 | `handleListMyPosts`                                     |
-| `addToFeed`       | `feed` table      | CreatePostWorkflow (author + fan-out)                   |
+| `addToFeed`       | `feed` table      | CreatePostWorkflow follower fan-out                      |
 | `removeFromFeed`  | `feed` table      | DeletePostWorkflow fan-out                              |
 | `listFeed`        | —                 | **No route yet**                                        |
 | `insertFollowerUserId`     | `follower` table  | FollowUserWorkflow                                      |

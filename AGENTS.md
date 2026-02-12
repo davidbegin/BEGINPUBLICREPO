@@ -293,7 +293,7 @@ const showRouterDevtools =
 - one instance per user, keyed by `user.id` via `getByName(userId)`
 - stores user profile in sync KV (`ctx.storage.kv`)
 - stores authored post references (`post` table: `post_id` PK + `timestamp`) — posts this user created
-- stores feed references (`feed` table: `post_id` PK + `timestamp`) — posts this user should see (own + followed users')
+- stores feed references (`feed` table: `post_id` PK + `timestamp`) — posts this user should see (followed users')
 - stores follower relationships (`follower` table: `follower_id` PK + `timestamp`) — who follows this user
 - stores following relationships (`following` table: `following_id` PK + `timestamp`) — who this user follows
 - methods: `createUser`, `createPost`, `listPosts`, `removePost`, `addToFeed`, `removeFromFeed`, `listFeed`, `getStoredUser`, `insertFollowerUserId`, `removeFollower`, `getFollowers`, `addFollowing`, `removeFollowing`, `getFollowing`
@@ -310,7 +310,7 @@ const showRouterDevtools =
 - `step.do` and `step.undo` results are **cached** by the Cloudflare Workflows runtime — once a step completes, re-invocations replay the cached result; the `run`/`undo` callbacks do not re-execute
 - DO mutations should still be idempotent (`onConflictDoNothing`) as a defense-in-depth measure
 - `CreatePostWorkflow` fans out a new post to followers' feeds
-  - adds post ref to author's `post` table (authored) AND `feed` table (so author sees own post)
+  - adds post ref to author's `post` table (authored)
   - fan-out queries the author's DurableUser for followers (not D1 `user` table)
   - each follower write adds to the follower's `feed` table (not their `post` table)
   - fan-out writes all followers' feeds in a single batched step (`Promise.all`) with 3 retries
@@ -321,7 +321,7 @@ const showRouterDevtools =
 - `DeletePostWorkflow` removes a post and fans out deletion to all followers' feeds (inverse of CreatePostWorkflow)
   - snapshots the post + fetches followers for rollback data
   - fan-out: removes post ref from each follower's `feed` table (each its own durable step)
-  - removes post ref from author's `post` table + `feed` table, then deletes from DurablePost
+  - removes post ref from author's `post` table, then deletes from DurablePost
   - rollback uses `restorePost` (not `createPost`) to avoid re-triggering CreatePostWorkflow
 - all workflows use `cf-workflow-rollback` for saga-style compensation on failure
 
@@ -562,8 +562,10 @@ describe('API integration', () => {
 #### Isolated Storage
 
 - Each test file gets an isolated miniflare environment by default, so DOs do not leak state between files.
-- D1 migrations may need to be applied in a `beforeAll` hook so tables exist.
+- Apply checked-in migrations in test setup (`beforeAll`) so schema matches production.
+- Do not create tables inline in tests. Test schema must come from repo migrations.
 - Auth-dependent routes require seeding a session in D1 or bypassing auth in tests.
 
 <Rule>The test script for all apps must be `vitest run`. Do not use `tsx --test` or `node --test`.</Rule>
 <Rule>Never mock Cloudflare bindings. Tests run inside `workerd` with real simulated bindings via `@cloudflare/vitest-pool-workers`.</Rule>
+<Rule>Never write raw SQL strings in test files for schema/migrations (no inline `CREATE TABLE`, `ALTER TABLE`, etc.). Use migration files/utilities only.</Rule>

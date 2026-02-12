@@ -37,17 +37,15 @@ export class CreatePostWorkflow extends WorkflowEntrypoint<
         },
       });
 
-      // Step 2: Add post ref to the author's post table + feed (with rollback)
-      await step.doWithRollback("add post to author posts and feed", {
+      // Step 2: Add post ref to the author's post table (with rollback)
+      await step.doWithRollback("add post to author posts", {
         run: async () => {
           const authorStub = this.env.DURABLE_USER.getByName(userId);
           await authorStub.createPost({ postId });
-          await authorStub.addToFeed({ postId });
         },
         undo: async () => {
           const authorStub = this.env.DURABLE_USER.getByName(userId);
           await authorStub.removePost(postId);
-          await authorStub.removeFromFeed(postId);
         },
       });
 

@@ -65,18 +65,16 @@ export class DeletePostWorkflow extends WorkflowEntrypoint<
         });
       }
 
-      // Step 3: Remove post ref from author's posts + feed
-      await step.doWithRollback("remove post from author posts and feed", {
+      // Step 3: Remove post ref from author's posts
+      await step.doWithRollback("remove post from author posts", {
         run: async () => {
           const authorStub = this.env.DURABLE_USER.getByName(userId);
           await authorStub.removePost(postId);
-          await authorStub.removeFromFeed(postId);
           return postId;
         },
         undo: async () => {
           const authorStub = this.env.DURABLE_USER.getByName(userId);
           await authorStub.createPost({ postId });
-          await authorStub.addToFeed({ postId });
         },
       });
 

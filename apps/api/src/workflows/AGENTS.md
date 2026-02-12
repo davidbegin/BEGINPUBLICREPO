@@ -31,7 +31,7 @@ try {
 ## CreatePostWorkflow
 
 1. Register rollback to delete post from `DurablePost`
-2. Add post ref to author's `post` + `feed` tables
+2. Add post ref to author's `post` table
 3. Fetch author's follower IDs
 4. Batched fan-out: add post to all followers' `feed` tables (`Promise.all`, 3 retries)
 
@@ -41,7 +41,7 @@ Rollback: reverse all in LIFO order.
 
 1. Snapshot post content + fetch follower IDs (for rollback data)
 2. Per-follower: remove post from each follower's `feed` (individual durable steps)
-3. Remove post from author's `post` + `feed` tables
+3. Remove post from author's `post` table
 4. Delete from `DurablePost`
 
 Rollback uses `restorePost` (not `createPost`) to avoid re-triggering `CreatePostWorkflow`.
