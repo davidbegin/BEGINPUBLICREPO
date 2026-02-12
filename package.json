@@ -10,6 +10,7 @@
     "build": "pnpm -r build",
     "migrate": "pnpm -r --if-present migrate",
     "refresh": "bash scripts/refresh.sh",
+    "seed:local": "pnpm --filter api seed:local",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",

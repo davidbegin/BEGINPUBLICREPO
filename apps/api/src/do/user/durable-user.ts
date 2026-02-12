@@ -528,6 +528,27 @@ export class DurableUser extends DurableObject {
     return this.user as DurableStoredUser;
   }
 
+  async resetForDev(): Promise<{ postIds: string[] }> {
+    const posts = await this.listPosts();
+
+    await Promise.all([
+      this.db.delete(postTable),
+      this.db.delete(feedTable),
+      this.db.delete(followerTable),
+      this.db.delete(followingTable),
+      this.db.delete(pendingGroupInvitationTable),
+    ]);
+
+    this.ctx.storage.kv.delete("theme");
+    this.ctx.storage.kv.delete(TOP_FRIENDS_KV_KEY);
+    this.ctx.storage.kv.delete("user");
+    this.user = undefined;
+
+    return {
+      postIds: posts.map((post) => post.postId),
+    };
+  }
+
   private async migrate() {
     await migrate(this.db, migrations);
   }
