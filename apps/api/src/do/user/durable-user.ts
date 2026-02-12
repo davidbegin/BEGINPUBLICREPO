@@ -1,11 +1,14 @@
-import { DurableObject } from 'cloudflare:workers';
-import { User } from 'better-auth';
-import { eq, sql } from 'drizzle-orm';
-import { drizzle, type DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
-import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
-import type { GroupType } from '@real-humans/domain/groups';
-import type { ProfileTheme } from '@real-humans/domain/theme';
-import migrations from './drizzle/migrations';
+import { DurableObject } from "cloudflare:workers";
+import { User } from "better-auth";
+import { eq, sql } from "drizzle-orm";
+import {
+  drizzle,
+  type DrizzleSqliteDODatabase,
+} from "drizzle-orm/durable-sqlite";
+import { migrate } from "drizzle-orm/durable-sqlite/migrator";
+import type { GroupType } from "@real-humans/domain/groups";
+import type { ProfileTheme } from "@real-humans/domain/theme";
+import migrations from "./drizzle/migrations";
 import {
   feedTable,
   followerTable,
@@ -19,7 +22,7 @@ import {
   type SelectFollowing,
   type SelectPendingGroupInvitation,
   type SelectPost,
-} from './drizzle/schema';
+} from "./drizzle/schema";
 
 type DurableUserNamespaceEnv = {
   DURABLE_USER: DurableObjectNamespace<DurableUser>;
@@ -28,7 +31,7 @@ type DurableUserNamespaceEnv = {
 const POST_COOLDOWN_MS = 5_000;
 const THEME_COOLDOWN_MS = 900_000;
 const TOP_FRIENDS_MAX_COUNT = 4;
-const TOP_FRIENDS_KV_KEY = 'top_friends';
+const TOP_FRIENDS_KV_KEY = "top_friends";
 
 type TopFriendRank = 1 | 2 | 3 | 4;
 
@@ -45,10 +48,10 @@ export type AddTopFriendResult =
   | {
       ok: false;
       error:
-        | 'cannot_add_self'
-        | 'must_be_mutual_followers'
-        | 'already_top_friend'
-        | 'top_friends_list_full';
+        | "cannot_add_self"
+        | "must_be_mutual_followers"
+        | "already_top_friend"
+        | "top_friends_list_full";
     };
 
 export type ReorderTopFriendsResult =
@@ -58,7 +61,10 @@ export type ReorderTopFriendsResult =
     }
   | {
       ok: false;
-      error: 'invalid_rank_count' | 'duplicate_user_ids' | 'contains_unknown_user';
+      error:
+        | "invalid_rank_count"
+        | "duplicate_user_ids"
+        | "contains_unknown_user";
     };
 
 type DurableStoredUser = User & {
@@ -68,7 +74,7 @@ type DurableStoredUser = User & {
 
 export class DurableUser extends DurableObject {
   private user: DurableStoredUser | undefined;
-  private db: DrizzleSqliteDODatabase<typeof import('./drizzle/schema')>;
+  private db: DrizzleSqliteDODatabase<typeof import("./drizzle/schema")>;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -84,8 +90,29 @@ export class DurableUser extends DurableObject {
     });
 
     ctx.blockConcurrencyWhile(async () => {
-      this.user = this.ctx.storage.kv.get('user');
+      this.user = this.ctx.storage.kv.get("user");
       await this.migrate();
+    });
+  }
+
+  static async getUsers(
+    env: DurableUserNamespaceEnv,
+    userIds: string[],
+  ): Promise<DurableStoredUser[]> {
+    const results = await Promise.allSettled(
+      userIds.map(async (userId) => {
+        const stub = env.DURABLE_USER.getByName(userId);
+        return stub.getStoredUser();
+      }),
+    );
+
+    return results.flatMap((result) => {
+      if (result.status !== "fulfilled") {
+        return [];
+      }
+
+      const user = result.value;
+      return user ? [user] : [];
     });
   }
 
@@ -103,7 +130,7 @@ export class DurableUser extends DurableObject {
       lastThemeTime: existing?.lastThemeTime,
     };
 
-    this.ctx.storage.kv.put('user', nextUser);
+    this.ctx.storage.kv.put("user", nextUser);
     this.user = nextUser;
   }
 
@@ -114,13 +141,13 @@ export class DurableUser extends DurableObject {
   }> {
     const storedUser = await this.getStoredUser();
     if (!storedUser) {
-      throw new Error('DurableUser not initialized');
+      throw new Error("DurableUser not initialized");
     }
 
     const now = Date.now();
     const lastPostTime = storedUser.lastPostTime;
 
-    if (typeof lastPostTime === 'number') {
+    if (typeof lastPostTime === "number") {
       const elapsedMs = now - lastPostTime;
       if (elapsedMs < POST_COOLDOWN_MS) {
         return {
@@ -135,7 +162,7 @@ export class DurableUser extends DurableObject {
       ...storedUser,
       lastPostTime: now,
     };
-    this.ctx.storage.kv.put('user', nextUser);
+    this.ctx.storage.kv.put("user", nextUser);
     this.user = nextUser;
 
     return {
@@ -341,13 +368,13 @@ export class DurableUser extends DurableObject {
   }> {
     const storedUser = await this.getStoredUser();
     if (!storedUser) {
-      throw new Error('DurableUser not initialized');
+      throw new Error("DurableUser not initialized");
     }
 
     const now = Date.now();
     const lastThemeTime = storedUser.lastThemeTime;
 
-    if (typeof lastThemeTime === 'number') {
+    if (typeof lastThemeTime === "number") {
       const elapsedMs = now - lastThemeTime;
       if (elapsedMs < THEME_COOLDOWN_MS) {
         return {
@@ -362,7 +389,7 @@ export class DurableUser extends DurableObject {
       ...storedUser,
       lastThemeTime: now,
     };
-    this.ctx.storage.kv.put('user', nextUser);
+    this.ctx.storage.kv.put("user", nextUser);
     this.user = nextUser;
 
     return {
@@ -373,11 +400,11 @@ export class DurableUser extends DurableObject {
   }
 
   async getTheme(): Promise<ProfileTheme | null> {
-    return this.ctx.storage.kv.get('theme') ?? null;
+    return this.ctx.storage.kv.get("theme") ?? null;
   }
 
   async setTheme(theme: ProfileTheme): Promise<void> {
-    this.ctx.storage.kv.put('theme', theme);
+    this.ctx.storage.kv.put("theme", theme);
   }
 
   async getTopFriends(): Promise<TopFriend[]> {
@@ -389,7 +416,7 @@ export class DurableUser extends DurableObject {
     if (userId === currentUserId) {
       return {
         ok: false,
-        error: 'cannot_add_self',
+        error: "cannot_add_self",
       };
     }
 
@@ -398,7 +425,9 @@ export class DurableUser extends DurableObject {
       this.env.DURABLE_USER.getByName(userId).getFollowing(),
     ]);
 
-    const currentFollowsTarget = currentFollowing.some((entry) => entry.followingId === userId);
+    const currentFollowsTarget = currentFollowing.some(
+      (entry) => entry.followingId === userId,
+    );
     const targetFollowsCurrent = targetFollowing.some(
       (entry) => entry.followingId === currentUserId,
     );
@@ -406,7 +435,7 @@ export class DurableUser extends DurableObject {
     if (!currentFollowsTarget || !targetFollowsCurrent) {
       return {
         ok: false,
-        error: 'must_be_mutual_followers',
+        error: "must_be_mutual_followers",
       };
     }
 
@@ -414,14 +443,14 @@ export class DurableUser extends DurableObject {
     if (topFriends.some((topFriend) => topFriend.userId === userId)) {
       return {
         ok: false,
-        error: 'already_top_friend',
+        error: "already_top_friend",
       };
     }
 
     if (topFriends.length >= TOP_FRIENDS_MAX_COUNT) {
       return {
         ok: false,
-        error: 'top_friends_list_full',
+        error: "top_friends_list_full",
       };
     }
 
@@ -439,7 +468,9 @@ export class DurableUser extends DurableObject {
 
   async removeTopFriend(userId: string): Promise<TopFriend[]> {
     const topFriends = this.readTopFriends();
-    const filtered = topFriends.filter((topFriend) => topFriend.userId !== userId);
+    const filtered = topFriends.filter(
+      (topFriend) => topFriend.userId !== userId,
+    );
     const normalized = this.normalizeTopFriends(filtered);
     this.writeTopFriends(normalized);
     return normalized;
@@ -447,12 +478,14 @@ export class DurableUser extends DurableObject {
 
   async reorderTopFriends(userIds: string[]): Promise<ReorderTopFriendsResult> {
     const currentTopFriends = this.readTopFriends();
-    const currentUserIds = currentTopFriends.map((topFriend) => topFriend.userId);
+    const currentUserIds = currentTopFriends.map(
+      (topFriend) => topFriend.userId,
+    );
 
     if (userIds.length !== currentUserIds.length) {
       return {
         ok: false,
-        error: 'invalid_rank_count',
+        error: "invalid_rank_count",
       };
     }
 
@@ -460,7 +493,7 @@ export class DurableUser extends DurableObject {
     if (uniqueIds.length !== userIds.length) {
       return {
         ok: false,
-        error: 'duplicate_user_ids',
+        error: "duplicate_user_ids",
       };
     }
 
@@ -469,7 +502,7 @@ export class DurableUser extends DurableObject {
     if (hasUnknownUser) {
       return {
         ok: false,
-        error: 'contains_unknown_user',
+        error: "contains_unknown_user",
       };
     }
 
@@ -489,10 +522,10 @@ export class DurableUser extends DurableObject {
 
   async getStoredUser(): Promise<DurableStoredUser | undefined> {
     if (!this.user) {
-      this.user = this.ctx.storage.kv.get('user');
+      this.user = this.ctx.storage.kv.get("user");
     }
 
-    return this.user;
+    return this.user as DurableStoredUser;
   }
 
   private async migrate() {
@@ -500,7 +533,8 @@ export class DurableUser extends DurableObject {
   }
 
   private readTopFriends(): TopFriend[] {
-    const storedTopFriends = this.ctx.storage.kv.get<TopFriend[]>(TOP_FRIENDS_KV_KEY);
+    const storedTopFriends =
+      this.ctx.storage.kv.get<TopFriend[]>(TOP_FRIENDS_KV_KEY);
     if (!storedTopFriends) {
       return [];
     }
@@ -509,7 +543,10 @@ export class DurableUser extends DurableObject {
   }
 
   private writeTopFriends(topFriends: TopFriend[]): void {
-    this.ctx.storage.kv.put(TOP_FRIENDS_KV_KEY, this.normalizeTopFriends(topFriends));
+    this.ctx.storage.kv.put(
+      TOP_FRIENDS_KV_KEY,
+      this.normalizeTopFriends(topFriends),
+    );
   }
 
   private normalizeTopFriends(topFriends: TopFriend[]): TopFriend[] {
@@ -545,11 +582,11 @@ export class DurableUser extends DurableObject {
 
   private getCurrentUserId(): string {
     if (!this.user) {
-      this.user = this.ctx.storage.kv.get('user');
+      this.user = this.ctx.storage.kv.get("user");
     }
 
     if (!this.user) {
-      throw new Error('DurableUser not initialized');
+      throw new Error("DurableUser not initialized");
     }
 
     return this.user.id;
