@@ -40,6 +40,34 @@ async function waitFor(
   }
 }
 
+async function ensureAuthorRefs(
+  authorStub: ReturnType<Env['DURABLE_USER']['getByName']>,
+  postId: string,
+): Promise<void> {
+  const [postRefs, feedRefs] = await Promise.all([authorStub.listPosts(), authorStub.listFeed()]);
+  const hasPostRef = postRefs.some((item) => item.postId === postId);
+  const hasFeedRef = feedRefs.some((item) => item.postId === postId);
+
+  if (!hasPostRef) {
+    await authorStub.createPost({ postId });
+  }
+
+  if (!hasFeedRef) {
+    await authorStub.addToFeed({ postId });
+  }
+}
+
+async function ensureFollowerFeedRef(
+  followerStub: ReturnType<Env['DURABLE_USER']['getByName']>,
+  postId: string,
+): Promise<void> {
+  const feedRefs = await followerStub.listFeed();
+  const hasFeedRef = feedRefs.some((item) => item.postId === postId);
+  if (!hasFeedRef) {
+    await followerStub.addToFeed({ postId });
+  }
+}
+
 export async function handleDevSeed(c: Context<{ Bindings: Env }>) {
   const summary: SeedSummary = {
     usersUpserted: 0,
@@ -143,6 +171,8 @@ export async function handleDevSeed(c: Context<{ Bindings: Env }>) {
     }
 
     const authorStub = c.env.DURABLE_USER.getByName(seededPost.userId);
+    await ensureAuthorRefs(authorStub, seededPost.postId);
+
     await waitFor(`author post ref ${seededPost.postId}`, async () => {
       const postRefs = await authorStub.listPosts();
       return postRefs.some((item) => item.postId === seededPost.postId);
@@ -156,6 +186,8 @@ export async function handleDevSeed(c: Context<{ Bindings: Env }>) {
     const followers = await authorStub.getFollowers();
     for (const follower of followers) {
       const followerStub = c.env.DURABLE_USER.getByName(follower.followerId);
+      await ensureFollowerFeedRef(followerStub, seededPost.postId);
+
       await waitFor(`follower feed ref ${follower.followerId}<-${seededPost.postId}`, async () => {
         const feedRefs = await followerStub.listFeed();
         return feedRefs.some((item) => item.postId === seededPost.postId);

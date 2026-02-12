@@ -42,10 +42,12 @@ export class CreatePostWorkflow extends WorkflowEntrypoint<
         run: async () => {
           const authorStub = this.env.DURABLE_USER.getByName(userId);
           await authorStub.createPost({ postId });
+          await authorStub.addToFeed({ postId });
         },
         undo: async () => {
           const authorStub = this.env.DURABLE_USER.getByName(userId);
           await authorStub.removePost(postId);
+          await authorStub.removeFromFeed(postId);
         },
       });
 
