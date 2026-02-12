@@ -21,6 +21,7 @@ import type {
   MyProfileStatsResponse,
   PublicProfileResponse,
 } from '@real-humans/domain/profile';
+import type { GenerateThemeResponse, GetThemeResponse } from '@real-humans/domain/theme';
 
 export class ApiError extends Error {
   status: number;
@@ -428,6 +429,66 @@ export async function rejectGroupInvitation(
   }
 
   return res.json();
+}
+
+export async function getMyTheme({
+  signal,
+}: {
+  signal?: AbortSignal;
+} = {}): Promise<GetThemeResponse> {
+  const res = await client.api.profile.theme.$get(undefined, {
+    init: { signal },
+  });
+
+  if (res.status === 401) {
+    return { theme: null };
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to load theme');
+  }
+
+  return res.json() as Promise<GetThemeResponse>;
+}
+
+export async function getPublicTheme(
+  handle: string,
+  {
+    signal,
+  }: {
+    signal?: AbortSignal;
+  } = {},
+): Promise<GetThemeResponse> {
+  const res = await client.api.profiles[':handle'].theme.$get(
+    { param: { handle } },
+    { init: { signal } },
+  );
+
+  if (res.status === 404) {
+    return { theme: null };
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to load theme');
+  }
+
+  return res.json() as Promise<GetThemeResponse>;
+}
+
+export async function generateTheme(prompt: string): Promise<GenerateThemeResponse> {
+  const res = await client.api.profile.theme.$post({
+    json: { prompt },
+  });
+
+  if (res.status === 401) {
+    throw new ApiError(401, 'Sign in to customize your profile');
+  }
+
+  if (!res.ok) {
+    return parseApiError(res, 'Failed to generate theme');
+  }
+
+  return res.json() as Promise<GenerateThemeResponse>;
 }
 
 export { client };

@@ -24,7 +24,8 @@
     "zod": "^4.3.6"
   },
   "zephyr:dependencies": {
-    "the_number": "*"
+    "the_number": "*",
+    "homepage_customizer": "*"
   },
   "devDependencies": {
     "@module-federation/rsbuild-plugin": "^2.0.0",

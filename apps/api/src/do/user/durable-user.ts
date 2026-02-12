@@ -4,6 +4,7 @@ import { eq, sql } from 'drizzle-orm';
 import { drizzle, type DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
 import type { GroupType } from '@real-humans/domain/groups';
+import type { ProfileTheme } from '@real-humans/domain/theme';
 import migrations from './drizzle/migrations';
 import {
   feedTable,
@@ -25,9 +26,11 @@ type DurableUserNamespaceEnv = {
 };
 
 const POST_COOLDOWN_MS = 5_000;
+const THEME_COOLDOWN_MS = 900_000;
 
 type DurableStoredUser = User & {
   lastPostTime?: number;
+  lastThemeTime?: number;
 };
 
 export class DurableUser extends DurableObject {
@@ -64,6 +67,7 @@ export class DurableUser extends DurableObject {
     const nextUser: DurableStoredUser = {
       ...user,
       lastPostTime: existing?.lastPostTime,
+      lastThemeTime: existing?.lastThemeTime,
     };
 
     this.ctx.storage.kv.put('user', nextUser);
@@ -295,6 +299,52 @@ export class DurableUser extends DurableObject {
       .select()
       .from(pendingGroupInvitationTable)
       .orderBy(pendingGroupInvitationTable.createdAt);
+  }
+
+  async reserveThemeCooldown(): Promise<{
+    allowed: boolean;
+    lastThemeTime: number | null;
+    retryAfterMs: number;
+  }> {
+    const storedUser = await this.getStoredUser();
+    if (!storedUser) {
+      throw new Error('DurableUser not initialized');
+    }
+
+    const now = Date.now();
+    const lastThemeTime = storedUser.lastThemeTime;
+
+    if (typeof lastThemeTime === 'number') {
+      const elapsedMs = now - lastThemeTime;
+      if (elapsedMs < THEME_COOLDOWN_MS) {
+        return {
+          allowed: false,
+          lastThemeTime,
+          retryAfterMs: THEME_COOLDOWN_MS - elapsedMs,
+        };
+      }
+    }
+
+    const nextUser: DurableStoredUser = {
+      ...storedUser,
+      lastThemeTime: now,
+    };
+    this.ctx.storage.kv.put('user', nextUser);
+    this.user = nextUser;
+
+    return {
+      allowed: true,
+      lastThemeTime: now,
+      retryAfterMs: 0,
+    };
+  }
+
+  async getTheme(): Promise<ProfileTheme | null> {
+    return this.ctx.storage.kv.get('theme') ?? null;
+  }
+
+  async setTheme(theme: ProfileTheme): Promise<void> {
+    this.ctx.storage.kv.put('theme', theme);
   }
 
   async getStoredUser(): Promise<DurableStoredUser | undefined> {

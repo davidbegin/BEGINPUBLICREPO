@@ -139,6 +139,43 @@ importers:
         specifier: ^4.4.0
         version: 4.64.0(@cloudflare/workers-types@4.20260210.0)
 
+  apps/homepage_customizer:
+    dependencies:
+      react:
+        specifier: ^19.2.3
+        version: 19.2.4
+      react-dom:
+        specifier: ^19.2.3
+        version: 19.2.4(react@19.2.4)
+    devDependencies:
+      '@module-federation/rsbuild-plugin':
+        specifier: ^2.0.0
+        version: 2.0.0(@rsbuild/core@1.7.3)(@rspack/core@1.7.6(@swc/helpers@0.5.18))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.9.3)(webpack@5.105.1)
+      '@rsbuild/core':
+        specifier: ^1.7.1
+        version: 1.7.3
+      '@rsbuild/plugin-react':
+        specifier: ^1.4.2
+        version: 1.4.5(@rsbuild/core@1.7.3)
+      '@types/react':
+        specifier: ^19.2.7
+        version: 19.2.13
+      '@types/react-dom':
+        specifier: ^19.2.3
+        version: 19.2.3(@types/react@19.2.13)
+      oxlint:
+        specifier: ^1.45.0
+        version: 1.45.0
+      repo-tsconfig:
+        specifier: workspace:*
+        version: link:../../packages/repo-tsconfig
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      zephyr-rsbuild-plugin:
+        specifier: ^0.1.10
+        version: 0.1.10(@rsbuild/core@1.7.3)(@rspack/core@1.7.6(@swc/helpers@0.5.18))(https-proxy-agent@7.0.6)(webpack@5.105.1)
+
   apps/the_number:
     dependencies:
       react:
