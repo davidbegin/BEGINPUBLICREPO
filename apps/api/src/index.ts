@@ -33,11 +33,7 @@ import { adminApp } from './routes/admin';
 import { createDevRouter, shouldAttachDevRouter } from './routes/dev-router';
 import { parseOrigins } from './utils/parse-origins';
 
-export const healthcheckResponseSchema = z.object({
-  ok: z.literal(true),
-});
-
-const app = new Hono<{ Bindings: Env }>()
+const app = new Hono<{ Bindings: Env; }>()
   .use('*', async (c, next) => {
     const origins = parseOrigins(c.env.ALLOWED_ORIGINS);
     const handler = cors({
@@ -53,7 +49,8 @@ const app = new Hono<{ Bindings: Env }>()
   .get('/healthcheck', (c) => {
     const payload = {
       ok: true,
-    } satisfies z.infer<typeof healthcheckResponseSchema>;
+      version: 2,
+    };
 
     return c.json(payload);
   })
