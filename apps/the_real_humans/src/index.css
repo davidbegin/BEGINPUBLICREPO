@@ -518,6 +518,17 @@
     font-size: 0.8rem;
   }
 
+  .post__author-link {
+    color: inherit;
+    text-decoration-color: color-mix(in oklab, currentcolor 45%, transparent);
+    text-underline-offset: 0.14em;
+  }
+
+  .post__author-link:hover {
+    color: var(--color-text);
+    text-decoration-color: currentcolor;
+  }
+
   .post-actions {
     display: flex;
     align-items: center;

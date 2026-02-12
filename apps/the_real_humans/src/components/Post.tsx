@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { createComment } from '../client';
 import type { Post as PostType } from '../types/post';
 
@@ -9,6 +10,13 @@ type PostProps = {
 };
 
 const MAX_DISPLAY_LINES = 12;
+const PROFILE_HANDLE_PATTERN = /^[a-z0-9_]{1,15}$/u;
+
+type Author = {
+  userId: string;
+  userName?: string | null;
+  userHandle?: string | null;
+};
 
 function toTitleCase(value: string): string {
   return value
@@ -54,11 +62,7 @@ function formatUserIdForDisplay(userId: string): string {
   return `User ${normalized.slice(0, 8)}`;
 }
 
-function formatAuthorForDisplay(author: {
-  userId: string;
-  userName?: string | null;
-  userHandle?: string | null;
-}): string {
+function formatAuthorForDisplay(author: Author): string {
   const userName = author.userName?.trim();
   if (userName) {
     return userName;
@@ -70,6 +74,29 @@ function formatAuthorForDisplay(author: {
   }
 
   return formatUserIdForDisplay(author.userId);
+}
+
+function getNormalizedHandle(userHandle?: string | null): string | null {
+  const normalized = userHandle?.trim().replace(/^@+/u, '');
+  if (!normalized || !PROFILE_HANDLE_PATTERN.test(normalized)) {
+    return null;
+  }
+
+  return normalized;
+}
+
+function renderAuthor(author: Author) {
+  const displayName = formatAuthorForDisplay(author);
+  const handle = getNormalizedHandle(author.userHandle);
+  if (!handle) {
+    return displayName;
+  }
+
+  return (
+    <Link to="/@{$handle}" params={{ handle }} className="post__author-link">
+      {displayName}
+    </Link>
+  );
 }
 
 function normalizePostContentForDisplay(content: string): string {
@@ -104,17 +131,8 @@ function normalizePostContentForDisplay(content: string): string {
   return `${truncatedLines.join('\n')}\n...`;
 }
 
-function formatPostMeta(post: PostType, showAuthorId: boolean): string {
-  const timestamp = new Date(post.timestamp).toLocaleString();
-  if (showAuthorId) {
-    return `${timestamp} · by ${formatAuthorForDisplay({
-      userId: post.userId,
-      userName: post.userName,
-      userHandle: post.userHandle,
-    })}`;
-  }
-
-  return timestamp;
+function formatPostTimestamp(timestamp: number): string {
+  return new Date(timestamp).toLocaleString();
 }
 
 const Post = ({ post, showAuthorId = false }: PostProps) => {
@@ -153,7 +171,19 @@ const Post = ({ post, showAuthorId = false }: PostProps) => {
   return (
     <article className="post">
       <p className="post__content">{normalizePostContentForDisplay(post.content)}</p>
-      <p className="post__meta">{formatPostMeta(post, showAuthorId)}</p>
+      <p className="post__meta">
+        {formatPostTimestamp(post.timestamp)}
+        {showAuthorId ? (
+          <>
+            {' · by '}
+            {renderAuthor({
+              userId: post.userId,
+              userName: post.userName,
+              userHandle: post.userHandle,
+            })}
+          </>
+        ) : null}
+      </p>
       <div className="post-actions" aria-label="Post actions">
         <button type="button" className="post-action-button" aria-label={`${post.likes} likes`}>
           <span className="post-action-button__icon" aria-hidden>
@@ -186,7 +216,7 @@ const Post = ({ post, showAuthorId = false }: PostProps) => {
                   <p className="post-comment__content">{comment.content}</p>
                   <p className="post-comment__meta">
                     {new Date(comment.timestamp).toLocaleString()} · by{' '}
-                    {formatAuthorForDisplay({
+                    {renderAuthor({
                       userId: comment.userId,
                       userName: comment.userName,
                       userHandle: comment.userHandle,
