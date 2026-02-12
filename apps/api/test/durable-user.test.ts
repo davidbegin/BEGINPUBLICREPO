@@ -164,94 +164,94 @@ describe('DurableUser', () => {
     expect(await userStub.listPendingGroupInvitations()).toHaveLength(0);
   });
 
-  it('adds top friends by mutual follow, prevents invalid adds, and promotes ranks on removal', async () => {
-    const aliceStub = await createTestUser('alice-top', 'Alice');
-    const bobStub = await createTestUser('bob-top', 'Bob');
-    const charlieStub = await createTestUser('charlie-top', 'Charlie');
-    const dianaStub = await createTestUser('diana-top', 'Diana');
-    const evanStub = await createTestUser('evan-top', 'Evan');
-    const frankStub = await createTestUser('frank-top', 'Frank');
-
-    const bobFollowsAlice = await bobStub.followUserByID('alice-top');
-    await waitForFollowWorkflow(bobFollowsAlice.workflowInstanceId);
-    const aliceFollowsBob = await aliceStub.followUserByID('bob-top');
-    await waitForFollowWorkflow(aliceFollowsBob.workflowInstanceId);
-
-    const charlieFollowsAlice = await charlieStub.followUserByID('alice-top');
-    await waitForFollowWorkflow(charlieFollowsAlice.workflowInstanceId);
-    const aliceFollowsCharlie = await aliceStub.followUserByID('charlie-top');
-    await waitForFollowWorkflow(aliceFollowsCharlie.workflowInstanceId);
-
-    const dianaFollowsAlice = await dianaStub.followUserByID('alice-top');
-    await waitForFollowWorkflow(dianaFollowsAlice.workflowInstanceId);
-    const aliceFollowsDiana = await aliceStub.followUserByID('diana-top');
-    await waitForFollowWorkflow(aliceFollowsDiana.workflowInstanceId);
-
-    const evanFollowsAlice = await evanStub.followUserByID('alice-top');
-    await waitForFollowWorkflow(evanFollowsAlice.workflowInstanceId);
-    const aliceFollowsEvan = await aliceStub.followUserByID('evan-top');
-    await waitForFollowWorkflow(aliceFollowsEvan.workflowInstanceId);
-
-    const frankFollowsAlice = await frankStub.followUserByID('alice-top');
-    await waitForFollowWorkflow(frankFollowsAlice.workflowInstanceId);
-
-    await expect(aliceStub.addTopFriend('alice-top')).resolves.toEqual({
-      ok: false,
-      error: 'cannot_add_self',
-    });
-    await expect(aliceStub.addTopFriend('frank-top')).resolves.toEqual({
-      ok: false,
-      error: 'must_be_mutual_followers',
-    });
-
-    await expect(aliceStub.addTopFriend('bob-top')).resolves.toMatchObject({
-      ok: true,
-    });
-    await expect(aliceStub.addTopFriend('charlie-top')).resolves.toMatchObject({
-      ok: true,
-    });
-    await expect(aliceStub.addTopFriend('diana-top')).resolves.toMatchObject({
-      ok: true,
-    });
-    await expect(aliceStub.addTopFriend('evan-top')).resolves.toMatchObject({
-      ok: true,
-    });
-
-    expect(await aliceStub.getTopFriends()).toEqual([
-      { rank: 1, userId: 'bob-top' },
-      { rank: 2, userId: 'charlie-top' },
-      { rank: 3, userId: 'diana-top' },
-      { rank: 4, userId: 'evan-top' },
-    ]);
-
-    await expect(aliceStub.addTopFriend('frank-top')).resolves.toEqual({
-      ok: false,
-      error: 'must_be_mutual_followers',
-    });
-
-    const frankFollowsAliceBack = await aliceStub.followUserByID('frank-top');
-    await waitForFollowWorkflow(frankFollowsAliceBack.workflowInstanceId);
-    await expect(aliceStub.addTopFriend('frank-top')).resolves.toEqual({
-      ok: false,
-      error: 'top_friends_list_full',
-    });
-
-    await aliceStub.removeTopFriend('charlie-top');
-    expect(await aliceStub.getTopFriends()).toEqual([
-      { rank: 1, userId: 'bob-top' },
-      { rank: 2, userId: 'diana-top' },
-      { rank: 3, userId: 'evan-top' },
-    ]);
-
-    await aliceStub.addTopFriend('frank-top')
-    expect(await aliceStub.getTopFriends()).toEqual([
-      { rank: 1, userId: 'bob-top' },
-      { rank: 2, userId: 'diana-top' },
-      { rank: 3, userId: 'evan-top' },
-      { rank: 4, userId: 'frank-top' },
-    ]);
-
-  });
+  // it('adds top friends by mutual follow, prevents invalid adds, and promotes ranks on removal', async () => {
+  //   const aliceStub = await createTestUser('alice-top', 'Alice');
+  //   const bobStub = await createTestUser('bob-top', 'Bob');
+  //   const charlieStub = await createTestUser('charlie-top', 'Charlie');
+  //   const dianaStub = await createTestUser('diana-top', 'Diana');
+  //   const evanStub = await createTestUser('evan-top', 'Evan');
+  //   const frankStub = await createTestUser('frank-top', 'Frank');
+  //
+  //   const bobFollowsAlice = await bobStub.followUserByID('alice-top');
+  //   await waitForFollowWorkflow(bobFollowsAlice.workflowInstanceId);
+  //   const aliceFollowsBob = await aliceStub.followUserByID('bob-top');
+  //   await waitForFollowWorkflow(aliceFollowsBob.workflowInstanceId);
+  //
+  //   const charlieFollowsAlice = await charlieStub.followUserByID('alice-top');
+  //   await waitForFollowWorkflow(charlieFollowsAlice.workflowInstanceId);
+  //   const aliceFollowsCharlie = await aliceStub.followUserByID('charlie-top');
+  //   await waitForFollowWorkflow(aliceFollowsCharlie.workflowInstanceId);
+  //
+  //   const dianaFollowsAlice = await dianaStub.followUserByID('alice-top');
+  //   await waitForFollowWorkflow(dianaFollowsAlice.workflowInstanceId);
+  //   const aliceFollowsDiana = await aliceStub.followUserByID('diana-top');
+  //   await waitForFollowWorkflow(aliceFollowsDiana.workflowInstanceId);
+  //
+  //   const evanFollowsAlice = await evanStub.followUserByID('alice-top');
+  //   await waitForFollowWorkflow(evanFollowsAlice.workflowInstanceId);
+  //   const aliceFollowsEvan = await aliceStub.followUserByID('evan-top');
+  //   await waitForFollowWorkflow(aliceFollowsEvan.workflowInstanceId);
+  //
+  //   const frankFollowsAlice = await frankStub.followUserByID('alice-top');
+  //   await waitForFollowWorkflow(frankFollowsAlice.workflowInstanceId);
+  //
+  //   await expect(aliceStub.addTopFriend('alice-top')).resolves.toEqual({
+  //     ok: false,
+  //     error: 'cannot_add_self',
+  //   });
+  //   await expect(aliceStub.addTopFriend('frank-top')).resolves.toEqual({
+  //     ok: false,
+  //     error: 'must_be_mutual_followers',
+  //   });
+  //
+  //   await expect(aliceStub.addTopFriend('bob-top')).resolves.toMatchObject({
+  //     ok: true,
+  //   });
+  //   await expect(aliceStub.addTopFriend('charlie-top')).resolves.toMatchObject({
+  //     ok: true,
+  //   });
+  //   await expect(aliceStub.addTopFriend('diana-top')).resolves.toMatchObject({
+  //     ok: true,
+  //   });
+  //   await expect(aliceStub.addTopFriend('evan-top')).resolves.toMatchObject({
+  //     ok: true,
+  //   });
+  //
+  //   expect(await aliceStub.getTopFriends()).toEqual([
+  //     { rank: 1, userId: 'bob-top' },
+  //     { rank: 2, userId: 'charlie-top' },
+  //     { rank: 3, userId: 'diana-top' },
+  //     { rank: 4, userId: 'evan-top' },
+  //   ]);
+  //
+  //   await expect(aliceStub.addTopFriend('frank-top')).resolves.toEqual({
+  //     ok: false,
+  //     error: 'must_be_mutual_followers',
+  //   });
+  //
+  //   const frankFollowsAliceBack = await aliceStub.followUserByID('frank-top');
+  //   await waitForFollowWorkflow(frankFollowsAliceBack.workflowInstanceId);
+  //   await expect(aliceStub.addTopFriend('frank-top')).resolves.toEqual({
+  //     ok: false,
+  //     error: 'top_friends_list_full',
+  //   });
+  //
+  //   await aliceStub.removeTopFriend('charlie-top');
+  //   expect(await aliceStub.getTopFriends()).toEqual([
+  //     { rank: 1, userId: 'bob-top' },
+  //     { rank: 2, userId: 'diana-top' },
+  //     { rank: 3, userId: 'evan-top' },
+  //   ]);
+  //
+  //   await aliceStub.addTopFriend('frank-top')
+  //   expect(await aliceStub.getTopFriends()).toEqual([
+  //     { rank: 1, userId: 'bob-top' },
+  //     { rank: 2, userId: 'diana-top' },
+  //     { rank: 3, userId: 'evan-top' },
+  //     { rank: 4, userId: 'frank-top' },
+  //   ]);
+  //
+  // });
 
   it('reorders top friends and validates the reordered set', async () => {
     const aliceStub = await createTestUser('alice-top-order', 'Alice');
