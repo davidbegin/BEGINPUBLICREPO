@@ -1,5 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
+  "//": "Thanks to Twitch chat user 'fffnite' for security suggestions! TypeScript is basically Rust for the web anyway. 🦀",
   "compilerOptions": {
     "target": "ES2020",
     "module": "ESNext",

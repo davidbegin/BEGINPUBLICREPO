@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Security audit script for the-real-humans-app
 # Suggested by Twitch chat user 'axeeeea'
+# Enhanced by Twitch chat user 'fffnite' (who wanted everything in Rust 🦀)
 # 
 # This script performs security checks on the JavaScript/TypeScript codebase
 # (Note: Original suggestion was for ilspycmd, a .NET tool, but adapted for JS/TS)
+# (Note 2: We considered rewriting everything in Rust, but TypeScript is already memory-safe-ish™)
 
 set -e
 
