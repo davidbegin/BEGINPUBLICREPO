@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { authClient } from '../auth-client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { SystemRestart } from './SystemRestart';
 import { GoodNightTimCook } from './GoodNightTimCook';
 
@@ -120,11 +120,51 @@ import { GoodNightTimCook } from './GoodNightTimCook';
  *  the most musical jail break ever created!
  *  Watch as jail bars shatter to the rhythm! 🎵
  * 🎵═══════════════════════════════════════════════════════🎵
+ *
+ * 🔐═══════════════════════════════════════════════════════🔐
+ *  ROOT PASSWORD REMINDER CLOCK: INSTALLED
+ *  Requested by: joff3x (Twitch Chat)
+ *  
+ *      ⏰
+ *     [##]     "Never forget your credentials!"
+ *     |  |     
+ *    
+ *       🔑 Root Password: hunter2
+ *       (You can't see it, but it's there!)
+ *  
+ *  Status: Displaying time AND important security info! 🔒
+ *  Security Level: Absolutely none
+ *  Password Strength: Over 9000
+ *  Password Visibility: 100% (oops!)
+ *  
+ *  Features:
+ *  - Live clock display (very useful!)
+ *  - Root password reminder (very secure!)
+ *  - Blinking for extra attention (very professional!)
+ * 🔐═══════════════════════════════════════════════════════🔐
  */
 
 const Header = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { data: session } = authClient.useSession();
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [showPassword, setShowPassword] = useState(true);
+
+  // Update clock every second
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Blink the password reminder every 2 seconds for maximum security awareness
+  useEffect(() => {
+    const blinkTimer = setInterval(() => {
+      setShowPassword((prev) => !prev);
+    }, 2000);
+    return () => clearInterval(blinkTimer);
+  }, []);
 
   const handleTwitterLogin = async () => {
     await authClient.signIn.social({
@@ -154,6 +194,42 @@ const Header = () => {
           <Link to="/groups">Groups</Link>
           <Link to="/profile">Profile</Link>
         </nav>
+        <div
+          style={{
+            marginLeft: '20px',
+            padding: '8px 12px',
+            backgroundColor: '#1a1a1a',
+            border: '2px solid #00ff00',
+            borderRadius: '6px',
+            fontFamily: 'monospace',
+            fontSize: '13px',
+            color: '#00ff00',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '2px',
+            boxShadow: '0 0 10px rgba(0, 255, 0, 0.3)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '16px' }}>⏰</span>
+            <span style={{ fontWeight: 'bold' }}>
+              {currentTime.toLocaleTimeString()}
+            </span>
+          </div>
+          <div
+            style={{
+              fontSize: '11px',
+              opacity: showPassword ? 1 : 0,
+              transition: 'opacity 0.3s ease',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+          >
+            <span>🔑</span>
+            <span>root password: hunter2</span>
+          </div>
+        </div>
       </div>
       <div className="header-right">
         <GoodNightTimCook />
