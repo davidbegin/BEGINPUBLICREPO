@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router';
 import { MAX_COMMENTS_PER_POST } from '@real-humans/domain/profile';
 import { createComment } from '../client';
 import type { Post as PostType } from '../types/post';
+import { useTTS } from '../hooks/use-tts';
 
 type PostProps = {
   post: PostType;
@@ -141,6 +142,7 @@ const Post = ({ post, showAuthorId = false }: PostProps) => {
   const [isCommentsExpanded, setIsCommentsExpanded] = useState(false);
   const [commentContent, setCommentContent] = useState('');
   const [commentError, setCommentError] = useState<string | null>(null);
+  const { speak, stop, isSpeaking } = useTTS();
 
   const commentMutation = useMutation({
     mutationFn: (content: string) => createComment(post.postId, content),
@@ -167,6 +169,15 @@ const Post = ({ post, showAuthorId = false }: PostProps) => {
     }
 
     await commentMutation.mutateAsync(content);
+  };
+
+  const handleTTSClick = () => {
+    if (isSpeaking) {
+      stop();
+    } else {
+      // Easter egg: greeting from abdellatifdev!
+      speak(post.content, 'Hi there');
+    }
   };
 
   return (
@@ -203,6 +214,17 @@ const Post = ({ post, showAuthorId = false }: PostProps) => {
             💬
           </span>
           <span className="post-action-button__count">{post.comments.length}</span>
+        </button>
+        <button
+          type="button"
+          className={`post-action-button ${isSpeaking ? 'post-action-button--active' : ''}`}
+          onClick={handleTTSClick}
+          aria-label={isSpeaking ? 'Stop reading post' : 'Read post aloud'}
+          title="🎤 Text-to-Speech (courtesy of abdellatifdev!)"
+        >
+          <span className="post-action-button__icon" aria-hidden>
+            {isSpeaking ? '🔊' : '🔉'}
+          </span>
         </button>
       </div>
       {isCommentsExpanded ? (
