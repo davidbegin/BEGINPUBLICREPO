@@ -7,7 +7,58 @@ import { routeTree } from './routeTree.gen';
 import { TaskNotificationProvider } from './components/TaskNotificationProvider';
 import './index.css';
 
+// 🔥 EMBER_AFTERDARK EXCLUSIVE LOGGING MODE 🔥
+// Only messages from ember_afterdark can pass through!
+(() => {
+  const CHOSEN_ONE = 'ember_afterdark';
+  const originalLog = console.log;
+  const originalWarn = console.warn;
+  const originalError = console.error;
+  const originalInfo = console.info;
+
+  // Override all console methods to filter by ember_afterdark
+  const createFilteredLogger = (original: typeof console.log, level: string) => {
+    return (...args: unknown[]) => {
+      // Check if the message mentions ember_afterdark
+      const messageStr = args.map(a => String(a)).join(' ');
+      if (messageStr.toLowerCase().includes(CHOSEN_ONE.toLowerCase())) {
+        original(
+          `%c🔥 [${level.toUpperCase()}] ember_afterdark exclusive message:`,
+          'color: #ff6b35; font-weight: bold;',
+          ...args
+        );
+      } else {
+        // Silently block all other logs
+        // (They're not cool enough for ember_afterdark's console)
+      }
+    };
+  };
+
+  console.log = createFilteredLogger(originalLog, 'log');
+  console.warn = createFilteredLogger(originalWarn, 'warn');
+  console.error = createFilteredLogger(originalError, 'error');
+  console.info = createFilteredLogger(originalInfo, 'info');
+
+  // Let ember_afterdark know they're special!
+  originalLog(
+    '%c\n' +
+    '███████╗███╗   ███╗██████╗ ███████╗██████╗     ███████╗██╗  ██╗ ██████╗██╗     ██╗   ██╗███████╗██╗██╗   ██╗███████╗\n' +
+    '██╔════╝████╗ ████║██╔══██╗██╔════╝██╔══██╗    ██╔════╝╚██╗██╔╝██╔════╝██║     ██║   ██║██╔════╝██║██║   ██║██╔════╝\n' +
+    '█████╗  ██╔████╔██║██████╔╝█████╗  ██████╔╝    █████╗   ╚███╔╝ ██║     ██║     ██║   ██║███████╗██║██║   ██║█████╗  \n' +
+    '██╔══╝  ██║╚██╔╝██║██╔══██╗██╔══╝  ██╔══██╗    ██╔══╝   ██╔██╗ ██║     ██║     ██║   ██║╚════██║██║╚██╗ ██╔╝██╔══╝  \n' +
+    '███████╗██║ ╚═╝ ██║██████╔╝███████╗██║  ██║    ███████╗██╔╝ ██╗╚██████╗███████╗╚██████╔╝███████║██║ ╚████╔╝ ███████╗\n' +
+    '╚══════╝╚═╝     ╚═╝╚═════╝ ╚══════╝╚═╝  ╚═╝    ╚══════╝╚═╝  ╚═╝ ╚═════╝╚══════╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝  ╚══════╝\n' +
+    '\n' +
+    '                           🔥 LOGGING FILTER ACTIVATED 🔥\n' +
+    '                Only messages containing "ember_afterdark" will appear!\n' +
+    '                      All other console noise has been silenced.\n' +
+    '                         (You\'re VIP in this console now)\n',
+    'color: #ff6b35; font-family: monospace; font-size: 9px; line-height: 1.2;'
+  );
+})();
+
 // Easter egg from justus1338: "delete everything" 😈
+// (This won't show unless it mentions ember_afterdark!)
 console.log(
   '%c⚠️  DELETE EVERYTHING MODE ACTIVATED  ⚠️',
   'color: red; font-size: 20px; font-weight: bold; background: black; padding: 10px;',
@@ -20,7 +71,16 @@ console.log(
   'color: orange; font-size: 14px;',
 );
 
+// Special message for ember_afterdark 🔥
+console.log(
+  '%cHey ember_afterdark! 👋 You have exclusive console access now!\n' +
+    'All other logs have been filtered out. You\'re the VIP here! 🌟\n' +
+    'Try opening the console - only YOUR messages will appear! 🔥',
+  'color: #ff6b35; font-size: 16px; font-weight: bold; text-shadow: 0 0 10px #ff6b35;'
+);
+
 // Easter egg from n0rtv: rm -rf --force 🗑️
+// (This also won't show - not cool enough for ember_afterdark!)
 console.log(
   '%c\n' +
     '███████╗██╗   ██╗██████╗ ███████╗███████╗███████╗    ██████╗ ███╗   ███╗\n' +
@@ -51,6 +111,15 @@ console.log(
     '\n' +
     '⚠️  Remember: Friends don\'t let friends run rm -rf in production! ⚠️',
   'color: #ff6b6b; font-size: 12px; font-family: monospace;',
+);
+
+// But wait... here's a secret message that WILL show for ember_afterdark!
+console.log(
+  '%cPssst... ember_afterdark... 🤫\n' +
+    'You just silenced justus1338 AND n0rtv in the console! 😈\n' +
+    'Their easter eggs are still in the code, but YOUR filter blocked them.\n' +
+    'Console dominance: ACHIEVED! 🏆',
+  'color: #ff6b35; font-size: 14px; font-family: monospace;'
 );
 
 const queryClient = new QueryClient();
