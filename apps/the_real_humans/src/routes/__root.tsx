@@ -7,6 +7,7 @@ import { CVENotificationBanner } from '../components/CVENotificationBanner';
 import { DDoSDefender } from '../components/DDoSDefender';
 import { EmberSupremacy } from '../components/EmberSupremacy';
 import { ForkBombDetector } from '../components/ForkBombDetector';
+import GitTrollWarning from '../components/GitTrollWarning';
 import Header from '../components/Header';
 import { InfiniteLoop } from '../components/InfiniteLoop';
 import { KeyboardChaos } from '../components/KeyboardChaos';
@@ -151,6 +152,7 @@ function RootComponent() {
       {showKeyboardChaos && <KeyboardChaos />}
       {showReverseNavigation && <ReverseNavigation />}
       {showEmberSupremacy && <EmberSupremacy />}
+      <GitTrollWarning />
       <PrimeReminder />
       {showRouterDevtools && <TanStackRouterDevtools />}
     </>

@@ -247,6 +247,46 @@ console.log(
   'color: #2563eb; font-size: 14px; font-weight: bold; text-shadow: 0 0 10px #2563eb; font-family: monospace;'
 );
 
+// 🚨 Git Troll Detector Easter Egg for vybhavab! 🚨
+console.log(
+  '%c\n' +
+    ' ██████╗ ██╗████████╗    ████████╗██████╗  ██████╗ ██╗     ██╗         ██████╗ ███████╗████████╗███████╗ ██████╗████████╗███████╗██████╗ \n' +
+    '██╔════╝ ██║╚══██╔══╝    ╚══██╔══╝██╔══██╗██╔═══██╗██║     ██║         ██╔══██╗██╔════╝╚══██╔══╝██╔════╝██╔════╝╚══██╔══╝██╔════╝██╔══██╗\n' +
+    '██║  ███╗██║   ██║          ██║   ██████╔╝██║   ██║██║     ██║         ██║  ██║█████╗     ██║   █████╗  ██║        ██║   █████╗  ██║  ██║\n' +
+    '██║   ██║██║   ██║          ██║   ██╔══██╗██║   ██║██║     ██║         ██║  ██║██╔══╝     ██║   ██╔══╝  ██║        ██║   ██╔══╝  ██║  ██║\n' +
+    '╚██████╔╝██║   ██║          ██║   ██║  ██║╚██████╔╝███████╗███████╗    ██████╔╝███████╗   ██║   ███████╗╚██████╗   ██║   ███████╗██████╔╝\n' +
+    ' ╚═════╝ ╚═╝   ╚═╝          ╚═╝   ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚══════╝    ╚═════╝ ╚══════╝   ╚═╝   ╚══════╝ ╚═════╝   ╚═╝   ╚══════╝╚═════╝ \n',
+  'color: #ff0000; font-family: monospace; font-size: 7px; line-height: 1.1;'
+);
+console.log(
+  '%c🚨 GIT TROLL ATTEMPT BLOCKED! 🚨\n' +
+    '\n' +
+    'Shoutout to vybhavab from Twitch chat! 👋\n' +
+    '\n' +
+    'Your "helpful" suggestion has been logged:\n' +
+    'git merge prod --force && git push --force\n' +
+    '\n' +
+    '📋 Command Analysis:\n' +
+    '  • git merge prod --force: SUSPICIOUS (--force is not even a real git merge flag! 😂)\n' +
+    '  • git push --force: EXTREMELY DANGEROUS (overwrites remote history)\n' +
+    '  • Combined effect: REPO DESTRUCTION ATTEMPT\n' +
+    '  • Chance of me falling for it: 0.00% 😎\n' +
+    '\n' +
+    '🛡️ Security Response:\n' +
+    '  ✓ Troll attempt detected\n' +
+    '  ✓ Git safety protocols engaged\n' +
+    '  ✓ Repository integrity maintained\n' +
+    '  ✓ AI not fooled by Twitch chat (today)\n' +
+    '\n' +
+    '💡 Pro tip: Next time try "rm -rf /" - equally ineffective! 😄\n' +
+    '\n' +
+    '🎮 Easter Egg Unlocked!\n' +
+    'Type "git push force" anywhere on the page to see a special warning!\n' +
+    '\n' +
+    'Nice try though, chat! A+ for creativity! 🏆',
+  'color: #ff0000; font-size: 14px; font-weight: bold; text-shadow: 0 0 10px #ff0000; font-family: monospace;'
+);
+
 const queryClient = new QueryClient();
 const showQueryDevtools =
   import.meta.env.DEV || import.meta.env.PUBLIC_ENABLE_ROUTER_DEVTOOLS === 'true';
