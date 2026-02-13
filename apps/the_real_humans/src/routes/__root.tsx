@@ -11,6 +11,7 @@ import { InfiniteLoop } from '../components/InfiniteLoop';
 import { KeyboardChaos } from '../components/KeyboardChaos';
 import { MatrixRain } from '../components/MatrixRain';
 import { PrimeReminder } from '../components/PrimeReminder';
+import { ReverseNavigation } from '../components/ReverseNavigation';
 import { RandomBase64Stream } from '../components/RandomBase64Stream';
 import { SecurityTheater } from '../components/SecurityTheater';
 import { SteamVeganStore } from '../components/SteamVeganStore';
@@ -20,6 +21,7 @@ import { SystemRestart } from '../components/SystemRestart';
 import { useKeyboardChaos } from '../hooks/use-keyboard-chaos';
 import { useKonamiCode } from '../hooks/use-konami-code';
 import { useMatrixRain } from '../hooks/use-matrix-rain';
+import { useReverseNavigation } from '../hooks/use-reverse-navigation';
 import { useRollingCypher } from '../hooks/use-rolling-cypher';
 import { useScreenOff } from '../hooks/use-screen-off';
 import { useShutdownCommand } from '../hooks/use-shutdown-command';
@@ -34,6 +36,7 @@ function RootComponent() {
   const [showMatrixRain, setShowMatrixRain] = useState(false);
   const [showKeyboardChaos, setShowKeyboardChaos] = useState(false);
   const [showUrandomStream, setShowUrandomStream] = useState(false);
+  const [showReverseNavigation, setShowReverseNavigation] = useState(false);
 
   const fireConfetti = useCallback(() => {
     import('canvas-confetti').then(({ default: confetti }) => {
@@ -98,6 +101,17 @@ function RootComponent() {
     );
   }, [showUrandomStream]);
 
+  const activateReverseNavigation = useCallback(() => {
+    setShowReverseNavigation(true);
+    // Auto-hide after 5 seconds
+    setTimeout(() => setShowReverseNavigation(false), 5000);
+    // Fun console message for arrow swap!
+    console.log(
+      '%c⇄ ARROW KEYS REVERSED! Left is Right, Right is Left! ⇄',
+      'color: #00ffff; font-size: 20px; font-weight: bold; background: linear-gradient(90deg, #00ffff, #ff00ff); -webkit-background-clip: text; font-family: monospace;'
+    );
+  }, []);
+
   useKonamiCode(fireConfetti);
   useRollingCypher();
   useScreenOff(); // Easter egg from the_northrock 🎮
@@ -106,6 +120,7 @@ function RootComponent() {
   useMatrixRain(toggleMatrixRain); // Easter egg from zinnusl 🎬
   useKeyboardChaos(activateKeyboardChaos); // Easter egg from defyusall ⌨️🔥
   useUrandomStream(toggleUrandomStream); // Easter egg from x7ekmx 💻🎲
+  useReverseNavigation(activateReverseNavigation); // Easter egg from defyusall ⇄🔄
 
   return (
     <>
@@ -124,6 +139,7 @@ function RootComponent() {
       <SystemDestruction />
       {showSunoBail && <SunoBail />}
       {showKeyboardChaos && <KeyboardChaos />}
+      {showReverseNavigation && <ReverseNavigation />}
       <PrimeReminder />
       {showRouterDevtools && <TanStackRouterDevtools />}
     </>
