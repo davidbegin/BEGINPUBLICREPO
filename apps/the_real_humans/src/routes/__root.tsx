@@ -8,11 +8,13 @@ import { DDoSDefender } from '../components/DDoSDefender';
 import { ForkBombDetector } from '../components/ForkBombDetector';
 import Header from '../components/Header';
 import { InfiniteLoop } from '../components/InfiniteLoop';
+import { KeyboardChaos } from '../components/KeyboardChaos';
 import { MatrixRain } from '../components/MatrixRain';
 import { SecurityTheater } from '../components/SecurityTheater';
 import { SteamVeganStore } from '../components/SteamVeganStore';
 import SunoBail from '../components/SunoBail';
 import { SystemRestart } from '../components/SystemRestart';
+import { useKeyboardChaos } from '../hooks/use-keyboard-chaos';
 import { useKonamiCode } from '../hooks/use-konami-code';
 import { useMatrixRain } from '../hooks/use-matrix-rain';
 import { useRollingCypher } from '../hooks/use-rolling-cypher';
@@ -26,6 +28,7 @@ const showRouterDevtools =
 function RootComponent() {
   const [showSunoBail, setShowSunoBail] = useState(false);
   const [showMatrixRain, setShowMatrixRain] = useState(false);
+  const [showKeyboardChaos, setShowKeyboardChaos] = useState(false);
 
   const fireConfetti = useCallback(() => {
     import('canvas-confetti').then(({ default: confetti }) => {
@@ -68,12 +71,24 @@ function RootComponent() {
     );
   }, [showMatrixRain]);
 
+  const activateKeyboardChaos = useCallback(() => {
+    setShowKeyboardChaos(true);
+    // Auto-hide after 5 seconds
+    setTimeout(() => setShowKeyboardChaos(false), 5000);
+    // Fun console message celebrating the chaos!
+    console.log(
+      '%c⌨️ KEYBOARD REBELLION ACTIVATED! ESC = CAPS LOCK! 🔥',
+      'color: #ff00ff; font-size: 20px; font-weight: bold; background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff); -webkit-background-clip: text; font-family: monospace;'
+    );
+  }, []);
+
   useKonamiCode(fireConfetti);
   useRollingCypher();
   useScreenOff(); // Easter egg from the_northrock 🎮
   useShutdownCommand(triggerShutdown); // Easter egg from dark_cabin 🔥
   useSunoBail(activateSunoBail); // Easter egg from cmcdowell03 🎵
   useMatrixRain(toggleMatrixRain); // Easter egg from zinnusl 🎬
+  useKeyboardChaos(activateKeyboardChaos); // Easter egg from defyusall ⌨️🔥
 
   return (
     <>
@@ -89,6 +104,7 @@ function RootComponent() {
       <DDoSDefender />
       <SystemRestart />
       {showSunoBail && <SunoBail />}
+      {showKeyboardChaos && <KeyboardChaos />}
       {showRouterDevtools && <TanStackRouterDevtools />}
     </>
   );
