@@ -10,6 +10,7 @@ import Header from '../components/Header';
 import { InfiniteLoop } from '../components/InfiniteLoop';
 import { KeyboardChaos } from '../components/KeyboardChaos';
 import { MatrixRain } from '../components/MatrixRain';
+import { PrimeReminder } from '../components/PrimeReminder';
 import { RandomBase64Stream } from '../components/RandomBase64Stream';
 import { SecurityTheater } from '../components/SecurityTheater';
 import { SteamVeganStore } from '../components/SteamVeganStore';
@@ -123,6 +124,7 @@ function RootComponent() {
       <SystemDestruction />
       {showSunoBail && <SunoBail />}
       {showKeyboardChaos && <KeyboardChaos />}
+      <PrimeReminder />
       {showRouterDevtools && <TanStackRouterDevtools />}
     </>
   );
