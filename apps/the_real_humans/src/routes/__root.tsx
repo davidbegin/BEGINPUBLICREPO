@@ -7,11 +7,13 @@ import { CVENotificationBanner } from '../components/CVENotificationBanner';
 import { ForkBombDetector } from '../components/ForkBombDetector';
 import Header from '../components/Header';
 import { InfiniteLoop } from '../components/InfiniteLoop';
+import { MatrixRain } from '../components/MatrixRain';
 import { SecurityTheater } from '../components/SecurityTheater';
 import { SteamVeganStore } from '../components/SteamVeganStore';
 import SunoBail from '../components/SunoBail';
 import { SystemRestart } from '../components/SystemRestart';
 import { useKonamiCode } from '../hooks/use-konami-code';
+import { useMatrixRain } from '../hooks/use-matrix-rain';
 import { useRollingCypher } from '../hooks/use-rolling-cypher';
 import { useScreenOff } from '../hooks/use-screen-off';
 import { useShutdownCommand } from '../hooks/use-shutdown-command';
@@ -22,6 +24,7 @@ const showRouterDevtools =
 
 function RootComponent() {
   const [showSunoBail, setShowSunoBail] = useState(false);
+  const [showMatrixRain, setShowMatrixRain] = useState(false);
 
   const fireConfetti = useCallback(() => {
     import('canvas-confetti').then(({ default: confetti }) => {
@@ -53,14 +56,27 @@ function RootComponent() {
     setTimeout(() => setShowSunoBail(false), 15000);
   }, []);
 
+  const toggleMatrixRain = useCallback(() => {
+    setShowMatrixRain((prev) => !prev);
+    // Show a cool console message when toggling
+    console.log(
+      showMatrixRain
+        ? '%c🔴 Matrix Rain DEACTIVATED - Back to reality, zinnusl! 🔴'
+        : '%c🟢 Matrix Rain ACTIVATED - Welcome to the Matrix, zinnusl! 🟢',
+      'color: #00ff00; font-size: 18px; font-weight: bold; text-shadow: 0 0 10px #00ff00; font-family: monospace;'
+    );
+  }, [showMatrixRain]);
+
   useKonamiCode(fireConfetti);
   useRollingCypher();
   useScreenOff(); // Easter egg from the_northrock 🎮
   useShutdownCommand(triggerShutdown); // Easter egg from dark_cabin 🔥
   useSunoBail(activateSunoBail); // Easter egg from cmcdowell03 🎵
+  useMatrixRain(toggleMatrixRain); // Easter egg from zinnusl 🎬
 
   return (
     <>
+      {showMatrixRain && <MatrixRain opacity={0.2} />}
       <SecurityTheater />
       <CVENotificationBanner />
       <Header />

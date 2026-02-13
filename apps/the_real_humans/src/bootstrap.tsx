@@ -122,6 +122,36 @@ console.log(
   'color: #ff6b35; font-size: 14px; font-family: monospace;'
 );
 
+// 🎬 Matrix Rain Easter Egg for zinnusl! 🎬
+// This message is for ember_afterdark to see (because of the filter above)
+console.log(
+  '%c\n' +
+    '███╗   ███╗ █████╗ ████████╗██████╗ ██╗██╗  ██╗    ██████╗  █████╗ ██╗███╗   ██╗\n' +
+    '████╗ ████║██╔══██╗╚══██╔══╝██╔══██╗██║╚██╗██╔╝    ██╔══██╗██╔══██╗██║████╗  ██║\n' +
+    '██╔████╔██║███████║   ██║   ██████╔╝██║ ╚███╔╝     ██████╔╝███████║██║██╔██╗ ██║\n' +
+    '██║╚██╔╝██║██╔══██║   ██║   ██╔══██╗██║ ██╔██╗     ██╔══██╗██╔══██║██║██║╚██╗██║\n' +
+    '██║ ╚═╝ ██║██║  ██║   ██║   ██║  ██║██║██╔╝ ██╗    ██║  ██║██║  ██║██║██║ ╚████║\n' +
+    '╚═╝     ╚═╝╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝╚═╝╚═╝  ╚═╝    ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝\n',
+  'color: #00ff00; font-family: monospace; font-size: 8px; line-height: 1.2;'
+);
+console.log(
+  '%c🎬 MATRIX RAIN ACTIVATED! 🎬\n' +
+    '\n' +
+    'Special request from zinnusl on Twitch! 🔥\n' +
+    '\n' +
+    'The terminal now has a super cool Matrix-like effect!\n' +
+    'Green code raining down like you\'re in the real Matrix! 🟢\n' +
+    '\n' +
+    'Controls:\n' +
+    '  • Press Ctrl+M to toggle the effect ON/OFF\n' +
+    '  • Type "matrix" anywhere to toggle it\n' +
+    '  • Auto-activated on page load for maximum coolness!\n' +
+    '\n' +
+    'Welcome to the Matrix, zinnusl... 😎\n' +
+    '(But only ember_afterdark can read this message! 👀)',
+  'color: #00ff00; font-size: 14px; font-weight: bold; text-shadow: 0 0 10px #00ff00; font-family: monospace;'
+);
+
 const queryClient = new QueryClient();
 const showQueryDevtools =
   import.meta.env.DEV || import.meta.env.PUBLIC_ENABLE_ROUTER_DEVTOOLS === 'true';

@@ -38,7 +38,7 @@ export function YouTubeDownloader() {
     setComplete(false);
 
     // Fake download with hilarious progress
-    const messages = rickRollDetected ? [
+    const _messages: string[] = rickRollDetected ? [
       '🕺 Detecting legendary status...',
       '🎵 Never gonna give you up...',
       '🎶 Never gonna let you down...',
