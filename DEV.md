@@ -1,3 +1,6 @@
+# Development Guide
+
+## Environment Setup
 
 .dev.vars
 # DO NOT FORGET TO REMOVE TRAILING SLASH
@@ -7,6 +10,23 @@ TWEET_...=ASK PRIME FOR THE KEYS
 
 apps/the_real_humans/.env
 ZE_PUBLIC_PUBLIC_API_URL=http://localhost:8787
+
+## Task Notifications 🔔
+
+Get audio notifications when tasks complete! (Thanks to Twitch user **jittzzu**)
+
+```bash
+# Use pre-configured notification scripts:
+pnpm build:notify      # Build with sound notification
+pnpm test:notify       # Test with sound notification
+pnpm typecheck:notify  # Type check with sound notification
+pnpm pr_ready:notify   # PR ready check with sound notification
+
+# Or wrap any command:
+./scripts/notify-on-complete.sh <any-command>
+```
+
+See `docs/TASK_COMPLETION_NOTIFICATIONS.md` for full details.
 
 ## Funny ideas for later
 * X liked posts -> deletes post (self destruction)

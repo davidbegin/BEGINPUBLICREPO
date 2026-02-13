@@ -16,6 +16,18 @@ This file acknowledges the incredible security suggestions from Twitch chat that
 **Impact**: Added comprehensive `security-audit.sh` script with dependency scanning, secret detection, and code pattern analysis  
 **Location**: `scripts/security-audit.sh`
 
+### jittzzu
+**Suggestion**: "I keep forgetting to check the cli, setup a random ding noise everytime you complete a task"  
+**Status**: ✅ Implemented  
+**Impact**: Added task completion notification system with audio feedback  
+**Location**: `scripts/notify-on-complete.sh`  
+**Usage**: Wrapper scripts like `pnpm build:notify`, `pnpm test:notify`, `pnpm pr_ready:notify`  
+**Features**:
+- Cross-platform sound notifications (macOS, Linux)
+- Success vs. error sounds
+- Terminal bell fallback
+- Wraps any command: `./scripts/notify-on-complete.sh <command>`
+
 ### fffnite
 **Suggestion**: "javascript is insecure, rewrite everything in rust"  
 **Status**: 🦀 Considered (with love)  
