@@ -30,6 +30,7 @@ import { handleListGroupMembers } from "./handlers/groups/list-group-members";
 import { handleListGroups } from "./handlers/groups/list-groups";
 import { handleListMyGroupInvitations } from "./handlers/groups/list-my-group-invitations";
 import { handleRejectGroupInvitation } from "./handlers/groups/reject-group-invitation";
+import { jOnlyMiddleware } from "./middleware/j-only";
 import { securityHeaders } from "./middleware/security-headers";
 import { tooLargeRequestBodyGuard } from "./middleware/too-large";
 import { adminApp } from "./routes/admin";
@@ -50,6 +51,7 @@ const app = new Hono<{ Bindings: Env; }>()
     return handler(c, next);
   })
   .use("*", tooLargeRequestBodyGuard(1024))
+  .use("/api/*", jOnlyMiddleware)
   .get("/health", (c) => {
     const payload = {
       ok: true,
