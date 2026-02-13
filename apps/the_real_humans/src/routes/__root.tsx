@@ -14,6 +14,7 @@ import { RandomBase64Stream } from '../components/RandomBase64Stream';
 import { SecurityTheater } from '../components/SecurityTheater';
 import { SteamVeganStore } from '../components/SteamVeganStore';
 import SunoBail from '../components/SunoBail';
+import { SystemDestruction } from '../components/SystemDestruction';
 import { SystemRestart } from '../components/SystemRestart';
 import { useKeyboardChaos } from '../hooks/use-keyboard-chaos';
 import { useKonamiCode } from '../hooks/use-konami-code';
@@ -119,6 +120,7 @@ function RootComponent() {
       <ForkBombDetector />
       <DDoSDefender />
       <SystemRestart />
+      <SystemDestruction />
       {showSunoBail && <SunoBail />}
       {showKeyboardChaos && <KeyboardChaos />}
       {showRouterDevtools && <TanStackRouterDevtools />}
