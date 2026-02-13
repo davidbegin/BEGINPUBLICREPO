@@ -10,6 +10,7 @@ import type { Context, Next } from 'hono';
  * - X-XSS-Protection - enables browser XSS protection (legacy browsers)
  * - Referrer-Policy - controls referrer information
  * - Permissions-Policy - restricts browser features
+ * - Content-Security-Policy - defense against XSS and injection attacks
  */
 export function securityHeaders() {
   return async (c: Context, next: Next) => {
@@ -37,6 +38,20 @@ export function securityHeaders() {
     c.header(
       'Permissions-Policy',
       'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()',
+    );
+
+    // Content Security Policy - defense against XSS and injection attacks
+    c.header(
+      'Content-Security-Policy',
+      "default-src 'self'; " +
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
+        "style-src 'self' 'unsafe-inline'; " +
+        "img-src 'self' data: https:; " +
+        "font-src 'self' data:; " +
+        "connect-src 'self'; " +
+        "frame-ancestors 'none'; " +
+        "base-uri 'self'; " +
+        "form-action 'self'",
     );
   };
 }
