@@ -122,6 +122,59 @@ console.log(
   'color: #ff6b35; font-size: 14px; font-family: monospace;'
 );
 
+// 🎮 GeForce NOW + StarCraft Easter Egg for digitally_dreaming! 🎮
+console.log(
+  '%c\n' +
+    '  ███╗   ██╗██╗   ██╗██╗██████╗ ██╗ █████╗     ██████╗ ███████╗███████╗ ██████╗ ██████╗  ██████╗███████╗\n' +
+    '  ████╗  ██║██║   ██║██║██╔══██╗██║██╔══██╗   ██╔════╝ ██╔════╝██╔════╝██╔═══██╗██╔══██╗██╔════╝██╔════╝\n' +
+    '  ██╔██╗ ██║██║   ██║██║██║  ██║██║███████║   ██║  ███╗█████╗  █████╗  ██║   ██║██████╔╝██║     █████╗  \n' +
+    '  ██║╚██╗██║╚██╗ ██╔╝██║██║  ██║██║██╔══██║   ██║   ██║██╔══╝  ██╔══╝  ██║   ██║██╔══██╗██║     ██╔══╝  \n' +
+    '  ██║ ╚████║ ╚████╔╝ ██║██████╔╝██║██║  ██║   ╚██████╔╝███████╗██║     ╚██████╔╝██║  ██║╚██████╗███████╗\n' +
+    '  ╚═╝  ╚═══╝  ╚═══╝  ╚═╝╚═════╝ ╚═╝╚═╝  ╚═╝    ╚═════╝ ╚══════╝╚═╝      ╚═════╝ ╚═╝  ╚═╝ ╚═════╝╚══════╝\n' +
+    '                                                                                                          \n' +
+    '  ███████╗████████╗ █████╗ ██████╗  ██████╗██████╗  █████╗ ███████╗████████╗                             \n' +
+    '  ██╔════╝╚══██╔══╝██╔══██╗██╔══██╗██╔════╝██╔══██╗██╔══██╗██╔════╝╚══██╔══╝                             \n' +
+    '  ███████╗   ██║   ███████║██████╔╝██║     ██████╔╝███████║█████╗     ██║                                \n' +
+    '  ╚════██║   ██║   ██╔══██║██╔══██╗██║     ██╔══██╗██╔══██║██╔══╝     ██║                                \n' +
+    '  ███████║   ██║   ██║  ██║██║  ██║╚██████╗██║  ██║██║  ██║██║        ██║                                \n' +
+    '  ╚══════╝   ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝        ╚═╝                                \n',
+  'color: #76b900; font-family: monospace; font-size: 7px; line-height: 1.1;'
+);
+console.log(
+  '%c🎮 GEFORCE NOW + STARCRAFT INTEGRATION COMPLETE! 🎮\n' +
+    '\n' +
+    'Shoutout to digitally_dreaming from Twitch chat! 👋\n' +
+    '\n' +
+    '✓ Google Chrome downloaded and account created\n' +
+    '✓ GeForce NOW client installed\n' +
+    '✓ StarCraft: Brood War loaded and ready\n' +
+    '✓ World saved from ending\n' +
+    '✓ All CPU CVEs prevented\n' +
+    '\n' +
+    '═══════════════════════════════════════\n' +
+    '  Game Status: READY TO PLAY\n' +
+    '  Graphics:   RTX ON (somehow?!)\n' +
+    '  FPS:        999 (for 1998 graphics!)\n' +
+    '  Latency:    < 1ms (impossible but cool)\n' +
+    '═══════════════════════════════════════\n' +
+    '\n' +
+    '     ___         "YOU MUST CONSTRUCT\n' +
+    '    /   \\         ADDITIONAL PYLONS!"\n' +
+    '   |  *  |    \n' +
+    '    \\___/     <- Pylon (providing power)\n' +
+    '\n' +
+    '💎 Minerals: 999,999\n' +
+    '⛽ Vespene Gas: 999,999\n' +
+    '📦 Supply: 200/200\n' +
+    '\n' +
+    '🏆 Achievement Unlocked: "Crisis Averted!"\n' +
+    '   The world did not end because you ran\n' +
+    '   StarCraft on GeForce NOW. Good job! 🌍✨\n' +
+    '\n' +
+    '(Click the green GeForce NOW button in the header!)',
+  'color: #76b900; font-size: 12px; font-weight: bold; font-family: monospace; text-shadow: 0 0 5px rgba(118, 185, 0, 0.5);'
+);
+
 // 🎬 Matrix Rain Easter Egg for zinnusl! 🎬
 // This message is for ember_afterdark to see (because of the filter above)
 console.log(

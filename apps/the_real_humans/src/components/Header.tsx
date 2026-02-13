@@ -142,6 +142,37 @@ import { GoodNightTimCook } from './GoodNightTimCook';
  *  - Root password reminder (very secure!)
  *  - Blinking for extra attention (very professional!)
  * 🔐═══════════════════════════════════════════════════════🔐
+ *
+ * 🎮═══════════════════════════════════════════════════════🎮
+ *  GEFORCE NOW + STARCRAFT INTEGRATION: INSTALLED
+ *  Requested by: digitally_dreaming (Twitch Chat)
+ *  
+ *       ___________
+ *      |  NVIDIA  |    "RTX ON for Zerglings!"
+ *      | GeForce  |
+ *      |   NOW!   |         ___
+ *      |__________|        /   \    <- Pylon
+ *     ████████████        |  *  |      (Providing GPU power)
+ *                          \___/
+ *    
+ *       ⚡ STARCRAFT: BROOD WAR ⚡
+ *       Status: Running at 999 FPS
+ *       Resolution: 4K Ultra (for 1998 graphics!)
+ *       Ray Tracing: ENABLED (somehow?)
+ *       
+ *       🌐 Chrome Account Created!
+ *       Username: digitally_dreaming_protoss_enjoyer
+ *       Password: ••••••••••••
+ *       Synced Bookmarks: 1 (Battle.net)
+ *  
+ *  World Status: SAVED ✓
+ *  CPU CVE Count: 0 (Crisis Averted!)
+ *  Minerals: 999999
+ *  Vespene Gas: 999999
+ *  Supply: 200/200
+ *  
+ *  Achievement Unlocked: "The World Didn't End!"
+ * 🎮═══════════════════════════════════════════════════════🎮
  */
 
 const Header = () => {
@@ -232,6 +263,48 @@ const Header = () => {
         </div>
       </div>
       <div className="header-right">
+        <button
+          type="button"
+          onClick={() => {
+            // Easter egg: StarCraft on GeForce NOW!
+            const messages = [
+              '⚡ Launching GeForce NOW...',
+              '🎮 Loading StarCraft: Brood War...',
+              '🌐 Chrome account synced!',
+              '💾 World saved successfully!',
+              '🔒 All CPUs protected from CVEs!',
+              '⚡ YOU MUST CONSTRUCT ADDITIONAL PYLONS ⚡',
+              '🏆 Achievement: The World Did Not End!',
+            ];
+            messages.forEach((msg, i) => {
+              setTimeout(() => alert(msg), i * 500);
+            });
+          }}
+          style={{
+            marginRight: '10px',
+            padding: '6px 12px',
+            backgroundColor: '#76b900',
+            color: 'white',
+            border: '2px solid #5a8f00',
+            borderRadius: '4px',
+            fontSize: '12px',
+            fontWeight: 'bold',
+            cursor: 'pointer',
+            boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+            transition: 'all 0.2s',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = '#5a8f00';
+            e.currentTarget.style.transform = 'scale(1.05)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = '#76b900';
+            e.currentTarget.style.transform = 'scale(1)';
+          }}
+          title="Run StarCraft on GeForce NOW (requested by digitally_dreaming)"
+        >
+          🎮 GeForce NOW
+        </button>
         <GoodNightTimCook />
         <SystemRestart />
         {session?.user ? (
