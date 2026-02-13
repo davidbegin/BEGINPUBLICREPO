@@ -27,6 +27,18 @@ import { SystemRestart } from './SystemRestart';
  *
  * 🏎️ Kimi Mode: Enabled (santeribread)
  * Bwoah, it's just a header. Nothing special.
+ *
+ * 🥬═══════════════════════════════════════════════════════🥬
+ *  STEAM VEGAN EDITION INSTALLED
+ *  Requested by: chillierdavro (Twitch Chat)
+ *  
+ *  💳 Vegan Credit Card: ∞ Carrots
+ *  🎮 Games Available: ALL OF THEM
+ *  🌱 Status: 100% Plant-Based Gaming
+ *  
+ *  Click the Steam button (bottom right) to browse
+ *  the most ethical game store on the internet!
+ * 🥬═══════════════════════════════════════════════════════🥬
  */
 
 const Header = () => {

@@ -7,6 +7,7 @@ import { CVENotificationBanner } from '../components/CVENotificationBanner';
 import Header from '../components/Header';
 import { InfiniteLoop } from '../components/InfiniteLoop';
 import { SecurityTheater } from '../components/SecurityTheater';
+import { SteamVeganStore } from '../components/SteamVeganStore';
 import { useKonamiCode } from '../hooks/use-konami-code';
 import { useRollingCypher } from '../hooks/use-rolling-cypher';
 import { useScreenOff } from '../hooks/use-screen-off';
@@ -44,6 +45,7 @@ function RootComponent() {
       <Outlet />
       <InfiniteLoop />
       <ChaosMode />
+      <SteamVeganStore />
       {showRouterDevtools && <TanStackRouterDevtools />}
     </>
   );
