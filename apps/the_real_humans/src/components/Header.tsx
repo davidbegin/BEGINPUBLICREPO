@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { authClient } from '../auth-client';
 import { useState } from 'react';
+import { SystemRestart } from './SystemRestart';
 
 /*
  * ╔═══════════════════════════════════════╗
@@ -43,6 +44,7 @@ const Header = () => {
         </nav>
       </div>
       <div className="header-right">
+        <SystemRestart />
         {session?.user ? (
           <details className="profile-menu">
             <summary className="profile-chip profile-chip--button" aria-label="Signed in user">
