@@ -1,3 +1,5 @@
+/* 💜 Theme Customizer - Now in GREAT PURPLE 💜 */
+/* abdellatifdev made this happen! */
 .theme-panel-tab {
   position: fixed;
   bottom: 0;
@@ -5,20 +7,22 @@
   transform: translateX(-50%);
   z-index: 40;
   padding: 0.5rem 1.5rem;
-  border: 1px solid hsl(220 10% 23%);
+  border: 1px solid hsl(270 20% 28%);
   border-bottom: none;
   border-radius: 0.5rem 0.5rem 0 0;
-  background: hsl(220 13% 11%);
-  color: hsl(24 15% 90%);
+  background: hsl(270 28% 12%);
+  color: hsl(280 20% 95%);
   font-family: 'Berkeley Mono', 'JetBrains Mono', 'SF Mono', Menlo, monospace;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 140ms ease;
+  box-shadow: 0 -2px 12px hsl(270 75% 65% / 0.15);
 }
 
 .theme-panel-tab:hover {
-  background: hsl(220 13% 14%);
+  background: hsl(270 30% 16%);
+  box-shadow: 0 -4px 20px hsl(270 75% 65% / 0.25);
 }
 
 .theme-panel-overlay {
@@ -37,14 +41,15 @@
   height: 40vh;
   min-height: 280px;
   max-height: 480px;
-  background: hsl(220 13% 11%);
-  border-top: 1px solid hsl(220 10% 23%);
+  background: hsl(270 28% 12%);
+  border-top: 2px solid hsl(270 75% 65%);
   transform: translateY(100%);
   transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
   font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  color: hsl(24 15% 90%);
+  color: hsl(280 20% 95%);
+  box-shadow: 0 -8px 32px hsl(270 75% 65% / 0.2);
 }
 
 .theme-panel--open {
@@ -56,8 +61,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid hsl(220 10% 23%);
+  border-bottom: 1px solid hsl(270 20% 28%);
   flex-shrink: 0;
+  background: linear-gradient(90deg, hsl(270 30% 14%), hsl(280 28% 13%));
 }
 
 .theme-panel__title {

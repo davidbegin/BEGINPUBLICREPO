@@ -1,4 +1,6 @@
 /* === Admin: Industrial Utilitarian === */
+/* === NOW WITH 💜 THE GREAT PURPLE 💜 === */
+/* === Thanks to abdellatifdev from Twitch! === */
 
 /* Fonts loaded via <link> in __root.tsx head to avoid render-blocking @import */
 
@@ -11,30 +13,30 @@
 }
 
 :root {
-  /* Surface */
-  --surface-0: #0a0a0b;
-  --surface-1: #111113;
-  --surface-2: #1a1a1e;
-  --surface-3: #232328;
-  --surface-hover: #2a2a30;
+  /* Surface - 💜 GREAT PURPLE EDITION 💜 */
+  --surface-0: #0d0a14;
+  --surface-1: #15111d;
+  --surface-2: #1e1827;
+  --surface-3: #28202f;
+  --surface-hover: #32283a;
 
   /* Text */
-  --text-primary: #e8e8ec;
-  --text-secondary: #8b8b96;
-  --text-muted: #55555e;
+  --text-primary: #ece8f0;
+  --text-secondary: #a594b3;
+  --text-muted: #6b5a75;
 
-  /* Accent — warm amber for admin authority */
-  --accent: #e59500;
-  --accent-muted: #b37600;
-  --accent-bg: rgba(229, 149, 0, 0.08);
+  /* Accent — majestic purple for admin authority */
+  --accent: #b47fe5;
+  --accent-muted: #8f5fc9;
+  --accent-bg: rgba(180, 127, 229, 0.12);
 
   /* Status */
-  --success: #2da44e;
-  --success-bg: rgba(45, 164, 78, 0.1);
-  --danger: #e5534b;
-  --danger-bg: rgba(229, 83, 75, 0.1);
-  --info: #539bf5;
-  --info-bg: rgba(83, 155, 245, 0.1);
+  --success: #66d98d;
+  --success-bg: rgba(102, 217, 141, 0.12);
+  --danger: #f378a0;
+  --danger-bg: rgba(243, 120, 160, 0.12);
+  --info: #7fa8f5;
+  --info-bg: rgba(127, 168, 245, 0.12);
 
   /* Layout */
   --sidebar-w: 220px;
@@ -43,8 +45,8 @@
   --radius-lg: 10px;
 
   /* Borders */
-  --border: #2a2a30;
-  --border-subtle: #1e1e23;
+  --border: #342a3f;
+  --border-subtle: #261e2d;
 
   /* Fonts */
   --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
