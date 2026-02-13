@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import PostList from '../components/PostList';
 import { feedPostsQueryOptions } from '../queries/posts';
 import RNGSpamSimulator from '../components/RNGSpamSimulator';
+import WarAndPeace from '../components/WarAndPeace';
 
 export const Route = createFileRoute('/')({
   loader: ({ context }) => context.queryClient.ensureQueryData(feedPostsQueryOptions),
@@ -32,8 +33,11 @@ function FeedRouteError(props: { error: Error }) {
 function Index() {
   const { data: posts } = useSuspenseQuery(feedPostsQueryOptions);
   const [showChaos, setShowChaos] = useState(false);
+  const [showWarAndPeace, setShowWarAndPeace] = useState(false);
 
-  // Easter egg: Press 'r', 'n', 'g' in sequence to activate RNG SPAM
+  // Easter eggs: 
+  // - Press 'r', 'n', 'g' in sequence to activate RNG SPAM
+  // - Press 'w', 'a', 'r' in sequence for War and Peace (thx pint_of_milf!)
   useEffect(() => {
     const keys: string[] = [];
     const handleKeyPress = (e: KeyboardEvent) => {
@@ -41,6 +45,9 @@ function Index() {
       if (keys.length > 3) keys.shift();
       if (keys.join('') === 'rng') {
         setShowChaos((prev) => !prev);
+      }
+      if (keys.join('') === 'war') {
+        setShowWarAndPeace((prev) => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyPress);
@@ -55,6 +62,7 @@ function Index() {
           A community of real humans. Sign in with Twitter to get started.
         </p>
         {showChaos && <RNGSpamSimulator />}
+        {showWarAndPeace && <WarAndPeace />}
       </main>
     );
   }
@@ -64,6 +72,7 @@ function Index() {
       <h1 className="page-title">Your Feed</h1>
       <PostList posts={posts} emptyMessage="Your feed is empty right now." showAuthorId />
       {showChaos && <RNGSpamSimulator />}
+      {showWarAndPeace && <WarAndPeace />}
     </main>
   );
 }
