@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { YouTubeDownloader } from './YouTubeDownloader';
 
 type CreatePostFormProps = {
   onSubmit: (content: string) => Promise<void>;
@@ -120,6 +121,7 @@ const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [frenchModeActive, setFrenchModeActive] = useState(false);
   const [dvorakModeActive, setDvorakModeActive] = useState(false);
+  const [showYouTubeDownloader, setShowYouTubeDownloader] = useState(false);
 
   // 🥐 French keyboard magic handler + ⌨️ Dvorak mode!
   const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -330,6 +332,25 @@ const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
         console.log('%c🎮 GG WP! Build order: 6-pool rush? 🎮', 'color: #4169E1; font-size: 12px;');
       }
 
+      // 🎬 YouTube Downloader Easter egg from voyagemusic! 🎬
+      if (lowerContent.startsWith('ytp-dl ') || trimmedContent === 'ytp-dl') {
+        console.log(
+          '%c🎬 YTP-DL ACTIVATED! 🎬',
+          'color: #FF0000; font-size: 20px; font-weight: bold; text-shadow: 2px 2px 4px rgba(255, 0, 0, 0.5);',
+        );
+        console.log(
+          '%c📺 YouTube Downloader 9000 loading...',
+          'color: #FF4500; font-size: 14px; font-style: italic;',
+        );
+        console.log(
+          '%c🎵 Shoutout to voyagemusic for this totally-not-suspicious feature! 🎵',
+          'color: #FFD700; font-size: 12px;',
+        );
+        setShowYouTubeDownloader(true);
+        setContent(''); // Clear the input
+        return; // Don't submit the post
+      }
+
       await onSubmit(trimmedContent);
       setContent('');
       // Bwoah, post submitted. It worked or it didn't.
@@ -341,15 +362,21 @@ const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
   };
 
   return (
-    <section className="profile-posts">
-      <h2 className="profile-posts__title">
-        {dvorakModeActive
-          ? 'Create Post ⌨️'
-          : frenchModeActive
-            ? 'Créer un Post 🇫🇷'
-            : 'Create Post'}
-      </h2>
-      <form onSubmit={handleSubmit} className="post-form">
+    <>
+      {showYouTubeDownloader && (
+        <div onClick={() => setShowYouTubeDownloader(false)}>
+          <YouTubeDownloader />
+        </div>
+      )}
+      <section className="profile-posts">
+        <h2 className="profile-posts__title">
+          {dvorakModeActive
+            ? 'Create Post ⌨️'
+            : frenchModeActive
+              ? 'Créer un Post 🇫🇷'
+              : 'Create Post'}
+        </h2>
+        <form onSubmit={handleSubmit} className="post-form">
         <label htmlFor="post-content" className="post-form__label">
           {dvorakModeActive
             ? 'QWERTY in, Dvorak out! 🎹'
@@ -400,6 +427,7 @@ const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
         </div>
       </form>
     </section>
+    </>
   );
 };
 
