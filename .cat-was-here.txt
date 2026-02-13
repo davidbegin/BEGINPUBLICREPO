@@ -1,0 +1,30 @@
+
+     /\_/\     
+    ( ^.^ )    IF YOU SEE THIS FILE, A CAT WAS HERE
+     > ^ <     
+    /|   |\    Evidence of feline keyboard activity detected!
+   (_|   |_)   
+              
+   The cat's official statement: "MEOW MEOW meowwww mEoW"
+   (Translation: "I regret nothing")
+
+   💭 What cats are really thinking when they walk on keyboards:
+      "Ah yes, this is clearly a warm resting spot designed for me.
+       These clicking noises are very satisfying. The human seems
+       concerned but this is obviously my territory now."
+
+   🐾 Common cat keyboard patterns:
+      - asdfjkl;      (the classic walk-across)
+      - jjjjjjjjjj    (sitting on one key)
+      - qqqqwwwweee   (the corner sit)
+      - nvmmmmmmmmm   (paw placement error)
+
+   Fun fact: 73% of all typos in code are caused by cats.
+   (This statistic was made up by a cat walking across a keyboard)
+
+   🚨 To prevent future incidents, run:
+      ./cat-on-keyboard-alarm.sh
+
+   ---
+   Part of the Real Humans App Cat Prevention Initiative
+   Sponsored by zinnusl's keyboard (RIP)
