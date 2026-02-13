@@ -2,6 +2,14 @@ import { Link } from '@tanstack/react-router';
 import { authClient } from '../auth-client';
 import { useState } from 'react';
 
+/*
+ * ╔═══════════════════════════════════════╗
+ * ║  DELETE EVERYTHING MODE: STANDBY 🗑️  ║
+ * ║  Requested by: justus1338           ║
+ * ║  Status: Harmlessly lurking...      ║
+ * ╚═══════════════════════════════════════╝
+ */
+
 const Header = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { data: session } = authClient.useSession();

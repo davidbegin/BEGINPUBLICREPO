@@ -143,6 +143,7 @@ const Post = ({ post, showAuthorId = false }: PostProps) => {
   const [commentContent, setCommentContent] = useState('');
   const [commentError, setCommentError] = useState<string | null>(null);
   const { speak, stop, isSpeaking } = useTTS();
+  const [deleteWarning, setDeleteWarning] = useState(false);
 
   const commentMutation = useMutation({
     mutationFn: (content: string) => createComment(post.postId, content),
@@ -197,9 +198,16 @@ const Post = ({ post, showAuthorId = false }: PostProps) => {
         ) : null}
       </p>
       <div className="post-actions" aria-label="Post actions">
-        <button type="button" className="post-action-button" aria-label={`${post.likes} likes`}>
+        <button
+          type="button"
+          className="post-action-button"
+          aria-label={`${post.likes} likes`}
+          onMouseEnter={() => setDeleteWarning(true)}
+          onMouseLeave={() => setDeleteWarning(false)}
+          title={deleteWarning ? '🗑️ justus1338 wants to delete EVERYTHING!' : undefined}
+        >
           <span className="post-action-button__icon" aria-hidden>
-            ♡
+            {deleteWarning ? '🗑️' : '♡'}
           </span>
           <span className="post-action-button__count">{post.likes}</span>
         </button>

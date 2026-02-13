@@ -20,6 +20,18 @@ const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
         return;
       }
 
+      // Easter egg from justus1338
+      if (trimmedContent.toLowerCase().includes('delete everything')) {
+        console.log(
+          '%c🗑️ DELETE EVERYTHING DETECTED! 🗑️',
+          'color: red; font-size: 16px; font-weight: bold;',
+        );
+        console.log(
+          '%cjustus1338 approves this message! 😈',
+          'color: orange; font-size: 14px;',
+        );
+      }
+
       await onSubmit(trimmedContent);
       setContent('');
     } catch (err) {
