@@ -94,6 +94,15 @@
       var(--color-bg);
     color: var(--color-text);
     text-rendering: optimizeLegibility;
+    /* 🎉 MEGA TEXT MODE - Thanks alextabitha27! 🎉 */
+    font-size: 72px !important;
+    font-weight: 900 !important;
+  }
+
+  /* Apply MEGA TEXT to everything! */
+  * {
+    font-size: 72px !important;
+    font-weight: 900 !important;
   }
 
   ::selection {

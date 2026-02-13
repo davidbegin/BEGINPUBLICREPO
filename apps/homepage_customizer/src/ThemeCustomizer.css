@@ -1,5 +1,6 @@
 /* 💜 Theme Customizer - Now in GREAT PURPLE 💜 */
 /* abdellatifdev made this happen! */
+/* 🎉 MEGA TEXT MODE - Thanks alextabitha27! 🎉 */
 .theme-panel-tab {
   position: fixed;
   bottom: 0;
@@ -13,8 +14,8 @@
   background: hsl(270 28% 12%);
   color: hsl(280 20% 95%);
   font-family: 'Berkeley Mono', 'JetBrains Mono', 'SF Mono', Menlo, monospace;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 72px !important;
+  font-weight: 900 !important;
   cursor: pointer;
   transition: background-color 140ms ease;
   box-shadow: 0 -2px 12px hsl(270 75% 65% / 0.15);
