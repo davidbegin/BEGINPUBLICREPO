@@ -16,6 +16,7 @@
     "typecheck": "pnpm -r typecheck",
     "format": "pnpm -r format",
     "format:check": "pnpm -r format:check",
+    "security:audit": "bash scripts/security-audit.sh",
     "pr_ready": "pnpm typecheck && pnpm lint && pnpm format",
     "deploy": "bash scripts/production-deploy.sh",
     "screensaver": "node scripts/rainbow-screensaver.js"
