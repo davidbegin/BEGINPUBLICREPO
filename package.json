@@ -27,7 +27,11 @@
     "deploy:notify": "bash scripts/notify-on-complete.sh bash scripts/production-deploy.sh",
     "screensaver": "node scripts/rainbow-screensaver.js",
     "man": "bash scripts/bash-manual.sh",
-    "rtfm": "bash scripts/bash-manual.sh"
+    "rtfm": "bash scripts/bash-manual.sh",
+    "party": "bash scripts/terminal-party.sh party",
+    "party:random": "bash scripts/terminal-party.sh random",
+    "party:reset": "bash scripts/terminal-party.sh reset",
+    "vibe": "bash scripts/terminal-party.sh"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

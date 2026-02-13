@@ -76,6 +76,35 @@ bash scripts/bash-manual.sh
 
 **Educational value**: Moderate. Entertainment value: High.
 
+### 🎨 Terminal Party (`terminal-party.sh`)
+
+**Requested by**: Twitch chat user `dark_cabin`
+
+Make your terminal more playful and fun with colorful background themes!
+
+```bash
+pnpm party              # Hot pink party mode! 💖
+pnpm party:random       # Surprise me with a random theme!
+pnpm party:reset        # Back to normal
+pnpm vibe               # Show all available themes
+# or
+bash scripts/terminal-party.sh [theme|random|reset]
+```
+
+**Available themes**:
+- 🤍 `white` - Clean white background (the original request!)
+- 💖 `party` - Hot pink party mode!
+- 🌊 `ocean` - Deep blue ocean vibes
+- 🌲 `forest` - Calm forest green
+- 🌅 `sunset` - Orange sunset glow
+- 💜 `lavender` - Soft purple dreams
+- 🍃 `mint` - Fresh mint breeze
+- 🍑 `peach` - Peachy keen
+- 🌙 `midnight` - Midnight blue mystery
+- 👾 `hacker` - Dark hacker mode
+
+**Fun factor**: Maximum! 🎉
+
 ## Development Scripts
 
 ### 🔄 Refresh (`refresh.sh`)
@@ -155,5 +184,6 @@ Special thanks to Twitch chat for awesome suggestions:
 - **axeeeea**: Security audit tooling
 - **nicemonitortanbro**: Workspace rotation security
 - **composedd**: Bash manual installation (RTFM in style!)
+- **dark_cabin**: Terminal party mode with colorful themes! 🎨
 
 Keep the suggestions coming! 🎉
