@@ -26,7 +26,6 @@ async function findUserByHandle(c: Context<{ Bindings: Env }>, handle: string) {
       id: user.id,
       name: user.name,
       image: user.image,
-      email: user.email,
     })
     .from(xHandleMap)
     .innerJoin(user, eq(user.id, xHandleMap.userId))
