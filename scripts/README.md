@@ -49,6 +49,33 @@ node scripts/workspace-rotation.js
 
 **Security benefit**: Makes behavioral monitoring and timing attacks more difficult through randomness.
 
+## Fun & Utility Scripts
+
+### 📖 Bash Manual (`bash-manual.sh`)
+
+**Requested by**: Twitch chat user `composedd`
+
+The ultimate (unofficial, unsanctioned, unauthorized) guide to Bash you didn't ask for!
+
+```bash
+pnpm man
+# or
+pnpm rtfm
+# or
+bash scripts/bash-manual.sh
+```
+
+**Features**:
+- 🎨 Beautiful ASCII art header
+- 📚 Essential bash commands with humorous commentary
+- 💡 Pro tips (from people who should know better)
+- 🚨 Common mistakes to avoid (or not, we're not your parents)
+- 🎓 Advanced techniques you probably read on Stack Overflow
+- 🎲 Random tips on each run
+- 🎪 Party tricks (don't run the fork bomb)
+
+**Educational value**: Moderate. Entertainment value: High.
+
 ## Development Scripts
 
 ### 🔄 Refresh (`refresh.sh`)
@@ -122,10 +149,11 @@ When adding new scripts:
    - Include error handling and helpful output
    - Use colors for terminal output (but make them optional)
 
-## Security Contributions
+## Twitch Chat Contributions
 
-Special thanks to Twitch chat for security suggestions:
+Special thanks to Twitch chat for awesome suggestions:
 - **axeeeea**: Security audit tooling
 - **nicemonitortanbro**: Workspace rotation security
+- **composedd**: Bash manual installation (RTFM in style!)
 
 Keep the suggestions coming! 🎉

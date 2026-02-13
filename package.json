@@ -25,7 +25,9 @@
     "pr_ready:notify": "bash scripts/notify-on-complete.sh bash -c 'pnpm typecheck && pnpm lint && pnpm format'",
     "deploy": "bash scripts/production-deploy.sh",
     "deploy:notify": "bash scripts/notify-on-complete.sh bash scripts/production-deploy.sh",
-    "screensaver": "node scripts/rainbow-screensaver.js"
+    "screensaver": "node scripts/rainbow-screensaver.js",
+    "man": "bash scripts/bash-manual.sh",
+    "rtfm": "bash scripts/bash-manual.sh"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
