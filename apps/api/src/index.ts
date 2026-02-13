@@ -86,6 +86,57 @@ const app = new Hono<{ Bindings: Env; }>()
 
     return c.json(payload);
   })
+  .get("/cat-tatus", (c) => {
+    // 🐱 Easter egg from theredovenbird: cat tatus!
+    // A purr-fect status checker featuring ASCII cats
+    const catMoods = [
+      {
+        mood: "Happy Cat 😸",
+        ascii: `
+    /\\_/\\  
+   ( o.o ) 
+    > ^ <
+   /|   |\\
+  (_|   |_)
+  Everything's purr-fect!`,
+        status: "All systems operational! 🎉"
+      },
+      {
+        mood: "Sleepy Cat 😴",
+        ascii: `
+    /\\_/\\  
+   ( -.- ) 
+    > ^ <
+   zzZ Z z
+  Server's napping but still working!`,
+        status: "Running smoothly on autopilot 💤"
+      },
+      {
+        mood: "Curious Cat 🤔",
+        ascii: `
+    /\\_/\\  
+   ( O.O ) 
+    > ^ <
+   /     \\
+  Investigating logs...`,
+        status: "Monitoring everything! 👀"
+      }
+    ];
+
+    const randomCat = catMoods[Math.floor(Math.random() * catMoods.length)];
+    
+    return c.json({
+      ok: true,
+      message: "🐈 Welcome to Cat Tatus! 🐈",
+      cat: randomCat.ascii,
+      mood: randomCat.mood,
+      status: randomCat.status,
+      meow: "Meow! (Translation: All systems operational)",
+      timestamp: new Date().toISOString(),
+      createdBy: "theredovenbird",
+      tip: "Pro tip: Cats are excellent at monitoring systems. Trust the cat! 🐾"
+    });
+  })
   .all("/api/auth/*", async (c) => {
     const auth = createAuth(c.env);
     const authResponse = await auth.handler(c.req.raw);
