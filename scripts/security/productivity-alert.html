@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Productivity Monitor</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: monospace;
+            background: #000;
+            color: #0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        #status {
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        #counter {
+            font-size: 48px;
+            color: #ff0;
+            margin: 20px 0;
+        }
+        .blink {
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        #info {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 14px;
+            color: #0af;
+        }
+    </style>
+</head>
+<body>
+    <div id="status">🔒 SECURITY PRODUCTIVITY MONITOR ACTIVE 🔒</div>
+    <div id="counter" class="blink">INITIALIZING...</div>
+    <div id="info">
+        Security Enhancement by: themixednuts<br>
+        Purpose: ADHD-friendly vulnerability detection alerting<br>
+        Status: <span id="play-status">READY</span>
+    </div>
+
+    <audio id="alert" preload="auto">
+        <source src="yeah-baby.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const audio = document.getElementById('alert');
+        const counter = document.getElementById('counter');
+        const playStatus = document.getElementById('play-status');
+        let playCount = 0;
+
+        // Ensure audio is ready and unmuted
+        audio.volume = 1.0;
+        audio.muted = false;
+        audio.load();
+
+        function playAlert() {
+            playCount++;
+            counter.textContent = `Alert #${playCount}`;
+            
+            // Ensure maximum volume and unmuted
+            audio.volume = 1.0;
+            audio.muted = false;
+            
+            // Play the alert
+            const playPromise = audio.play();
+            
+            if (playPromise !== undefined) {
+                playPromise
+                    .then(() => {
+                        playStatus.textContent = `PLAYING (Alert #${playCount})`;
+                        console.log(`Security alert #${playCount} played successfully`);
+                    })
+                    .catch(error => {
+                        playStatus.textContent = 'ERROR - Check console';
+                        console.error('Playback failed:', error);
+                    });
+            }
+        }
+
+        // Auto-start after page load
+        window.addEventListener('load', () => {
+            // Initial delay to ensure audio is loaded
+            setTimeout(() => {
+                playStatus.textContent = 'STARTING...';
+                playAlert();
+                
+                // Set up interval for every 10 seconds
+                setInterval(playAlert, 10000);
+            }, 1000);
+        });
+
+        // Reset audio on end to prepare for next play
+        audio.addEventListener('ended', () => {
+            audio.currentTime = 0;
+            playStatus.textContent = 'READY';
+        });
+
+        // Handle visibility change to ensure continued operation
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                audio.volume = 1.0;
+                audio.muted = false;
+            }
+        });
+    </script>
+</body>
+</html>
