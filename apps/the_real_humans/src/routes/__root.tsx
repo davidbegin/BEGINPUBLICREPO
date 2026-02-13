@@ -4,6 +4,7 @@ import { TanStackRouterDevtools } from '@tanstack/router-devtools';
 import { useCallback, useState } from 'react';
 import { ChaosMode } from '../components/ChaosMode';
 import { CVENotificationBanner } from '../components/CVENotificationBanner';
+import { DDoSDefender } from '../components/DDoSDefender';
 import { ForkBombDetector } from '../components/ForkBombDetector';
 import Header from '../components/Header';
 import { InfiniteLoop } from '../components/InfiniteLoop';
@@ -85,6 +86,7 @@ function RootComponent() {
       <ChaosMode />
       <SteamVeganStore />
       <ForkBombDetector />
+      <DDoSDefender />
       <SystemRestart />
       {showSunoBail && <SunoBail />}
       {showRouterDevtools && <TanStackRouterDevtools />}

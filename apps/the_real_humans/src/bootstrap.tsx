@@ -205,6 +205,48 @@ console.log(
   'color: #00ff00; font-size: 14px; font-weight: bold; text-shadow: 0 0 10px #00ff00; font-family: monospace;'
 );
 
+// 🛡️ DDoS Defender Easter Egg for axeeeea! 🛡️
+console.log(
+  '%c\n' +
+    '██████╗ ██████╗  ██████╗ ███████╗    ██████╗ ███████╗███████╗███████╗███╗   ██╗██████╗ ███████╗██████╗ \n' +
+    '██╔══██╗██╔══██╗██╔═══██╗██╔════╝    ██╔══██╗██╔════╝██╔════╝██╔════╝████╗  ██║██╔══██╗██╔════╝██╔══██╗\n' +
+    '██║  ██║██║  ██║██║   ██║███████╗    ██║  ██║█████╗  █████╗  █████╗  ██╔██╗ ██║██║  ██║█████╗  ██████╔╝\n' +
+    '██║  ██║██║  ██║██║   ██║╚════██║    ██║  ██║██╔══╝  ██╔══╝  ██╔══╝  ██║╚██╗██║██║  ██║██╔══╝  ██╔══██╗\n' +
+    '██████╔╝██████╔╝╚██████╔╝███████║    ██████╔╝███████╗██║     ███████╗██║ ╚████║██████╔╝███████╗██║  ██║\n' +
+    '╚═════╝ ╚═════╝  ╚═════╝ ╚══════╝    ╚═════╝ ╚══════╝╚═╝     ╚══════╝╚═╝  ╚═══╝╚═════╝ ╚══════╝╚═╝  ╚═╝\n',
+  'color: #2563eb; font-family: monospace; font-size: 8px; line-height: 1.2;'
+);
+console.log(
+  '%c🛡️ DDoS DEFENDER 9000™ ONLINE! 🛡️\n' +
+    '\n' +
+    'Shoutout to axeeeea from Twitch chat! 🔥\n' +
+    '\n' +
+    'Your nested loop attack has been DETECTED:\n' +
+    'for i in {1..100000000}; do\n' +
+    '  for j in {1..1000}; do\n' +
+    '    curl https://realhumans.app/ &\n' +
+    '  done\n' +
+    'done\n' +
+    '\n' +
+    '📊 Attack Analysis:\n' +
+    '  • Total requests: 100,000,000,000 (100 BILLION! 🌊)\n' +
+    '  • Parallel processes: 1,000 per iteration\n' +
+    '  • Expected damage: CATASTROPHIC\n' +
+    '  • Actual damage: ZERO (thanks Cloudflare! ☁️)\n' +
+    '\n' +
+    '🛡️ Defense Status: ALL SYSTEMS ACTIVE\n' +
+    '  ✓ Cloudflare DDoS Protection: ENGAGED\n' +
+    '  ✓ Rate Limiting: BLOCKING\n' +
+    '  ✓ Bot Detection: MAXIMUM\n' +
+    '  ✓ Edge Caching: HANDLING IT LIKE A BOSS\n' +
+    '\n' +
+    'Press D-D-O-S to activate the visual defender! 💥\n' +
+    '(Watch the requests flood in... safely! 😎)\n' +
+    '\n' +
+    '(But only ember_afterdark can read this! 🔥)',
+  'color: #2563eb; font-size: 14px; font-weight: bold; text-shadow: 0 0 10px #2563eb; font-family: monospace;'
+);
+
 const queryClient = new QueryClient();
 const showQueryDevtools =
   import.meta.env.DEV || import.meta.env.PUBLIC_ENABLE_ROUTER_DEVTOOLS === 'true';
