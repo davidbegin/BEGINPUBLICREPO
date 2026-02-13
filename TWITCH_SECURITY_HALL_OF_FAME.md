@@ -4,6 +4,12 @@ This file acknowledges the incredible security suggestions from Twitch chat that
 
 ## Contributors
 
+### omni5cience
+**Suggestion**: "It is imperative that we swiftly write and publish a blog post explaining how insecure it is to blindly run prompts from twitch chat"  
+**Status**: ✅ Implemented  
+**Impact**: Published comprehensive security blog post detailing attack vectors, real-world scenarios, and defense mechanisms for AI-powered development tools  
+**Location**: `docs/blog/BLINDLY_RUNNING_TWITCH_PROMPTS_CONSIDERED_HARMFUL.md`
+
 ### axeeeea
 **Suggestion**: Add security audit tooling  
 **Status**: ✅ Implemented  

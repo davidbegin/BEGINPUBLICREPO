@@ -86,6 +86,21 @@ If you discover a security vulnerability:
 3. Provide detailed information about the vulnerability
 4. Allow time for a fix before public disclosure
 
+## AI Agent Security
+
+Running AI agents that execute code based on untrusted input (like Twitch chat) presents unique security challenges. We've published a comprehensive analysis of these risks and our defense mechanisms:
+
+**[📄 Read: Blindly Running Twitch Prompts Considered Harmful](docs/blog/BLINDLY_RUNNING_TWITCH_PROMPTS_CONSIDERED_HARMFUL.md)**
+
+Key protections in place:
+- Limited agent capabilities for untrusted sources
+- File-level access control (no reading `.env`, `.dev.vars`, etc.)
+- No bash execution or deployment capabilities for Twitch prompts
+- All changes require PR review before merging
+- Comprehensive logging and audit trails
+
 ## Security Audit Attribution
 
-Security audit script inspired by suggestion from Twitch chat user **axeeeea** (adapted from .NET tooling suggestion to JavaScript/TypeScript ecosystem).
+Security improvements inspired by Twitch chat:
+- **omni5cience**: AI agent security awareness and blog post
+- **axeeeea**: Security audit tooling (adapted from .NET tooling to JavaScript/TypeScript ecosystem)
