@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { authClient } from '../auth-client';
 import { useState } from 'react';
 import { SystemRestart } from './SystemRestart';
+import { GoodNightTimCook } from './GoodNightTimCook';
 
 /*
  * ╔═══════════════════════════════════════╗
@@ -81,6 +82,24 @@ import { SystemRestart } from './SystemRestart';
  *  Easter Egg: Type 'f', 'u', 'n' in sequence
  *  to activate the most fun mode ever created!
  * 🎉═══════════════════════════════════════════════════════🎉
+ *
+ * 🍎═══════════════════════════════════════════════════════🍎
+ *  GOOD NIGHT TIM COOK: INSTALLED
+ *  Requested by: theredovenbird (Twitch Chat)
+ *  
+ *      _____
+ *     /     \     <- Apple Logo
+ *    | () () |       (Tim needs sleep!)
+ *     \  ^  /
+ *      |||||
+ *  
+ *  Status: Ready to send bedtime wishes! 😴
+ *  Target: tim@apple.com
+ *  Delivery: 100% guaranteed (in our hearts)
+ *  
+ *  Click the "🍎 Tim Cook" button to send a
+ *  heartwarming good night email to Tim Apple!
+ * 🍎═══════════════════════════════════════════════════════🍎
  */
 
 const Header = () => {
@@ -117,6 +136,7 @@ const Header = () => {
         </nav>
       </div>
       <div className="header-right">
+        <GoodNightTimCook />
         <SystemRestart />
         {session?.user ? (
           <details className="profile-menu">
