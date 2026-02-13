@@ -6,6 +6,7 @@ import { feedPostsQueryOptions } from '../queries/posts';
 import RNGSpamSimulator from '../components/RNGSpamSimulator';
 import WarAndPeace from '../components/WarAndPeace';
 import TripleFunMode from '../components/TripleFunMode';
+import SlothSidSlowPrompt from '../components/SlothSidSlowPrompt';
 
 export const Route = createFileRoute('/')({
   loader: ({ context }) => context.queryClient.ensureQueryData(feedPostsQueryOptions),
@@ -36,16 +37,18 @@ function Index() {
   const [showChaos, setShowChaos] = useState(false);
   const [showWarAndPeace, setShowWarAndPeace] = useState(false);
   const [showTripleFun, setShowTripleFun] = useState(false);
+  const [showSlothSid, setShowSlothSid] = useState(false);
 
   // Easter eggs: 
   // - Press 'r', 'n', 'g' in sequence to activate RNG SPAM
   // - Press 'w', 'a', 'r' in sequence for War and Peace (thx pint_of_milf!)
   // - Press 'f', 'u', 'n' in sequence for TRIPLE FUN MODE (thx justus1338!)
+  // - Type 'sloth' to see thisisslothsid's terminal prank tribute! 🦥
   useEffect(() => {
     const keys: string[] = [];
     const handleKeyPress = (e: KeyboardEvent) => {
       keys.push(e.key.toLowerCase());
-      if (keys.length > 3) keys.shift();
+      if (keys.length > 5) keys.shift();
       if (keys.join('') === 'rng') {
         setShowChaos((prev) => !prev);
       }
@@ -54,6 +57,9 @@ function Index() {
       }
       if (keys.join('') === 'fun') {
         setShowTripleFun((prev) => !prev);
+      }
+      if (keys.slice(-5).join('') === 'sloth') {
+        setShowSlothSid((prev) => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyPress);
@@ -70,6 +76,7 @@ function Index() {
         {showChaos && <RNGSpamSimulator />}
         {showWarAndPeace && <WarAndPeace />}
         {showTripleFun && <TripleFunMode />}
+        {showSlothSid && <SlothSidSlowPrompt />}
       </main>
     );
   }
@@ -81,6 +88,7 @@ function Index() {
       {showChaos && <RNGSpamSimulator />}
       {showWarAndPeace && <WarAndPeace />}
       {showTripleFun && <TripleFunMode />}
+      {showSlothSid && <SlothSidSlowPrompt />}
     </main>
   );
 }
