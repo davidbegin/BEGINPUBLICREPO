@@ -5,6 +5,7 @@ import { useCallback } from 'react';
 import { CVENotificationBanner } from '../components/CVENotificationBanner';
 import Header from '../components/Header';
 import { useKonamiCode } from '../hooks/use-konami-code';
+import { useRollingCypher } from '../hooks/use-rolling-cypher';
 
 const showRouterDevtools =
   import.meta.env.DEV || import.meta.env.PUBLIC_ENABLE_ROUTER_DEVTOOLS === 'true';
@@ -28,6 +29,7 @@ function RootComponent() {
   }, []);
 
   useKonamiCode(fireConfetti);
+  useRollingCypher();
 
   return (
     <>
