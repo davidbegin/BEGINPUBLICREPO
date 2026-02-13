@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/router-devtools';
 import { useCallback } from 'react';
+import { CVENotificationBanner } from '../components/CVENotificationBanner';
 import Header from '../components/Header';
 import { useKonamiCode } from '../hooks/use-konami-code';
 
@@ -30,6 +31,7 @@ function RootComponent() {
 
   return (
     <>
+      <CVENotificationBanner />
       <Header />
       <Outlet />
       {showRouterDevtools && <TanStackRouterDevtools />}

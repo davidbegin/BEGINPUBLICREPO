@@ -6,6 +6,7 @@ import { handleAddComment } from "./handlers/add-comment";
 import { handleCreatePost } from "./handlers/create-post";
 import { handleFollowUser } from "./handlers/follow-user";
 import { handleGenerateTheme } from "./handlers/generate-theme";
+import { handleGetCVENotifications } from "./handlers/get-cve-notifications";
 import { handleGetMyProfileStats } from "./handlers/get-my-profile-stats";
 import { handleGetMyTheme } from "./handlers/get-my-theme";
 import { handleGetPublicProfile } from "./handlers/get-public-profile";
@@ -76,6 +77,7 @@ const app = new Hono<{ Bindings: Env; }>()
   .get("/api/profile/stats", handleGetMyProfileStats)
   .get("/api/profile/theme", handleGetMyTheme)
   .post("/api/profile/theme", handleGenerateTheme)
+  .get("/api/security/cve-notifications", handleGetCVENotifications)
   .post("/api/follow", handleFollowUser)
   .post("/api/unfollow", handleUnfollowUser)
   .get("/api/friends/followers", handleGetFollowers)
