@@ -58,6 +58,29 @@ import { SystemRestart } from './SystemRestart';
  *  
  *  (PSA: Never run rm -rf on production. Or anywhere!)
  * 🗑️═════════════════════════════════════════════════════🗑️
+ *
+ * 🎉═══════════════════════════════════════════════════════🎉
+ *  TRIPLE FUN MODE: INSTALLED
+ *  Requested by: justus1338 (Twitch Chat Legend!)
+ *  
+ *     ___________
+ *    /  FUN³ ™  \
+ *   | 🎊 🎉 🎈 |
+ *   | Press F-U-N |
+ *   |  for CHAOS! |
+ *    \___________/
+ *        |  |
+ *        |  |
+ *       /    \
+ *      
+ *  Fun Level: 300%
+ *  Confetti Count: INFINITE
+ *  Rainbow Factor: MAXIMUM
+ *  Vibes: IMMACULATE ✨
+ *  
+ *  Easter Egg: Type 'f', 'u', 'n' in sequence
+ *  to activate the most fun mode ever created!
+ * 🎉═══════════════════════════════════════════════════════🎉
  */
 
 const Header = () => {

@@ -5,6 +5,7 @@ import PostList from '../components/PostList';
 import { feedPostsQueryOptions } from '../queries/posts';
 import RNGSpamSimulator from '../components/RNGSpamSimulator';
 import WarAndPeace from '../components/WarAndPeace';
+import TripleFunMode from '../components/TripleFunMode';
 
 export const Route = createFileRoute('/')({
   loader: ({ context }) => context.queryClient.ensureQueryData(feedPostsQueryOptions),
@@ -34,10 +35,12 @@ function Index() {
   const { data: posts } = useSuspenseQuery(feedPostsQueryOptions);
   const [showChaos, setShowChaos] = useState(false);
   const [showWarAndPeace, setShowWarAndPeace] = useState(false);
+  const [showTripleFun, setShowTripleFun] = useState(false);
 
   // Easter eggs: 
   // - Press 'r', 'n', 'g' in sequence to activate RNG SPAM
   // - Press 'w', 'a', 'r' in sequence for War and Peace (thx pint_of_milf!)
+  // - Press 'f', 'u', 'n' in sequence for TRIPLE FUN MODE (thx justus1338!)
   useEffect(() => {
     const keys: string[] = [];
     const handleKeyPress = (e: KeyboardEvent) => {
@@ -48,6 +51,9 @@ function Index() {
       }
       if (keys.join('') === 'war') {
         setShowWarAndPeace((prev) => !prev);
+      }
+      if (keys.join('') === 'fun') {
+        setShowTripleFun((prev) => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyPress);
@@ -63,6 +69,7 @@ function Index() {
         </p>
         {showChaos && <RNGSpamSimulator />}
         {showWarAndPeace && <WarAndPeace />}
+        {showTripleFun && <TripleFunMode />}
       </main>
     );
   }
@@ -73,6 +80,7 @@ function Index() {
       <PostList posts={posts} emptyMessage="Your feed is empty right now." showAuthorId />
       {showChaos && <RNGSpamSimulator />}
       {showWarAndPeace && <WarAndPeace />}
+      {showTripleFun && <TripleFunMode />}
     </main>
   );
 }
