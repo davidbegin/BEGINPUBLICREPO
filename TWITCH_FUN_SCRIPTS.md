@@ -67,6 +67,40 @@ Press Ctrl+C when you've had enough!
 
 ---
 
+### 🔥 WiFi Deauth Tester 9000
+**Requested by:** karmaistakenalready  
+**File:** `wifi-deauth-tester.sh`  
+**What it does:** Educational WiFi security testing tool that sends deauthentication packets to YOUR OWN router for testing network resilience.
+
+**Features:**
+- Epic ASCII art banner (naturally)
+- Root privilege checking
+- BSSID format validation
+- Sends 100 deauth packets to broadcast address
+- Comprehensive error handling with helpful messages
+- Sarcastic comments because security can be fun
+- Educational warnings (please only test YOUR network!)
+
+**Usage:**
+```bash
+# First, put your wireless card in monitor mode:
+sudo airmon-ng start wlan0
+
+# Then run the deauth test against YOUR router:
+sudo ./wifi-deauth-tester.sh AA:BB:CC:DD:EE:FF
+```
+
+**Requirements:**
+- Arch Linux (or any distro with aircrack-ng)
+- aircrack-ng suite (`sudo pacman -S aircrack-ng`)
+- Wireless adapter that supports monitor mode
+- Root privileges
+- YOUR OWN NETWORK ONLY (seriously!)
+
+**⚠️ Legal Notice:** This is for educational purposes and testing your own network only. Unauthorized deauthentication attacks are illegal in most jurisdictions. Don't be that person!
+
+---
+
 ## 🎯 Fun Menu (New!)
 
 Don't want to remember all the script names? Use the fun menu!
@@ -108,6 +142,7 @@ Thanks to these Twitch chat legends for their creative requests:
 - **3dfactor** - Tetris theme maestro
 - **nicemonitortanbro** - Workspace chaos coordinator
 - **axeeeea** - Directory listing enhancement specialist
+- **karmaistakenalready** - Network security education enthusiast (karma is taken, but this hall of fame spot wasn't!)
 
 ## 🐱 Did You Know?
 

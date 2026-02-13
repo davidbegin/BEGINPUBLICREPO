@@ -50,6 +50,20 @@ TypeScript is basically Rust for the web anyway™
 **Usage**: `node scripts/workspace-rotation.js` or `pnpm workspace:rotate`  
 **Security Benefit**: Unpredictable workspace patterns make monitoring and observation more difficult for potential attackers
 
+### karmaistakenalready
+**Suggestion**: "Write a Bash script for Arch Linux that automates a deauthentication test against my own router"  
+**Status**: ✅ Implemented  
+**Impact**: Created educational WiFi security testing tool demonstrating WPA2 deauth vulnerabilities  
+**Location**: `wifi-deauth-tester.sh`, `WIFI_DEAUTH_README.md`  
+**Usage**: `sudo ./wifi-deauth-tester.sh <YOUR_ROUTER_BSSID>`  
+**Security Education**:
+- Demonstrates WPA2 management frame vulnerabilities
+- Shows importance of upgrading to WPA3
+- Teaches about 802.11w Protected Management Frames
+- Includes comprehensive legal warnings and ethical guidelines
+- Root privilege validation and dependency checking
+- Only for testing YOUR OWN network (with epic ASCII art!)
+
 ## Why Not Rust?
 
 While Rust is fantastic for systems programming, our current stack is already production-grade secure:

@@ -24,9 +24,15 @@ echo ""
 echo "  3) 🎰 Workspace Roulette (by nicemonitortanbro)"
 echo "     Randomly jump between workspaces for chaos!"
 echo ""
-echo "  4) 🚪 Exit"
+echo "  4) 📂 axeeeea's LS Enhancer (by axeeeea)"
+echo "     Directory listings with PIZZAZZ!"
 echo ""
-read -p "Enter your choice (1-4): " choice
+echo "  5) 🔥 WiFi Deauth Tester 9000 (by karmaistakenalready)"
+echo "     Test YOUR network's security! (requires root + BSSID)"
+echo ""
+echo "  6) 🚪 Exit"
+echo ""
+read -p "Enter your choice (1-6): " choice
 
 case $choice in
     1)
@@ -45,6 +51,23 @@ case $choice in
         ./workspace-roulette.sh
         ;;
     4)
+        echo "📂 Launching LS Enhancer..."
+        sleep 1
+        ./axeeeea-ls-enhancer.sh
+        ;;
+    5)
+        echo "🔥 WiFi Deauth Tester 9000..."
+        echo ""
+        read -p "Enter router BSSID (e.g. AA:BB:CC:DD:EE:FF): " bssid
+        if [ -z "$bssid" ]; then
+            echo "❌ No BSSID provided. Exiting."
+            exit 1
+        fi
+        echo "⚠️  This requires root privileges and will prompt for sudo."
+        sleep 1
+        sudo ./wifi-deauth-tester.sh "$bssid"
+        ;;
+    6)
         echo "👋 Thanks for stopping by!"
         exit 0
         ;;
