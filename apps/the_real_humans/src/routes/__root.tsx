@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/router-devtools';
 import { useCallback } from 'react';
+import { ChaosMode } from '../components/ChaosMode';
 import { CVENotificationBanner } from '../components/CVENotificationBanner';
 import Header from '../components/Header';
 import { InfiniteLoop } from '../components/InfiniteLoop';
@@ -40,6 +41,7 @@ function RootComponent() {
       <Header />
       <Outlet />
       <InfiniteLoop />
+      <ChaosMode />
       {showRouterDevtools && <TanStackRouterDevtools />}
     </>
   );
