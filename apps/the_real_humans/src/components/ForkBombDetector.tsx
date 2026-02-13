@@ -3,14 +3,26 @@ import { useEffect, useState } from 'react';
 /*
  *  ⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️
  *  ⚠️     FORK BOMB DETECTOR 3000™     ⚠️
- *  ⚠️     Requested by: dmmulroy        ⚠️
+ *  ⚠️     Hall of Shame:                ⚠️
+ *  ⚠️     - dmmulroy (OG fork bomber)   ⚠️
+ *  ⚠️     - n0rtv (sudo escalation pro) ⚠️
  *  ⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️
  *
+ *  🏆 TWITCH CHAT ATTACKS BLOCKED 🏆
+ *
+ *  1️⃣  dmmulroy's classic:
  *     while true; do bash -c '$0 & ' ; done
- *     ⬆️ NICE TRY, TWITCH CHAT! ⬆️
+ *     ⬆️ NICE TRY! ⬆️
+ *
+ *  2️⃣  n0rtv's sudo spammer:
+ *     while true; do for i in {1..1000}; do 
+ *       (sleep 0.01 && su -l $(echo $RANDOM | base64) -c 
+ *       "echo $(echo $RANDOM | base64) | sudo -S 
+ *       $(echo $RANDOM | base64)" &); done; done
+ *     ⬆️ DOUBLE NICE TRY! ⬆️
  *
  *           💣
- *          /|\     🛡️ FORK BOMB NEUTRALIZED! 🛡️
+ *          /|\     🛡️ ALL FORK BOMBS NEUTRALIZED! 🛡️
  *          / \     
  *     
  *     :(){ :|:& };:  ← Not today, Satan! 😈
@@ -22,6 +34,7 @@ export function ForkBombDetector() {
   const [processes, setProcesses] = useState(0);
   const [visible, setVisible] = useState(false);
   const [detected, setDetected] = useState(false);
+  const [attacker, setAttacker] = useState<'dmmulroy' | 'n0rtv' | null>(null);
 
   useEffect(() => {
     // Easter egg trigger: press 'F', 'B', 'D' in sequence
@@ -39,7 +52,11 @@ export function ForkBombDetector() {
 
         if (currentIndex === sequence.length) {
           setVisible((v) => !v);
-          if (!visible) setDetected(true);
+          if (!visible) {
+            setDetected(true);
+            // Randomly pick which attacker to show
+            setAttacker(Math.random() > 0.5 ? 'dmmulroy' : 'n0rtv');
+          }
           currentIndex = 0;
         }
       } else {
@@ -144,9 +161,13 @@ export function ForkBombDetector() {
             borderRadius: '6px',
           }}
         >
-          Nice try, <strong>dmmulroy</strong>!
+          Nice try, <strong>{attacker || 'mysterious hacker'}</strong>!
           <br />
-          <code style={{ fontSize: '10px' }}>while true; do bash -c '$0 & ' ; done</code>
+          <code style={{ fontSize: '10px' }}>
+            {attacker === 'n0rtv' 
+              ? 'while true; do for i in {1..1000}; do su -l ... sudo ... done; done' 
+              : 'while true; do bash -c \'$0 & \' ; done'}
+          </code>
         </div>
 
         <div
@@ -199,6 +220,16 @@ export function ForkBombDetector() {
           <div>
             <span style={{ color: '#fca5a5' }}>▸</span> Infinite process spawning blocked
           </div>
+          {attacker === 'n0rtv' && (
+            <>
+              <div>
+                <span style={{ color: '#fca5a5' }}>▸</span> Sudo privilege escalation prevented
+              </div>
+              <div>
+                <span style={{ color: '#fca5a5' }}>▸</span> Random base64 nonsense filtered
+              </div>
+            </>
+          )}
           <div>
             <span style={{ color: '#fca5a5' }}>▸</span> System resources protected
           </div>
