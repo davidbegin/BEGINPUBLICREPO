@@ -12,6 +12,7 @@ import { SteamVeganStore } from '../components/SteamVeganStore';
 import { useKonamiCode } from '../hooks/use-konami-code';
 import { useRollingCypher } from '../hooks/use-rolling-cypher';
 import { useScreenOff } from '../hooks/use-screen-off';
+import { useShutdownCommand } from '../hooks/use-shutdown-command';
 
 const showRouterDevtools =
   import.meta.env.DEV || import.meta.env.PUBLIC_ENABLE_ROUTER_DEVTOOLS === 'true';
@@ -34,9 +35,17 @@ function RootComponent() {
     });
   }, []);
 
+  const triggerShutdown = useCallback(() => {
+    const restartButton = document.querySelector('.restart-button') as HTMLButtonElement;
+    if (restartButton && !restartButton.disabled) {
+      restartButton.click();
+    }
+  }, []);
+
   useKonamiCode(fireConfetti);
   useRollingCypher();
   useScreenOff(); // Easter egg from the_northrock 🎮
+  useShutdownCommand(triggerShutdown); // Easter egg from dark_cabin 🔥
 
   return (
     <>

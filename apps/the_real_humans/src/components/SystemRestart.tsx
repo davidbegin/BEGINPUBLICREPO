@@ -2,90 +2,162 @@ import { useState, useEffect } from 'react';
 
 /*
  * ╔═══════════════════════════════════════════════════════╗
- * ║  SYSTEM RESTART SEQUENCE v1.0                        ║
- * ║  Requested by: digitally_dreaming                    ║
+ * ║  SYSTEM RESTART SEQUENCE v2.0                        ║
+ * ║  Requested by: digitally_dreaming & dark_cabin       ║
  * ║  Warning: May cause excessive nostalgia for MS-DOS   ║
+ * ║  Pro tip: Type "shutdown -r now" anywhere! 🔥        ║
  * ╚═══════════════════════════════════════════════════════╝
  */
 
+const SHUTDOWN_MESSAGES = [
+  '$ shutdown -r now',
+  '',
+  'Broadcasting message from dark_cabin@twitch',
+  '(The Real Humans will restart NOW!)',
+  '',
+  'Stopping all processes...',
+  'Saving human verification state...',
+  'Closing socket connections to reality...',
+  'Flushing meme cache to disk...',
+  'Unmounting friend filesystems...',
+  'Syncing...',
+  'Syncing...',
+  'Syncing...',
+  '',
+  '███████████████████████████████ 100%',
+  '',
+  'System halted.',
+  '',
+];
+
 const BOOT_MESSAGES = [
+  '',
+  'BIOS POST: Real Human Detection System v4.2',
+  'Memory Test: 69420K OK',
+  '',
+  'Booting from /dev/humans0...',
+  '',
+  'Loading kernel modules...',
+  '  [✓] human_verification.ko',
+  '  [✓] existential_crisis.ko',
+  '  [✓] reality_filter.ko',
+  '  [✓] twitch_sync.ko',
+  '  [✓] meme_cache.ko',
+  '  [✓] friendship_battery.ko',
+  '',
   'Initializing Human Verification Protocol...',
-  'Loading existential crisis modules...',
   'Calibrating reality perception filters...',
   'Syncing with Twitch hivemind...',
   'Deploying memes to cache...',
   'Validating that you are, in fact, real...',
   'Charging friendship batteries...',
   'Defragmenting social connections...',
-  'Rebooting the mainframe...',
+  '',
   'digitally_dreaming has blessed this restart 🙏',
+  'dark_cabin executed shutdown with style 😎',
+  '',
+  '███████████████████████████████ 100%',
   '',
   'System restart complete! ✨',
   'Welcome back, human(s).',
+  '',
 ];
 
-export const SystemRestart = () => {
-  const [isRestarting, setIsRestarting] = useState(false);
-  const [bootProgress, setBootProgress] = useState(0);
+interface SystemRestartProps {
+  onTrigger?: () => void;
+}
+
+export const SystemRestart = ({ onTrigger }: SystemRestartProps = {}) => {
+  const [phase, setPhase] = useState<'idle' | 'shutdown' | 'boot'>('idle');
+  const [progress, setProgress] = useState(0);
   const [currentMessages, setCurrentMessages] = useState<string[]>([]);
 
   useEffect(() => {
-    if (!isRestarting) return;
+    if (phase === 'idle') return;
 
+    const messages = phase === 'shutdown' ? SHUTDOWN_MESSAGES : BOOT_MESSAGES;
     let messageIndex = 0;
+
     const interval = setInterval(() => {
-      if (messageIndex < BOOT_MESSAGES.length) {
-        setCurrentMessages((prev) => [...prev, BOOT_MESSAGES[messageIndex]]);
-        setBootProgress(((messageIndex + 1) / BOOT_MESSAGES.length) * 100);
+      if (messageIndex < messages.length) {
+        setCurrentMessages((prev) => [...prev, messages[messageIndex]]);
+        setProgress(((messageIndex + 1) / messages.length) * 100);
         messageIndex++;
       } else {
         clearInterval(interval);
-        setTimeout(() => {
-          setIsRestarting(false);
-          setCurrentMessages([]);
-          setBootProgress(0);
-        }, 2000);
+        if (phase === 'shutdown') {
+          // Transition from shutdown to boot
+          setTimeout(() => {
+            setPhase('boot');
+            setCurrentMessages([]);
+            setProgress(0);
+          }, 1000);
+        } else {
+          // Boot complete, return to idle
+          setTimeout(() => {
+            setPhase('idle');
+            setCurrentMessages([]);
+            setProgress(0);
+          }, 2000);
+        }
       }
-    }, 400);
+    }, phase === 'shutdown' ? 200 : 150);
 
     return () => clearInterval(interval);
-  }, [isRestarting]);
+  }, [phase]);
 
   const handleRestart = () => {
-    setIsRestarting(true);
+    setPhase('shutdown');
+    onTrigger?.();
   };
+
+  const isActive = phase !== 'idle';
+  const title =
+    phase === 'shutdown'
+      ? 'SHUTDOWN SEQUENCE'
+      : phase === 'boot'
+        ? 'BOOT SEQUENCE'
+        : 'SYSTEM REBOOT SEQUENCE';
 
   return (
     <>
       <button
         type="button"
         onClick={handleRestart}
-        disabled={isRestarting}
+        disabled={isActive}
         className="restart-button"
-        title="Restart the entire system (requested by digitally_dreaming)"
+        title="Type 'shutdown -r now' or click here! (dark_cabin & digitally_dreaming)"
       >
-        {isRestarting ? '⚡ RESTARTING...' : '🔄 Restart System'}
+        {isActive ? '⚡ RESTARTING...' : '🔥 shutdown -r now'}
       </button>
 
-      {isRestarting && (
+      {isActive && (
         <div className="restart-overlay">
           <div className="restart-terminal">
             <div className="terminal-header">
-              <span className="terminal-title">SYSTEM REBOOT SEQUENCE</span>
+              <span className="terminal-title">{title}</span>
               <span className="terminal-blink">█</span>
             </div>
             <div className="terminal-content">
               {currentMessages.map((msg, i) => (
                 <div key={i} className="terminal-line">
-                  {msg && <span className="terminal-prompt">&gt;</span>} {msg}
+                  {msg && msg.charAt(0) === '$' ? (
+                    <span className="terminal-command">{msg}</span>
+                  ) : msg.indexOf('  [') === 0 ? (
+                    <span className="terminal-module">{msg}</span>
+                  ) : msg.indexOf('███') === 0 ? (
+                    <span className="terminal-bar">{msg}</span>
+                  ) : (
+                    msg
+                  )}
                 </div>
               ))}
             </div>
             <div className="terminal-progress">
               <div className="progress-bar">
-                <div className="progress-fill" style={{ width: `${bootProgress}%` }} />
+                <div className="progress-fill" style={{ width: `${progress}%` }} />
               </div>
-              <div className="progress-text">{Math.round(bootProgress)}% COMPLETE</div>
+              <div className="progress-text">{Math.round(progress)}%</div>
             </div>
           </div>
         </div>
@@ -94,7 +166,7 @@ export const SystemRestart = () => {
       <style>{`
         .restart-button {
           padding: 0.5rem 1rem;
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          background: linear-gradient(135deg, #ff3333 0%, #cc0000 100%);
           color: white;
           border: none;
           border-radius: 8px;
@@ -102,12 +174,14 @@ export const SystemRestart = () => {
           cursor: pointer;
           transition: all 0.3s ease;
           font-size: 0.875rem;
+          font-family: 'Courier New', monospace;
           box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
         .restart-button:hover:not(:disabled) {
           transform: translateY(-2px);
-          box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+          box-shadow: 0 6px 12px rgba(255, 51, 51, 0.4);
+          background: linear-gradient(135deg, #ff4444 0%, #dd0000 100%);
         }
 
         .restart-button:disabled {
@@ -194,6 +268,20 @@ export const SystemRestart = () => {
             opacity: 1;
             transform: translateX(0);
           }
+        }
+
+        .terminal-command {
+          color: #ffff00;
+          font-weight: bold;
+        }
+
+        .terminal-module {
+          color: #00ccff;
+        }
+
+        .terminal-bar {
+          color: #00ff00;
+          font-weight: bold;
         }
 
         .terminal-prompt {
