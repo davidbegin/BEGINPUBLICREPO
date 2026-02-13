@@ -4,6 +4,18 @@ type CreatePostFormProps = {
   onSubmit: (content: string) => Promise<void>;
 };
 
+// 🎮 StarCraft II Easter Eggs Collection 🎮
+// - alextabitha27: SC2 unit quotes & battle cries
+// - maxevain: Original SC1/SC2 integration
+// - nicebytes: French keyboard support
+// - justus1338: Delete everything mode
+// - abdellatifdev: TTS support
+//
+//   ⚡ MY LIFE FOR AIUR! ⚡
+//  /                        \
+// |  FOR THE SWARM! 👽 GG WP! |
+//  \________________________/
+
 // 🇫🇷 Clavier français Easter egg pour nicebytes! 🥖
 const FRENCH_KEYBOARD_MAP: Record<string, string> = {
   'e`': 'è',
@@ -218,8 +230,10 @@ const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
         );
       }
 
-      // StarCraft Easter egg from maxevain
+      // StarCraft 2 Easter egg from alextabitha27 - FOR THE SWARM! 👽
       const lowerContent = trimmedContent.toLowerCase();
+      
+      // Protoss responses
       if (
         lowerContent.includes('construct additional pylons') ||
         lowerContent.includes('you must construct additional pylons') ||
@@ -229,15 +243,21 @@ const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
           '%c⚡ YOU MUST CONSTRUCT ADDITIONAL PYLONS ⚡',
           'color: #00FFFF; font-size: 16px; font-weight: bold; text-shadow: 0 0 10px #00FFFF;',
         );
-        console.log('%cNot enough minerals!', 'color: #FFD700; font-size: 12px;');
+        console.log('%c💎 Not enough minerals!', 'color: #FFD700; font-size: 12px;');
+        console.log('%c⚡ Power overwhelming! - alextabitha27', 'color: #4169E1; font-size: 10px;');
       }
+      
+      // Zerg responses  
       if (lowerContent.includes('spawn more overlords')) {
         console.log(
           '%c👽 SPAWN MORE OVERLORDS 👽',
           'color: #9932CC; font-size: 16px; font-weight: bold;',
         );
-        console.log('%cWe require more vespene gas!', 'color: #32CD32; font-size: 12px;');
+        console.log('%c💚 We require more vespene gas!', 'color: #32CD32; font-size: 12px;');
+        console.log('%c🦠 For the Swarm!', 'color: #800080; font-size: 10px;');
       }
+      
+      // Terran tactical nuke
       if (lowerContent.includes('nuclear launch detected')) {
         console.log(
           '%c☢️ NUCLEAR LAUNCH DETECTED ☢️',
@@ -247,16 +267,34 @@ const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
           '%c⚠️⚠️⚠️ TACTICAL NUKE INCOMING ⚠️⚠️⚠️',
           'color: yellow; font-size: 14px; font-weight: bold;',
         );
+        console.log('%c🚀 Terran dominance achieved!', 'color: #DC143C; font-size: 10px;');
       }
+      
+      // Classic SC2 battle cries
       if (
         lowerContent.includes('for the swarm') ||
         lowerContent.includes('my life for aiur') ||
         lowerContent.includes('en taro adun')
       ) {
         console.log(
-          '%c🎮 StarCraft detected! maxevain would be proud! 🎮',
+          '%c🎮 StarCraft II Commander Detected! 🎮',
           'color: #4169E1; font-size: 14px; font-weight: bold;',
         );
+        console.log(
+          '%c⚔️ alextabitha27 challenges you to 1v1! ⚔️',
+          'color: #FFD700; font-size: 12px; font-style: italic;',
+        );
+      }
+      
+      // More SC2 unit quotes
+      if (lowerContent.includes('carrier has arrived') || lowerContent.includes('carrier')) {
+        console.log('%c🛸 CARRIER HAS ARRIVED 🛸', 'color: #00FFFF; font-size: 14px; font-weight: bold;');
+      }
+      if (lowerContent.includes('battlecruiser operational')) {
+        console.log('%c⚙️ BATTLECRUISER OPERATIONAL ⚙️', 'color: #DC143C; font-size: 14px; font-weight: bold;');
+      }
+      if (lowerContent.includes('gg') && lowerContent.length < 10) {
+        console.log('%c🎮 GG WP! Build order: 6-pool rush? 🎮', 'color: #4169E1; font-size: 12px;');
       }
 
       await onSubmit(trimmedContent);

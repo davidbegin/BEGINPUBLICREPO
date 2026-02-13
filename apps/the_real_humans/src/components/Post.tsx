@@ -144,6 +144,20 @@ const Post = ({ post, showAuthorId = false }: PostProps) => {
   const [commentError, setCommentError] = useState<string | null>(null);
   const { speak, stop, isSpeaking } = useTTS();
   const [deleteWarning, setDeleteWarning] = useState(false);
+  const [sc2Mode, setSc2Mode] = useState(false);
+  
+  // StarCraft 2 Easter egg - random unit quotes! 🎮
+  const sc2Quotes = [
+    '⚡ Construct additional pylons!',
+    '👽 Spawn more overlords!', 
+    '🛸 Carrier has arrived!',
+    '⚙️ Battlecruiser operational!',
+    '💎 Not enough minerals!',
+    '💚 Require more vespene gas!',
+    '🦠 For the Swarm!',
+    '⚡ My life for Aiur!',
+    '☢️ Nuclear launch detected!',
+  ];
 
   const commentMutation = useMutation({
     mutationFn: (content: string) => createComment(post.postId, content),
@@ -180,6 +194,22 @@ const Post = ({ post, showAuthorId = false }: PostProps) => {
       speak(post.content, 'Hi there');
     }
   };
+  
+  const handleLikeHover = () => {
+    // SC2 Easter egg from alextabitha27! 🎮
+    if (Math.random() > 0.7) {
+      setSc2Mode(true);
+      const randomQuote = sc2Quotes[Math.floor(Math.random() * sc2Quotes.length)];
+      console.log(`%c${randomQuote}`, 'color: #00FFFF; font-size: 12px; font-weight: bold;');
+    } else {
+      setDeleteWarning(true);
+    }
+  };
+  
+  const handleLikeLeave = () => {
+    setSc2Mode(false);
+    setDeleteWarning(false);
+  };
 
   return (
     <article className="post">
@@ -202,12 +232,18 @@ const Post = ({ post, showAuthorId = false }: PostProps) => {
           type="button"
           className="post-action-button"
           aria-label={`${post.likes} likes`}
-          onMouseEnter={() => setDeleteWarning(true)}
-          onMouseLeave={() => setDeleteWarning(false)}
-          title={deleteWarning ? '🗑️ justus1338 wants to delete EVERYTHING!' : undefined}
+          onMouseEnter={handleLikeHover}
+          onMouseLeave={handleLikeLeave}
+          title={
+            sc2Mode 
+              ? '🎮 alextabitha27 plays StarCraft 2!' 
+              : deleteWarning 
+              ? '🗑️ justus1338 wants to delete EVERYTHING!' 
+              : undefined
+          }
         >
           <span className="post-action-button__icon" aria-hidden>
-            {deleteWarning ? '🗑️' : '♡'}
+            {sc2Mode ? '⚡' : deleteWarning ? '🗑️' : '♡'}
           </span>
           <span className="post-action-button__count">{post.likes}</span>
         </button>
