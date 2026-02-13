@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/router-devtools';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { ChaosMode } from '../components/ChaosMode';
 import { CVENotificationBanner } from '../components/CVENotificationBanner';
 import { ForkBombDetector } from '../components/ForkBombDetector';
@@ -9,16 +9,20 @@ import Header from '../components/Header';
 import { InfiniteLoop } from '../components/InfiniteLoop';
 import { SecurityTheater } from '../components/SecurityTheater';
 import { SteamVeganStore } from '../components/SteamVeganStore';
+import SunoBail from '../components/SunoBail';
 import { SystemRestart } from '../components/SystemRestart';
 import { useKonamiCode } from '../hooks/use-konami-code';
 import { useRollingCypher } from '../hooks/use-rolling-cypher';
 import { useScreenOff } from '../hooks/use-screen-off';
 import { useShutdownCommand } from '../hooks/use-shutdown-command';
+import { useSunoBail } from '../hooks/use-suno-bail';
 
 const showRouterDevtools =
   import.meta.env.DEV || import.meta.env.PUBLIC_ENABLE_ROUTER_DEVTOOLS === 'true';
 
 function RootComponent() {
+  const [showSunoBail, setShowSunoBail] = useState(false);
+
   const fireConfetti = useCallback(() => {
     import('canvas-confetti').then(({ default: confetti }) => {
       const eggplant = confetti.shapeFromText({ text: '\u{1F346}', scalar: 2 });
@@ -43,10 +47,17 @@ function RootComponent() {
     }
   }, []);
 
+  const activateSunoBail = useCallback(() => {
+    setShowSunoBail(true);
+    // Auto-hide after 15 seconds
+    setTimeout(() => setShowSunoBail(false), 15000);
+  }, []);
+
   useKonamiCode(fireConfetti);
   useRollingCypher();
   useScreenOff(); // Easter egg from the_northrock 🎮
   useShutdownCommand(triggerShutdown); // Easter egg from dark_cabin 🔥
+  useSunoBail(activateSunoBail); // Easter egg from cmcdowell03 🎵
 
   return (
     <>
@@ -59,6 +70,7 @@ function RootComponent() {
       <SteamVeganStore />
       <ForkBombDetector />
       <SystemRestart />
+      {showSunoBail && <SunoBail />}
       {showRouterDevtools && <TanStackRouterDevtools />}
     </>
   );
