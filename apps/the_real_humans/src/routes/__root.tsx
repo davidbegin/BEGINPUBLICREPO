@@ -10,6 +10,7 @@ import Header from '../components/Header';
 import { InfiniteLoop } from '../components/InfiniteLoop';
 import { KeyboardChaos } from '../components/KeyboardChaos';
 import { MatrixRain } from '../components/MatrixRain';
+import { RandomBase64Stream } from '../components/RandomBase64Stream';
 import { SecurityTheater } from '../components/SecurityTheater';
 import { SteamVeganStore } from '../components/SteamVeganStore';
 import SunoBail from '../components/SunoBail';
@@ -21,6 +22,7 @@ import { useRollingCypher } from '../hooks/use-rolling-cypher';
 import { useScreenOff } from '../hooks/use-screen-off';
 import { useShutdownCommand } from '../hooks/use-shutdown-command';
 import { useSunoBail } from '../hooks/use-suno-bail';
+import { useUrandomStream } from '../hooks/use-urandom-stream';
 
 const showRouterDevtools =
   import.meta.env.DEV || import.meta.env.PUBLIC_ENABLE_ROUTER_DEVTOOLS === 'true';
@@ -29,6 +31,7 @@ function RootComponent() {
   const [showSunoBail, setShowSunoBail] = useState(false);
   const [showMatrixRain, setShowMatrixRain] = useState(false);
   const [showKeyboardChaos, setShowKeyboardChaos] = useState(false);
+  const [showUrandomStream, setShowUrandomStream] = useState(false);
 
   const fireConfetti = useCallback(() => {
     import('canvas-confetti').then(({ default: confetti }) => {
@@ -82,6 +85,17 @@ function RootComponent() {
     );
   }, []);
 
+  const toggleUrandomStream = useCallback(() => {
+    setShowUrandomStream((prev) => !prev);
+    // Epic console message for the urandom stream!
+    console.log(
+      showUrandomStream
+        ? '%c🔴 /dev/urandom STREAM TERMINATED - Entropy restored! 🔴'
+        : '%c🟢 /dev/urandom STREAM ACTIVATED - Pure chaos! Pure base64! 🟢',
+      'color: #00ff00; font-size: 18px; font-weight: bold; text-shadow: 0 0 10px #00ff00; font-family: "Courier New", monospace; background: #000000; padding: 10px;'
+    );
+  }, [showUrandomStream]);
+
   useKonamiCode(fireConfetti);
   useRollingCypher();
   useScreenOff(); // Easter egg from the_northrock 🎮
@@ -89,10 +103,12 @@ function RootComponent() {
   useSunoBail(activateSunoBail); // Easter egg from cmcdowell03 🎵
   useMatrixRain(toggleMatrixRain); // Easter egg from zinnusl 🎬
   useKeyboardChaos(activateKeyboardChaos); // Easter egg from defyusall ⌨️🔥
+  useUrandomStream(toggleUrandomStream); // Easter egg from x7ekmx 💻🎲
 
   return (
     <>
       {showMatrixRain && <MatrixRain opacity={0.2} />}
+      {showUrandomStream && <RandomBase64Stream opacity={0.95} speed={25} />}
       <SecurityTheater />
       <CVENotificationBanner />
       <Header />
