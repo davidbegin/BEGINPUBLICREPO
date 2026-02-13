@@ -17,6 +17,7 @@
     "format": "pnpm -r format",
     "format:check": "pnpm -r format:check",
     "security:audit": "bash scripts/security-audit.sh",
+    "workspace:rotate": "node scripts/workspace-rotation.js",
     "pr_ready": "pnpm typecheck && pnpm lint && pnpm format",
     "deploy": "bash scripts/production-deploy.sh",
     "screensaver": "node scripts/rainbow-screensaver.js"

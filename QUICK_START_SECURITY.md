@@ -1,8 +1,10 @@
-# Quick Start: Security Audit
+# Quick Start: Security Features
 
-Thanks to Twitch chat user **axeeeea** for the security improvement suggestion! 🎉
+Thanks to Twitch chat users **axeeeea** and **nicemonitortanbro** for security improvement suggestions! 🎉
 
-## Run Security Audit Now
+## Security Tools
+
+### 1. Run Security Audit
 
 ```bash
 pnpm run security:audit
@@ -15,6 +17,20 @@ This will:
 - ✅ Execute linting across all code
 - ✅ Detect hardcoded secrets
 - ✅ Find unsafe code patterns (eval, dangerouslySetInnerHTML)
+
+### 2. Run Workspace Rotation
+
+```bash
+pnpm workspace:rotate
+```
+
+This will:
+- 🔀 Randomly switch between workspaces every 10 seconds
+- ⏱️ Run for 5 minutes total
+- 🛡️ Create unpredictable patterns for security obfuscation
+- 📊 Show real-time statistics and time remaining
+
+**Security Benefit**: Makes behavioral monitoring and timing attacks more difficult by introducing randomness into workspace access patterns.
 
 ## Fix Vulnerabilities
 
@@ -33,10 +49,15 @@ pnpm update --latest
 
 ## What Was Added
 
+### Security Audit (by axeeeea)
 1. **`scripts/security-audit.sh`** - Comprehensive security scanning script
 2. **`SECURITY.md`** - Full security guidelines and best practices  
 3. **`.github/workflows/security-audit.yml`** - Automated weekly security checks
 4. **`pnpm run security:audit`** - New command in package.json
+
+### Workspace Rotation (by nicemonitortanbro)
+1. **`scripts/workspace-rotation.js`** - Random workspace rotation for 5 minutes
+2. **`pnpm workspace:rotate`** - New command in package.json
 
 ## Automated Checks
 

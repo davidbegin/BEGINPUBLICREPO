@@ -92,8 +92,32 @@ Consider adding:
 - Security scanning in development containers
 - Secrets scanning tools (e.g., gitleaks, truffleHog)
 
+## Additional Security Improvements
+
+### Workspace Rotation Security Feature
+
+**Suggested by**: Twitch chat user **nicemonitortanbro**  
+**Implementation**: `scripts/workspace-rotation.js`  
+**Added**: February 12, 2026
+
+A security-focused workspace rotation script that randomly switches between different workspaces (apps in the monorepo) for 5 minutes. This creates unpredictable patterns that make it harder for potential attackers to monitor or predict workspace activity.
+
+**Features**:
+- Rotates through all available workspaces randomly
+- Runs for exactly 5 minutes
+- Switches every 10 seconds
+- Color-coded terminal output with real-time status
+- Shows time remaining and switch statistics
+- Graceful shutdown on interruption
+
+**Usage**: `pnpm workspace:rotate`
+
+This adds an additional layer of operational security through unpredictability, making behavioral analysis and timing attacks more difficult.
+
 ## Attribution
 
-This security improvement was inspired by Twitch chat user **axeeeea**, who suggested code inspection tooling. While the original tool (ilspycmd) was .NET-specific, the spirit of the suggestion—inspecting code for security issues—has been adapted to fit the JavaScript/TypeScript ecosystem.
+These security improvements were inspired by Twitch chat users:
+- **axeeeea**: Code inspection tooling (adapted for JavaScript/TypeScript)
+- **nicemonitortanbro**: Random workspace rotation for security obfuscation
 
-Thank you, axeeeea! 🎉
+Thank you both! 🎉

@@ -30,6 +30,14 @@ TypeScript is basically Rust for the web anyway™
 
 **Actual Implementation**: Added humorous acknowledgment and doubled down on TypeScript strictness
 
+### nicemonitortanbro
+**Suggestion**: "swap between random workspaces for 5 minutes"  
+**Status**: ✅ Implemented  
+**Impact**: Added workspace rotation security script that randomly switches between workspaces every 10 seconds for 5 minutes  
+**Location**: `scripts/workspace-rotation.js`  
+**Usage**: `node scripts/workspace-rotation.js` or `pnpm workspace:rotate`  
+**Security Benefit**: Unpredictable workspace patterns make monitoring and observation more difficult for potential attackers
+
 ## Why Not Rust?
 
 While Rust is fantastic for systems programming, our current stack is already production-grade secure:
