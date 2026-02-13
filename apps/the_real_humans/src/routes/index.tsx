@@ -1,7 +1,9 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
+import { useState, useEffect } from 'react';
 import PostList from '../components/PostList';
 import { feedPostsQueryOptions } from '../queries/posts';
+import RNGSpamSimulator from '../components/RNGSpamSimulator';
 
 export const Route = createFileRoute('/')({
   loader: ({ context }) => context.queryClient.ensureQueryData(feedPostsQueryOptions),
@@ -29,6 +31,22 @@ function FeedRouteError(props: { error: Error }) {
 
 function Index() {
   const { data: posts } = useSuspenseQuery(feedPostsQueryOptions);
+  const [showChaos, setShowChaos] = useState(false);
+
+  // Easter egg: Press 'r', 'n', 'g' in sequence to activate RNG SPAM
+  useEffect(() => {
+    const keys: string[] = [];
+    const handleKeyPress = (e: KeyboardEvent) => {
+      keys.push(e.key.toLowerCase());
+      if (keys.length > 3) keys.shift();
+      if (keys.join('') === 'rng') {
+        setShowChaos((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, []);
+
   if (posts === null) {
     return (
       <main className="page-main">
@@ -36,6 +54,7 @@ function Index() {
         <p className="page-text page-text--muted">
           A community of real humans. Sign in with Twitter to get started.
         </p>
+        {showChaos && <RNGSpamSimulator />}
       </main>
     );
   }
@@ -44,6 +63,7 @@ function Index() {
     <main className="page-main">
       <h1 className="page-title">Your Feed</h1>
       <PostList posts={posts} emptyMessage="Your feed is empty right now." showAuthorId />
+      {showChaos && <RNGSpamSimulator />}
     </main>
   );
 }
