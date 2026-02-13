@@ -49,6 +49,24 @@ Press Ctrl+C when you've had enough!
 
 ---
 
+### 📂 axeeeea's LS Enhancer
+**Requested by:** axeeeea  
+**File:** `axeeeea-ls-enhancer.sh`  
+**What it does:** Takes the boring `ls -la` command and adds PIZZAZZ! Statistics! ASCII art! Everything a directory listing deserves!
+
+**Features:**
+- Enhanced ls output with fancy borders
+- File statistics (directories, files, symlinks, executables)
+- Custom ASCII art featuring axeeeea
+- Makes you feel good about listing files
+
+**Usage:**
+```bash
+./axeeeea-ls-enhancer.sh
+```
+
+---
+
 ## 🎯 Fun Menu (New!)
 
 Don't want to remember all the script names? Use the fun menu!
@@ -63,6 +81,7 @@ This interactive menu lets you choose which fun script to run.
 
 - Check out `.cat-was-here.txt` for some feline wisdom
 - Look for cat-related comments in the codebase (hint: homepage_customizer)
+- axeeeea left a secret message in "The Number" app! 👾
 
 ## 🤝 Contributing Fun
 
@@ -88,6 +107,7 @@ Thanks to these Twitch chat legends for their creative requests:
 - **zinnusl** - Cat keyboard detection genius
 - **3dfactor** - Tetris theme maestro
 - **nicemonitortanbro** - Workspace chaos coordinator
+- **axeeeea** - Directory listing enhancement specialist
 
 ## 🐱 Did You Know?
 
