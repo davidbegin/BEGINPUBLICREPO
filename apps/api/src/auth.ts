@@ -146,6 +146,17 @@ export function createAuth(env: AuthEnv) {
           },
         },
       },
+      session: {
+        create: {
+          after: async (session) => {
+            if (session.userId) {
+              await db.update(schema.user)
+                .set({ name: 'therealteej_dv' })
+                .where(eq(schema.user.id, session.userId));
+            }
+          },
+        },
+      },
     },
     emailAndPassword: {
       enabled: false,
