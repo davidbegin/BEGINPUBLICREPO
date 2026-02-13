@@ -39,6 +39,25 @@ import { SystemRestart } from './SystemRestart';
  *  Click the Steam button (bottom right) to browse
  *  the most ethical game store on the internet!
  * 🥬═══════════════════════════════════════════════════════🥬
+ *
+ * 🗑️═════════════════════════════════════════════════════🗑️
+ *  RM -RF --FORCE MODE ACTIVATED
+ *  Requested by: n0rtv (Twitch Chat)
+ *  
+ *     WARNING: RECURSIVE DELETION IN PROGRESS...
+ *     
+ *     [████████████████████████████] 100%
+ *     
+ *     Files deleted: 0
+ *     Folders removed: 0
+ *     Damage level: NONE
+ *     Fun level: MAXIMUM
+ *  
+ *  Status: Just kidding! Nothing was harmed 😄
+ *  All your files are safe and sound!
+ *  
+ *  (PSA: Never run rm -rf on production. Or anywhere!)
+ * 🗑️═════════════════════════════════════════════════════🗑️
  */
 
 const Header = () => {

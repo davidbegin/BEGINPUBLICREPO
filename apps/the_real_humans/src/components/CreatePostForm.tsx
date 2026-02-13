@@ -233,6 +233,36 @@ const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
         );
       }
 
+      // Easter egg from n0rtv: rm -rf detection 🗑️
+      if (
+        trimmedContent.toLowerCase().includes('rm -rf') ||
+        trimmedContent.toLowerCase().includes('rm-rf') ||
+        (trimmedContent.toLowerCase().includes('rm') && trimmedContent.toLowerCase().includes('rf'))
+      ) {
+        console.log(
+          '%c⚠️ DESTRUCTIVE COMMAND DETECTED ⚠️',
+          'color: red; font-size: 18px; font-weight: bold; background: black; padding: 8px;',
+        );
+        console.log(
+          '%c🗑️ n0rtv triggered the rm -rf easter egg! 🗑️',
+          'color: #ff6b6b; font-size: 14px; font-weight: bold;',
+        );
+        console.log(
+          '%c\n' +
+            '    Simulating file deletion...\n' +
+            '    [████████████████] 100%\n' +
+            '\n' +
+            '    ✓ Deleted: 0 files\n' +
+            '    ✓ Removed: 0 directories\n' +
+            '    ✓ Safety: MAXIMUM\n' +
+            '    ✓ Chaos: CONTAINED\n' +
+            '\n' +
+            '    Your post is safe! Your data is safe!\n' +
+            '    This was just a harmless prank. 😄\n',
+          'color: #ff8c8c; font-size: 12px; font-family: monospace;',
+        );
+      }
+
       // StarCraft 2 Easter egg from alextabitha27 - FOR THE SWARM! 👽
       const lowerContent = trimmedContent.toLowerCase();
       
