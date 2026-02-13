@@ -129,4 +129,19 @@ export const presetThemes: { name: string; theme: ProfileTheme }[] = [
       animation: 'none',
     },
   },
+  {
+    name: 'Mustard',
+    theme: {
+      backgroundColor: '#ffdb58',
+      textColor: '#5c4033',
+      borderColor: '#cc9900',
+      backgroundGradient: 'linear-gradient(135deg, #ffdb58 0%, #ffd700 50%, #daa520 100%)',
+      fontFamily: 'Impact',
+      fontSize: 18,
+      borderStyle: 'ridge',
+      padding: 20,
+      borderRadius: 8,
+      animation: 'pulse',
+    },
+  },
 ];
