@@ -1,3 +1,18 @@
+/*
+ * ╔═══════════════════════════════════════════════════════════════════════╗
+ * ║  🌹 IMPORTANT ANNOUNCEMENT FROM THE DEVELOPER 🌹                      ║
+ * ╠═══════════════════════════════════════════════════════════════════════╣
+ * ║  Not gonna be active on Discord tonight. I'm meeting a girl          ║
+ * ║  (a real one) in half an hour (wouldn't expect a lot of you to       ║
+ * ║  understand anyway) so please don't DM me asking me where I am       ║
+ * ║  (im with the girl, ok) you'll most likely get aired because         ║
+ * ║  ill be with the girl (again I don't expect you to understand)       ║
+ * ║  shes actually really interested in me                               ║
+ * ║                                                                       ║
+ * ║  - mono_cron (Legendary Twitch Chat Contributor)                     ║
+ * ╚═══════════════════════════════════════════════════════════════════════╝
+ */
+
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { presetThemes, type ProfileTheme } from './presets';
 import './ThemeCustomizer.css';
