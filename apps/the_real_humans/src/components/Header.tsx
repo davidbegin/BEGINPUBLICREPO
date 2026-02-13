@@ -3,6 +3,7 @@ import { authClient } from '../auth-client';
 import { useState, useEffect } from 'react';
 import { SystemRestart } from './SystemRestart';
 import { GoodNightTimCook } from './GoodNightTimCook';
+import { VSCodeInstaller } from './VSCodeInstaller';
 
 /*
  * ╔═══════════════════════════════════════╗
@@ -173,6 +174,36 @@ import { GoodNightTimCook } from './GoodNightTimCook';
  *  
  *  Achievement Unlocked: "The World Didn't End!"
  * 🎮═══════════════════════════════════════════════════════🎮
+ *
+ * 💻═══════════════════════════════════════════════════════💻
+ *  VISUAL STUDIO CODE: INSTALLED
+ *  Requested by: abdellatifdev (Twitch Chat)
+ *  
+ *      _______________
+ *     |  VS CODE ™   |
+ *     | { } < > / >  |  "Code editing. Redefined."
+ *     |______________|
+ *        |      |
+ *       ||      ||
+ *  
+ *  Status: FULLY OPERATIONAL ✓
+ *  Extensions Installed: 999+
+ *  Theme: One Dark Pro (because taste)
+ *  RAM Usage: Only 47 GB (very efficient!)
+ *  Electron Layers: 12 deep
+ *  Tab Completion: INSTANT
+ *  
+ *  Features:
+ *  - Syntax highlighting ✓
+ *  - IntelliSense ✓
+ *  - Tab auto-complete ✓
+ *  - Updates every 5 minutes ✓
+ *  - Runs in your browser (0 bytes RAM!) ✓
+ *  
+ *  Easter Egg: Type 'c-o-d-e' anywhere to launch
+ *  the world's most lightweight VS Code instance!
+ *  (47 GB lighter than the real thing!)
+ * 💻═══════════════════════════════════════════════════════💻
  */
 
 const Header = () => {
@@ -180,6 +211,7 @@ const Header = () => {
   const { data: session } = authClient.useSession();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [showPassword, setShowPassword] = useState(true);
+  const [showVSCode, setShowVSCode] = useState(false);
 
   // Update clock every second
   useEffect(() => {
@@ -215,16 +247,18 @@ const Header = () => {
   };
 
   return (
-    <header className="site-header">
-      <div className="header-left">
-        <Link to="/" className="header-brand">
-          The Real Humans
-        </Link>
-        <nav className="header-nav" aria-label="Main navigation">
-          <Link to="/">Home</Link>
-          <Link to="/groups">Groups</Link>
-          <Link to="/profile">Profile</Link>
-        </nav>
+    <>
+      <VSCodeInstaller externalOpen={showVSCode} onClose={() => setShowVSCode(false)} />
+      <header className="site-header">
+        <div className="header-left">
+          <Link to="/" className="header-brand">
+            The Real Humans
+          </Link>
+          <nav className="header-nav" aria-label="Main navigation">
+            <Link to="/">Home</Link>
+            <Link to="/groups">Groups</Link>
+            <Link to="/profile">Profile</Link>
+          </nav>
         <div
           style={{
             marginLeft: '20px',
@@ -263,6 +297,34 @@ const Header = () => {
         </div>
       </div>
       <div className="header-right">
+        <button
+          type="button"
+          onClick={() => setShowVSCode(true)}
+          style={{
+            marginRight: '10px',
+            padding: '6px 12px',
+            backgroundColor: '#007acc',
+            color: 'white',
+            border: '2px solid #005a9e',
+            borderRadius: '4px',
+            fontSize: '12px',
+            fontWeight: 'bold',
+            cursor: 'pointer',
+            boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+            transition: 'all 0.2s',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = '#005a9e';
+            e.currentTarget.style.transform = 'scale(1.05)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = '#007acc';
+            e.currentTarget.style.transform = 'scale(1)';
+          }}
+          title="Launch VS Code (requested by abdellatifdev) - Type 'code' anywhere!"
+        >
+          💻 VS Code
+        </button>
         <button
           type="button"
           onClick={() => {
@@ -345,6 +407,7 @@ const Header = () => {
         )}
       </div>
     </header>
+    </>
   );
 };
 
