@@ -207,3 +207,30 @@ export const groupMemberIndexRelations = relations(
     }),
   }),
 );
+
+export const twitchPrompt = sqliteTable(
+  "twitch_prompts",
+  {
+    id: text("id").primaryKey(),
+    twitchUsername: text("twitch_username").notNull(),
+    prompt: text("prompt").notNull(),
+    status: text("status", {
+      enum: ["pending", "accepted", "rejected", "executed"],
+    })
+      .notNull()
+      .default("pending"),
+    rejectedReason: text("rejected_reason"),
+    executedAt: integer("executed_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+      .notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("twitch_prompts_username_idx").on(table.twitchUsername),
+    index("twitch_prompts_status_idx").on(table.status),
+  ],
+);

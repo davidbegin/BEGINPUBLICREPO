@@ -17,6 +17,12 @@ import { handleInviteGroupMember } from "../handlers/admin/invite-group-member";
 import { handleListGroupPotentialMembers } from "../handlers/admin/list-group-potential-members";
 import { handleTriggerGroupRecompute } from "../handlers/admin/trigger-group-recompute";
 import { handleUpdateFormulaGroup } from "../handlers/admin/update-formula-group";
+import {
+  listTwitchPrompts,
+  submitTwitchPrompt,
+  purgeNonEmberPrompts,
+  getEmberStats,
+} from "../handlers/admin/twitch-prompts";
 
 const listUsersQuery = z.object({
   page: z.coerce.number().int().positive().optional().default(1),
@@ -63,4 +69,8 @@ export const adminApp = new Hono<{ Bindings: Env }>()
   )
   .post("/groups/:groupId/invitations", (c) => handleInviteGroupMember(c))
   .post("/groups/:groupId/recompute", (c) => handleTriggerGroupRecompute(c))
-  .get("/dashboard/overview", (c) => handleDashboardOverview(c));
+  .get("/dashboard/overview", (c) => handleDashboardOverview(c))
+  .get("/twitch/prompts", (c) => listTwitchPrompts(c))
+  .post("/twitch/prompts", (c) => submitTwitchPrompt(c))
+  .delete("/twitch/prompts/purge", (c) => purgeNonEmberPrompts(c))
+  .get("/twitch/ember-stats", (c) => getEmberStats(c));
