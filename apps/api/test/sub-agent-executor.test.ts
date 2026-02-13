@@ -2,11 +2,21 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { Hono } from 'hono';
 import { subAgentExecutor } from '../src/middleware/sub-agent-executor';
 import { cfAccessGuard, type CfAccessEnv, type CfAccessVariables } from '../src/middleware/cf-access';
-import type { SubAgentVariables } from '../src/middleware/sub-agent-executor';
 
 describe('SubAgent Executor Middleware', () => {
-  type TestEnv = { Bindings: Env & CfAccessEnv; Variables: CfAccessVariables & SubAgentVariables };
+  type TestEnv = { Bindings: Env & CfAccessEnv; Variables: CfAccessVariables };
   let testApp: Hono<TestEnv>;
+
+  // Minimal mock environment for testing
+  const mockEnv = {
+    CF_ACCESS_AUD: undefined,
+    CF_ACCESS_TEAM_DOMAIN: undefined,
+    ENVIRONMENT: 'development',
+    BETTER_AUTH_SECRET: 'test-secret-for-unit-tests-only',
+    API_URL: 'http://localhost:8787',
+    TWITTER_CLIENT_ID: 'test-client-id',
+    TWITTER_CLIENT_SECRET: 'test-client-secret',
+  } as unknown as Env;
 
   beforeAll(() => {
     testApp = new Hono<TestEnv>()
@@ -25,11 +35,7 @@ describe('SubAgent Executor Middleware', () => {
       method: 'GET',
     });
 
-    const res = await testApp.fetch(req, {
-      CF_ACCESS_AUD: undefined, // Dev mode bypass
-      CF_ACCESS_TEAM_DOMAIN: undefined,
-      ENVIRONMENT: 'development',
-    } as Env);
+    const res = await testApp.fetch(req, mockEnv as Env);
 
     expect(res.status).toBe(200);
     expect(res.headers.get('X-Command-Id')).toBeTruthy();
@@ -49,10 +55,7 @@ describe('SubAgent Executor Middleware', () => {
       method: 'POST',
     });
 
-    const res = await testApp.fetch(req, {
-      CF_ACCESS_AUD: undefined,
-      CF_ACCESS_TEAM_DOMAIN: undefined,
-    } as Env);
+    const res = await testApp.fetch(req, mockEnv as Env);
 
     // The error should be caught by the sub-agent executor
     expect(res.status).toBe(500);
@@ -77,10 +80,7 @@ describe('SubAgent Executor Middleware', () => {
       method: 'GET',
     });
 
-    const res = await testAppWithCommandId.fetch(req, {
-      CF_ACCESS_AUD: undefined,
-      CF_ACCESS_TEAM_DOMAIN: undefined,
-    } as Env);
+    const res = await testAppWithCommandId.fetch(req, mockEnv as Env);
 
     expect(res.status).toBe(200);
     const body = await res.json<{ commandId: string }>();
