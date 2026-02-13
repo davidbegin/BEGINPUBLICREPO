@@ -12,6 +12,7 @@ type CreatePostFormProps = {
 // - justus1338: Delete everything mode
 // - abdellatifdev: TTS support
 // - santeribread: Kimi mode (bwoah)
+// - defyusall: Rick Roll detection (type "ytp-dl" + dQw4w9WgXcQ) 🎵
 //
 //   ⚡ MY LIFE FOR AIUR! ⚡
 //  /                        \
@@ -19,6 +20,7 @@ type CreatePostFormProps = {
 //  \________________________/
 //
 // 🏎️ Kimi says: "Bwoah, just posting things. Same for everyone."
+// 🎤 Rick says: "Never gonna give you up!" 🕺
 
 // 🇫🇷 Clavier français Easter egg pour nicebytes! 🥖
 const FRENCH_KEYBOARD_MAP: Record<string, string> = {

@@ -1,36 +1,65 @@
 // 🎬 Secret YouTube Downloader Easter Egg! 🎬
 // Triggered by typing "ytp-dl" in the post input
 // Because every social network needs a totally-not-suspicious downloader, right? 😏
+// 
+// 🎵 SPECIAL RICK ROLL DETECTION ENABLED! 🎵
+// shoutout to defyusall for the classic dQw4w9WgXcQ request 😎
+//
+//     ♪┏(・o･)┛♪┗ ( ･o･) ┓♪
+//          RICK ASTLEY
+//     Never Gonna Give You Up
+//          Est. 1987
+//     ♪┏(・o･)┛♪┗ ( ･o･) ┓♪
 
 import { useState } from 'react';
+
+// The one. The only. The legendary.
+const RICK_ROLL_ID = 'dQw4w9WgXcQ';
 
 export function YouTubeDownloader() {
   const [url, setUrl] = useState('');
   const [downloading, setDownloading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [complete, setComplete] = useState(false);
+  const [isRickRoll, setIsRickRoll] = useState(false);
+
+  const detectRickRoll = (videoUrl: string): boolean => {
+    // We know what you're trying to download 😏
+    return videoUrl.includes(RICK_ROLL_ID);
+  };
 
   const handleDownload = async () => {
     if (!url) return;
     
+    const rickRollDetected = detectRickRoll(url);
+    setIsRickRoll(rickRollDetected);
     setDownloading(true);
     setProgress(0);
     setComplete(false);
 
     // Fake download with hilarious progress
+    const messages = rickRollDetected ? [
+      '🕺 Detecting legendary status...',
+      '🎵 Never gonna give you up...',
+      '🎶 Never gonna let you down...',
+      '💃 Never gonna run around...',
+      '🎤 And desert you...',
+    ] : null;
+
     for (let i = 0; i <= 100; i += 10) {
-      await new Promise(resolve => setTimeout(resolve, 300));
+      await new Promise(resolve => setTimeout(resolve, rickRollDetected ? 500 : 300));
       setProgress(i);
     }
 
     setDownloading(false);
     setComplete(true);
     
-    // Reset after 3 seconds
+    // Reset after longer time for Rick Roll
     setTimeout(() => {
       setComplete(false);
       setUrl('');
-    }, 3000);
+      setIsRickRoll(false);
+    }, rickRollDetected ? 5000 : 3000);
   };
 
   return (
@@ -63,7 +92,11 @@ export function YouTubeDownloader() {
               <div className="mb-4">
                 <div className="bg-white/20 rounded-full h-4 overflow-hidden">
                   <div
-                    className="bg-gradient-to-r from-green-400 to-blue-500 h-full transition-all duration-300 flex items-center justify-center"
+                    className={`h-full transition-all duration-300 flex items-center justify-center ${
+                      isRickRoll 
+                        ? 'bg-gradient-to-r from-orange-400 via-red-500 to-pink-500 animate-pulse' 
+                        : 'bg-gradient-to-r from-green-400 to-blue-500'
+                    }`}
                     style={{ width: `${progress}%` }}
                   >
                     <span className="text-xs font-bold text-white drop-shadow">
@@ -72,11 +105,23 @@ export function YouTubeDownloader() {
                   </div>
                 </div>
                 <p className="text-center text-white/90 text-sm mt-2 animate-pulse">
-                  {progress < 30 && '🔍 Locating video...'}
-                  {progress >= 30 && progress < 50 && '🚀 Downloading at warp speed...'}
-                  {progress >= 50 && progress < 70 && '🎨 Enhancing quality...'}
-                  {progress >= 70 && progress < 90 && '💾 Saving locally...'}
-                  {progress >= 90 && '✨ Finalizing...'}
+                  {isRickRoll ? (
+                    <>
+                      {progress < 25 && '🕺 Detecting legendary status...'}
+                      {progress >= 25 && progress < 45 && '🎵 Never gonna give you up...'}
+                      {progress >= 45 && progress < 65 && '🎶 Never gonna let you down...'}
+                      {progress >= 65 && progress < 85 && '💃 Never gonna run around...'}
+                      {progress >= 85 && '🎤 And desert you...'}
+                    </>
+                  ) : (
+                    <>
+                      {progress < 30 && '🔍 Locating video...'}
+                      {progress >= 30 && progress < 50 && '🚀 Downloading at warp speed...'}
+                      {progress >= 50 && progress < 70 && '🎨 Enhancing quality...'}
+                      {progress >= 70 && progress < 90 && '💾 Saving locally...'}
+                      {progress >= 90 && '✨ Finalizing...'}
+                    </>
+                  )}
                 </p>
               </div>
             )}
@@ -91,16 +136,43 @@ export function YouTubeDownloader() {
           </>
         ) : (
           <div className="text-center py-8">
-            <div className="text-6xl mb-4 animate-bounce">🎉</div>
-            <h3 className="text-2xl font-bold text-white mb-2">
-              Download Complete!
-            </h3>
-            <p className="text-white/80 text-sm">
-              Video saved to your imagination folder! 📁✨
-            </p>
-            <div className="mt-4 text-xs text-white/60">
-              (Just kidding! This is a fun Easter egg 😄)
-            </div>
+            {isRickRoll ? (
+              <>
+                <div className="text-6xl mb-4 animate-bounce">🎤</div>
+                <h3 className="text-2xl font-bold text-white mb-2 animate-pulse">
+                  YOU JUST GOT RICK ROLLED!
+                </h3>
+                <pre className="text-white/90 text-xs mb-4 font-mono leading-tight">
+{`    ♪┏(・o･)┛♪┗ ( ･o･) ┓♪
+    
+    Never gonna give you up
+    Never gonna let you down
+    Never gonna run around
+       and desert you!
+    
+    🎵 Rick Astley 1987 🎵`}
+                </pre>
+                <p className="text-white/80 text-sm">
+                  Classic choice, defyusall! 🕺
+                </p>
+                <div className="mt-4 text-xs text-white/60">
+                  (The most downloaded video of all time 😄)
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="text-6xl mb-4 animate-bounce">🎉</div>
+                <h3 className="text-2xl font-bold text-white mb-2">
+                  Download Complete!
+                </h3>
+                <p className="text-white/80 text-sm">
+                  Video saved to your imagination folder! 📁✨
+                </p>
+                <div className="mt-4 text-xs text-white/60">
+                  (Just kidding! This is a fun Easter egg 😄)
+                </div>
+              </>
+            )}
           </div>
         )}
 
