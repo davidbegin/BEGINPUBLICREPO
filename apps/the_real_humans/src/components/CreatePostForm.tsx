@@ -28,13 +28,85 @@ const FRENCH_KEYBOARD_MAP: Record<string, string> = {
   'C,': 'Ç',
 };
 
+// ⌨️ Dvorak keyboard layout Easter egg pour maxevain! 🎹
+// QWERTY -> Dvorak character mapping (with ASCII art!)
+const DVORAK_MAP: Record<string, string> = {
+  q: "'",
+  w: ',',
+  e: '.',
+  r: 'p',
+  t: 'y',
+  y: 'f',
+  u: 'g',
+  i: 'c',
+  o: 'r',
+  p: 'l',
+  '[': '/',
+  ']': '=',
+  a: 'a',
+  s: 'o',
+  d: 'e',
+  f: 'u',
+  g: 'i',
+  h: 'd',
+  j: 'h',
+  k: 't',
+  l: 'n',
+  ';': 's',
+  "'": '-',
+  z: ';',
+  x: 'q',
+  c: 'j',
+  v: 'k',
+  b: 'x',
+  n: 'b',
+  m: 'm',
+  ',': 'w',
+  '.': 'v',
+  '/': 'z',
+  Q: '"',
+  W: '<',
+  E: '>',
+  R: 'P',
+  T: 'Y',
+  Y: 'F',
+  U: 'G',
+  I: 'C',
+  O: 'R',
+  P: 'L',
+  '{': '?',
+  '}': '+',
+  A: 'A',
+  S: 'O',
+  D: 'E',
+  F: 'U',
+  G: 'I',
+  H: 'D',
+  J: 'H',
+  K: 'T',
+  L: 'N',
+  ':': 'S',
+  '"': '_',
+  Z: ':',
+  X: 'Q',
+  C: 'J',
+  V: 'K',
+  B: 'X',
+  N: 'B',
+  M: 'M',
+  '<': 'W',
+  '>': 'V',
+  '?': 'Z',
+};
+
 const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
   const [content, setContent] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [frenchModeActive, setFrenchModeActive] = useState(false);
+  const [dvorakModeActive, setDvorakModeActive] = useState(false);
 
-  // 🥐 French keyboard magic handler
+  // 🥐 French keyboard magic handler + ⌨️ Dvorak mode!
   const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newValue = e.target.value;
     const lastTwoChars = newValue.slice(-2);
@@ -57,8 +129,55 @@ const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
           'color: #EF4135; font-size: 12px; font-style: italic;',
         );
       }
+    } else if (dvorakModeActive && newValue.length > content.length) {
+      // 🎹 Dvorak mode: convert QWERTY to Dvorak!
+      const lastChar = newValue.slice(-1);
+      if (DVORAK_MAP[lastChar]) {
+        const dvorakChar = DVORAK_MAP[lastChar];
+        const convertedContent = newValue.slice(0, -1) + dvorakChar;
+        setContent(convertedContent);
+      } else {
+        setContent(newValue);
+      }
     } else {
       setContent(newValue);
+    }
+  };
+
+  // 🎹 Toggle Dvorak mode with secret key combo!
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    // Ctrl+Shift+D toggles Dvorak mode
+    if (e.ctrlKey && e.shiftKey && e.key === 'D') {
+      e.preventDefault();
+      const newDvorakMode = !dvorakModeActive;
+      setDvorakModeActive(newDvorakMode);
+
+      if (newDvorakMode) {
+        console.log(
+          '%c⌨️ DVORAK KEYBOARD MODE ACTIVATED! ⌨️',
+          'color: #4B0082; font-size: 18px; font-weight: bold; text-shadow: 2px 2px 4px rgba(75, 0, 130, 0.5);',
+        );
+        console.log(
+          '%c🎹 Shoutout to maxevain from Twitch chat! 🎹',
+          'color: #9370DB; font-size: 14px; font-style: italic;',
+        );
+        console.log(
+          '%c\n' +
+            '   _____ _    ______  ____  ___   __ __\n' +
+            '  / ___/| |  / / __ \\/ __ \\/   | / //_/\n' +
+            '  \\__ \\ | | / / / / / /_/ / /| |/ ,<   \n' +
+            ' ___/ / | |/ / /_/ / _, _/ ___ / /| |  \n' +
+            '/____/  |___/\\____/_/ |_/_/  |_/_/ |_|  \n' +
+            '\n' +
+            'Type QWERTY, get Dvorak! Press Ctrl+Shift+D to toggle.\n',
+          'color: #8A2BE2; font-family: monospace; font-size: 10px; line-height: 1.2;',
+        );
+      } else {
+        console.log(
+          '%c⌨️ Dvorak mode deactivated - back to normal typing!',
+          'color: #666; font-size: 12px;',
+        );
+      }
     }
   };
 
@@ -152,27 +271,44 @@ const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
   return (
     <section className="profile-posts">
       <h2 className="profile-posts__title">
-        {frenchModeActive ? 'Créer un Post 🇫🇷' : 'Create Post'}
+        {dvorakModeActive
+          ? 'Create Post ⌨️'
+          : frenchModeActive
+            ? 'Créer un Post 🇫🇷'
+            : 'Create Post'}
       </h2>
       <form onSubmit={handleSubmit} className="post-form">
         <label htmlFor="post-content" className="post-form__label">
-          {frenchModeActive ? "Qu'est-ce que tu penses?" : "What's on your mind?"}
+          {dvorakModeActive
+            ? 'QWERTY in, Dvorak out! 🎹'
+            : frenchModeActive
+              ? "Qu'est-ce que tu penses?"
+              : "What's on your mind?"}
         </label>
         <textarea
           id="post-content"
           className="post-form__textarea"
           value={content}
           onChange={handleTextChange}
+          onKeyDown={handleKeyDown}
           placeholder={
-            frenchModeActive
-              ? "Écrivez votre message... (utilisez e', e`, a`, c, etc. pour les accents!)"
-              : 'Write your post...'
+            dvorakModeActive
+              ? 'Type in QWERTY, magic happens in Dvorak... (Ctrl+Shift+D to toggle)'
+              : frenchModeActive
+                ? "Écrivez votre message... (utilisez e', e`, a`, c, etc. pour les accents!)"
+                : 'Write your post...'
           }
           rows={4}
           maxLength={10_000}
           required
           disabled={isSubmitting}
-          title={frenchModeActive ? "🇫🇷 Mode français activé!" : undefined}
+          title={
+            dvorakModeActive
+              ? '⌨️ Dvorak mode ON! Type QWERTY, get Dvorak!'
+              : frenchModeActive
+                ? '🇫🇷 Mode français activé!'
+                : undefined
+          }
         />
         {error && <p className="post-form__error">{error}</p>}
         <div className="post-form__actions">
@@ -181,7 +317,13 @@ const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
             className="post-form__submit"
             disabled={isSubmitting || !content.trim()}
           >
-            {isSubmitting ? 'Posting…' : frenchModeActive ? 'Publier 🥐' : 'Post'}
+            {isSubmitting
+              ? 'Posting…'
+              : dvorakModeActive
+                ? 'Post ⌨️'
+                : frenchModeActive
+                  ? 'Publier 🥐'
+                  : 'Post'}
           </button>
         </div>
       </form>
