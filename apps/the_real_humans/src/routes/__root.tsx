@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { ChaosMode } from '../components/ChaosMode';
 import { CVENotificationBanner } from '../components/CVENotificationBanner';
 import { DDoSDefender } from '../components/DDoSDefender';
+import { EmberSupremacy } from '../components/EmberSupremacy';
 import { ForkBombDetector } from '../components/ForkBombDetector';
 import Header from '../components/Header';
 import { InfiniteLoop } from '../components/InfiniteLoop';
@@ -18,6 +19,7 @@ import { SteamVeganStore } from '../components/SteamVeganStore';
 import SunoBail from '../components/SunoBail';
 import { SystemDestruction } from '../components/SystemDestruction';
 import { SystemRestart } from '../components/SystemRestart';
+import { useEmberSupremacy } from '../hooks/use-ember-supremacy';
 import { useKeyboardChaos } from '../hooks/use-keyboard-chaos';
 import { useKonamiCode } from '../hooks/use-konami-code';
 import { useMatrixRain } from '../hooks/use-matrix-rain';
@@ -37,6 +39,7 @@ function RootComponent() {
   const [showKeyboardChaos, setShowKeyboardChaos] = useState(false);
   const [showUrandomStream, setShowUrandomStream] = useState(false);
   const [showReverseNavigation, setShowReverseNavigation] = useState(false);
+  const [showEmberSupremacy, setShowEmberSupremacy] = useState(false);
 
   const fireConfetti = useCallback(() => {
     import('canvas-confetti').then(({ default: confetti }) => {
@@ -112,6 +115,12 @@ function RootComponent() {
     );
   }, []);
 
+  const activateEmberSupremacy = useCallback(() => {
+    setShowEmberSupremacy(true);
+    // Auto-hide after 10 seconds
+    setTimeout(() => setShowEmberSupremacy(false), 10000);
+  }, []);
+
   useKonamiCode(fireConfetti);
   useRollingCypher();
   useScreenOff(); // Easter egg from the_northrock 🎮
@@ -121,6 +130,7 @@ function RootComponent() {
   useKeyboardChaos(activateKeyboardChaos); // Easter egg from defyusall ⌨️🔥
   useUrandomStream(toggleUrandomStream); // Easter egg from x7ekmx 💻🎲
   useReverseNavigation(activateReverseNavigation); // Easter egg from defyusall ⇄🔄
+  useEmberSupremacy(activateEmberSupremacy); // Easter egg from ember_afterdark 🔥👑
 
   return (
     <>
@@ -140,6 +150,7 @@ function RootComponent() {
       {showSunoBail && <SunoBail />}
       {showKeyboardChaos && <KeyboardChaos />}
       {showReverseNavigation && <ReverseNavigation />}
+      {showEmberSupremacy && <EmberSupremacy />}
       <PrimeReminder />
       {showRouterDevtools && <TanStackRouterDevtools />}
     </>
