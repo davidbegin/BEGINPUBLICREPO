@@ -10,11 +10,14 @@ type CreatePostFormProps = {
 // - nicebytes: French keyboard support
 // - justus1338: Delete everything mode
 // - abdellatifdev: TTS support
+// - santeribread: Kimi mode (bwoah)
 //
 //   ⚡ MY LIFE FOR AIUR! ⚡
 //  /                        \
 // |  FOR THE SWARM! 👽 GG WP! |
 //  \________________________/
+//
+// 🏎️ Kimi says: "Bwoah, just posting things. Same for everyone."
 
 // 🇫🇷 Clavier français Easter egg pour nicebytes! 🥖
 const FRENCH_KEYBOARD_MAP: Record<string, string> = {
@@ -299,6 +302,7 @@ const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
 
       await onSubmit(trimmedContent);
       setContent('');
+      // Bwoah, post submitted. It worked or it didn't.
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create post');
     } finally {

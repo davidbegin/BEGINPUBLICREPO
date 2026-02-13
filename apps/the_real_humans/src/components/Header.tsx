@@ -24,6 +24,9 @@ import { SystemRestart } from './SystemRestart';
  *     Gas: 999999
  *     Supply: 200/200
  * ⚡════════════════════════════════════⚡
+ *
+ * 🏎️ Kimi Mode: Enabled (santeribread)
+ * Bwoah, it's just a header. Nothing special.
  */
 
 const Header = () => {
@@ -41,6 +44,7 @@ const Header = () => {
     setIsLoggingOut(true);
     try {
       await authClient.signOut();
+      // Bwoah, logging out. Same for everyone.
     } finally {
       setIsLoggingOut(false);
     }
