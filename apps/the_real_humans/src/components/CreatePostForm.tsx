@@ -32,6 +32,47 @@ const CreatePostForm = ({ onSubmit }: CreatePostFormProps) => {
         );
       }
 
+      // StarCraft Easter egg from maxevain
+      const lowerContent = trimmedContent.toLowerCase();
+      if (
+        lowerContent.includes('construct additional pylons') ||
+        lowerContent.includes('you must construct additional pylons') ||
+        lowerContent.includes('additional pylons')
+      ) {
+        console.log(
+          '%c⚡ YOU MUST CONSTRUCT ADDITIONAL PYLONS ⚡',
+          'color: #00FFFF; font-size: 16px; font-weight: bold; text-shadow: 0 0 10px #00FFFF;',
+        );
+        console.log('%cNot enough minerals!', 'color: #FFD700; font-size: 12px;');
+      }
+      if (lowerContent.includes('spawn more overlords')) {
+        console.log(
+          '%c👽 SPAWN MORE OVERLORDS 👽',
+          'color: #9932CC; font-size: 16px; font-weight: bold;',
+        );
+        console.log('%cWe require more vespene gas!', 'color: #32CD32; font-size: 12px;');
+      }
+      if (lowerContent.includes('nuclear launch detected')) {
+        console.log(
+          '%c☢️ NUCLEAR LAUNCH DETECTED ☢️',
+          'color: red; font-size: 18px; font-weight: bold; animation: blink 1s;',
+        );
+        console.log(
+          '%c⚠️⚠️⚠️ TACTICAL NUKE INCOMING ⚠️⚠️⚠️',
+          'color: yellow; font-size: 14px; font-weight: bold;',
+        );
+      }
+      if (
+        lowerContent.includes('for the swarm') ||
+        lowerContent.includes('my life for aiur') ||
+        lowerContent.includes('en taro adun')
+      ) {
+        console.log(
+          '%c🎮 StarCraft detected! maxevain would be proud! 🎮',
+          'color: #4169E1; font-size: 14px; font-weight: bold;',
+        );
+      }
+
       await onSubmit(trimmedContent);
       setContent('');
     } catch (err) {

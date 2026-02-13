@@ -9,6 +9,21 @@ import { SystemRestart } from './SystemRestart';
  * ║  Requested by: justus1338           ║
  * ║  Status: Harmlessly lurking...      ║
  * ╚═══════════════════════════════════════╝
+ *
+ * ⚡════════════════════════════════════⚡
+ *     STARCRAFT: BROOD WAR INSTALLED
+ *     Requested by: maxevain
+ *     
+ *        ___
+ *       /   \    <- Pylon
+ *      |  *  |      (Providing power to this component)
+ *       \___/
+ *     
+ *     Status: Additional Pylons Constructed ✓
+ *     Minerals: 999999
+ *     Gas: 999999
+ *     Supply: 200/200
+ * ⚡════════════════════════════════════⚡
  */
 
 const Header = () => {
