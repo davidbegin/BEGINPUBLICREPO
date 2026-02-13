@@ -9,6 +9,7 @@ import { InfiniteLoop } from '../components/InfiniteLoop';
 import { SecurityTheater } from '../components/SecurityTheater';
 import { useKonamiCode } from '../hooks/use-konami-code';
 import { useRollingCypher } from '../hooks/use-rolling-cypher';
+import { useScreenOff } from '../hooks/use-screen-off';
 
 const showRouterDevtools =
   import.meta.env.DEV || import.meta.env.PUBLIC_ENABLE_ROUTER_DEVTOOLS === 'true';
@@ -33,6 +34,7 @@ function RootComponent() {
 
   useKonamiCode(fireConfetti);
   useRollingCypher();
+  useScreenOff(); // Easter egg from the_northrock 🎮
 
   return (
     <>
