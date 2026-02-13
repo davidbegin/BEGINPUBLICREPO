@@ -4,6 +4,7 @@ import { TanStackRouterDevtools } from '@tanstack/router-devtools';
 import { useCallback } from 'react';
 import { CVENotificationBanner } from '../components/CVENotificationBanner';
 import Header from '../components/Header';
+import { InfiniteLoop } from '../components/InfiniteLoop';
 import { useKonamiCode } from '../hooks/use-konami-code';
 import { useRollingCypher } from '../hooks/use-rolling-cypher';
 
@@ -36,6 +37,7 @@ function RootComponent() {
       <CVENotificationBanner />
       <Header />
       <Outlet />
+      <InfiniteLoop />
       {showRouterDevtools && <TanStackRouterDevtools />}
     </>
   );
